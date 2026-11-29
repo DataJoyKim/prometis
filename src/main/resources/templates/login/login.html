@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>로그인 - Prometis</title>
+    <link rel="icon" href="/brand/logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/brand/logo/mark.svg">
+    <link rel="apple-touch-icon" href="/brand/logo/mark-180.png">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
     <!-- 가입 화면(console/app/join.html)과 같은 모양으로 맞춘다 -->
     <style>
@@ -48,13 +51,26 @@
             object-fit: contain;
         }
 
-        /* 로고 이미지가 없거나 못 불러오면 회사명을 글자로 보여준다 */
+        /* Prometis 로고: 마크(static/brand/logo/mark.svg) + 이름. 누르면 브랜드 사이트로 */
+        .login-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #1c1b1b;
+            text-decoration: none;
+        }
+
+        .login-brand-mark {
+            width: 40px;
+            height: 40px;
+        }
+
         .login-logo-text {
-            font-size: 34px;
+            font-size: 30px;
             font-weight: 800;
             letter-spacing: -.02em;
             line-height: 1;
-            color: #c8461e;
+            color: #1c1b1b;
         }
 
         .login-title {
@@ -219,12 +235,12 @@
 </head>
 <body>
 <main class="login">
-    <!--
-      회사 로고. 로고 이미지를 쓰려면 img 의 src 만 채우면 된다 (예: /{applicationId}/image/{storageType}/logo).
-      이미지를 불러오면 이미지로 바꿔 보여주고, 못 불러오면 회사명 글자를 그대로 보여준다
-    -->
+    <!-- 플랫폼 로고 (원본 static/brand/logo/). 애플리케이션 로그인(app-login.html)은 애플리케이션 자신의 로고를 쓴다 -->
     <div class="login-logo">
-        <span class="login-logo-text" id="logoText">Prometis</span>
+        <a class="login-brand" href="/brand" aria-label="Prometis 브랜드 사이트">
+            <img class="login-brand-mark" src="/brand/logo/mark.svg" alt="" width="40" height="40">
+            <span class="login-logo-text" id="logoText">Prometis</span>
+        </a>
     </div>
     <h1 class="login-title">로그인</h1>
     <p class="login-subtitle">계정으로 로그인해서 계속하세요.</p>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('Use Cases — Prometis', '사내 업무 시스템, 백오피스, 반복 업무 자동화, 시스템 연동 API까지 Prometis의 기능으로 구성할 수 있는 활용 예시입니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('use-cases')}"></header>
+
+<main id="main">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Use Cases</span>
+            <h1>현장의 문제를<br>시스템으로 바꾸는 방법</h1>
+            <p>아래는 Prometis가 제공하는 기능을 조합해 만들 수 있는 활용 예시입니다. 특정 고객의 사례가 아니라, 각 기능이 실제 업무에서 어떻게 이어지는지 보여주기 위한 구성입니다.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-info">사내 업무 시스템</span>
+                <h2>신청 · 승인 · 조회가 필요한<br>업무 애플리케이션</h2>
+                <p class="desc">휴가 신청, 비품 요청, 문서 승인처럼 입력하고 검증하고 알리는 업무는 대부분 같은 구조를 가집니다. 화면과 업무 흐름을 연결하고, 권한과 알림은 플랫폼 기능을 그대로 씁니다.</p>
+                <div class="uses"><span class="tag">UI Builder</span><span class="tag">Workflow</span><span class="tag">권한</span><span class="tag">알림</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>신청 화면 구성</b><span>폼 입력과 그리드로 신청 · 목록 화면을 만들고 메뉴에 연결</span></div></li>
+                <li><span class="n">2</span><div><b>검증 흐름</b><span>SQL 노드로 기준 데이터를 조회하고 조건분기로 신청 가능 여부를 판단</span></div></li>
+                <li><span class="n">3</span><div><b>저장과 알림</b><span>엔티티 노드로 저장하고 알림 노드로 담당자에게 메일 발송</span></div></li>
+                <li><span class="n">4</span><div><b>권한 분리</b><span>신청자와 승인자 화면을 권한 코드로 나누고 회사별로 적용</span></div></li>
+            </ol>
+        </section>
+
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-violet">백오피스 · 어드민</span>
+                <h2>기존 데이터베이스를 위한<br>관리 화면</h2>
+                <p class="desc">이미 운영 중인 서비스의 데이터를 조회하고 고치는 관리 화면은 자주 필요하지만 매번 새로 만들기 번거롭습니다. 기존 데이터베이스를 연결해 그대로 관리 대상으로 씁니다.</p>
+                <div class="uses"><span class="tag">DataSource</span><span class="tag">Entity</span><span class="tag">UI Builder</span><span class="tag">접근 제어</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>데이터베이스 연결</b><span>MySQL · MariaDB · MSSQL · Oracle 연결 정보를 등록</span></div></li>
+                <li><span class="n">2</span><div><b>엔티티 정의</b><span>관리할 테이블을 엔티티로 정의해 조회 · 등록 · 수정 · 삭제를 구성</span></div></li>
+                <li><span class="n">3</span><div><b>관리 화면</b><span>검색 조건과 그리드로 목록 · 상세 화면을 구성</span></div></li>
+                <li><span class="n">4</span><div><b>안전한 접근</b><span>관리 기능 워크플로우를 권한, 허용 IP, 허용 도메인으로 제한</span></div></li>
+            </ol>
+        </section>
+
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-ok">반복 업무 자동화</span>
+                <h2>사람이 매번 하던 일을<br>정해진 시각에</h2>
+                <p class="desc">매일 아침 데이터를 집계하고, 기준을 넘은 항목을 담당자에게 알리는 일처럼 규칙이 분명한 반복 작업은 시스템에 맡길 수 있습니다.</p>
+                <div class="uses"><span class="tag">Scheduler</span><span class="tag">Loop</span><span class="tag">Code</span><span class="tag">실행 로그</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>대상 조회</b><span>SQL 노드로 처리할 데이터를 조회</span></div></li>
+                <li><span class="n">2</span><div><b>행마다 처리</b><span>반복 노드로 각 행을 가공하고, 계산은 코드 노드로 작성</span></div></li>
+                <li><span class="n">3</span><div><b>결과 반영과 알림</b><span>결과를 저장하고 필요한 경우에만 메일 발송</span></div></li>
+                <li><span class="n">4</span><div><b>예약과 추적</b><span>스케줄러에 cron으로 등록하고, 실패하면 노드 실행 로그로 원인 확인</span></div></li>
+            </ol>
+        </section>
+
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-warn">시스템 연동</span>
+                <h2>다른 시스템에 제공하는<br>업무 API</h2>
+                <p class="desc">사내 다른 시스템이나 파트너가 데이터를 주고받아야 할 때, 이미 만든 업무 로직을 REST API로 공개합니다. 같은 로직을 화면과 API가 함께 씁니다.</p>
+                <div class="uses"><span class="tag">API Builder</span><span class="tag">Workflow</span><span class="tag">REST 호출</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>엔드포인트 정의</b><span>메서드 · 경로 · 요청 파라미터 스키마를 정의</span></div></li>
+                <li><span class="n">2</span><div><b>업무 로직 연결</b><span>화면에서 쓰던 워크플로우를 그대로 연결하거나 외부 REST 서버를 함께 호출</span></div></li>
+                <li><span class="n">3</span><div><b>응답 형태 지정</b><span>내부 메시지 구조를 드러내지 않고 필요한 필드만 응답</span></div></li>
+                <li><span class="n">4</span><div><b>문서와 테스트</b><span>자동으로 만들어지는 API 문서로 공유하고 콘솔에서 테스트 호출</span></div></li>
+            </ol>
+        </section>
+
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-ember">여러 환경 운영</span>
+                <h2>개발에서 운영까지<br>같은 정의로</h2>
+                <p class="desc">개발 환경에서 만든 화면과 워크플로우를 운영 환경으로 옮길 때, 정의를 파일로 관리하면 무엇이 바뀌었는지 확인하고 필요한 것만 반영할 수 있습니다.</p>
+                <div class="uses"><span class="tag">DSL</span><span class="tag">GitHub</span><span class="tag">선택 배포</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>개발 환경에서 커밋</b><span>변경된 정의를 비교하고 골라서 GitHub에 커밋</span></div></li>
+                <li><span class="n">2</span><div><b>운영 환경에서 미리보기</b><span>생성 · 수정 · 삭제될 항목을 확인</span></div></li>
+                <li><span class="n">3</span><div><b>필요한 항목만 반영</b><span>참조가 깨지는 선택은 반영 전에 차단</span></div></li>
+            </ol>
+        </section>
+    </div>
+
+    <section th:replace="~{brand/layout :: cta}"></section>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

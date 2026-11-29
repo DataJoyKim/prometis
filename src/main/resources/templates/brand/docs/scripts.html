@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('스크립트 작성 — Prometis Docs', '조건분기의 조건식, 메시지 처리와 코드 노드의 스크립트는 JavaScript로 작성합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('scripts')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">가이드</p>
+            <h1>스크립트 작성</h1>
+            <p class="doc-lead">조건분기의 조건식, 메시지 처리와 코드 노드의 스크립트는 JavaScript로 작성합니다.</p>
+<h2 id="sandbox">실행 환경</h2>
+<ul>
+    <li>GraalVM JavaScript 엔진에서 외부 접근이 막힌 채 실행됩니다. Java 클래스, 파일, 네트워크는 쓸 수 없습니다.</li>
+    <li>한 번의 실행 시간에 제한이 있습니다. 넘으면 중단되고 그 노드는 실패합니다.</li>
+    <li>입력은 <code>params</code> 하나입니다.</li>
+</ul>
+
+<h2 id="condition">조건식</h2>
+<p>조건분기의 <code>params</code>는 IN 메시지의 행 배열입니다. 한 줄로 쓰면 그 값이 판정에 쓰이고, <code>return</code>이 들어 있으면 여러 줄 스크립트로 실행합니다.</p>
+<pre><code>// 한 줄
+params.length &gt; 0 &amp;&amp; params[0].status === &#x27;OK&#x27;</code></pre>
+<pre><code>// 여러 줄
+var row = params[0];
+if (!row) return false;
+return row.grade === &#x27;A&#x27; &amp;&amp; Number(row.score) &gt;= 60;</code></pre>
+<h3 id="truthy">참과 거짓</h3>
+<div class="table-wrap"><table>
+    <thead><tr><th>결과</th><th>판정</th></tr></thead>
+    <tbody>
+        <tr><td><code>true</code> / <code>false</code></td><td>그대로</td></tr>
+        <tr><td>숫자</td><td>0이면 거짓</td></tr>
+        <tr><td>문자열</td><td>빈 문자열이면 거짓 (<code>'false'</code>, <code>'N'</code>도 참)</td></tr>
+        <tr><td>배열</td><td>비어 있으면 거짓</td></tr>
+        <tr><td>객체</td><td>참</td></tr>
+        <tr><td><code>null</code> / <code>undefined</code> / 빈 조건식</td><td>거짓</td></tr>
+    </tbody>
+</table></div>
+<h3 id="patterns">자주 쓰는 패턴</h3>
+<pre><code>// 조회 결과가 있으면
+params.length &gt; 0
+
+// 한 건이라도 조건에 걸리면
+params.some(function (row) { return row.status === &#x27;NG&#x27;; })
+
+// 모두 만족 (빈 배열의 every 는 참이므로 건수를 같이 확인)
+params.length &gt; 0 &amp;&amp; params.every(function (row) { return row.confirm_yn === &#x27;Y&#x27;; })
+
+// 합계로 판단
+params.reduce(function (sum, row) { return sum + Number(row.amount || 0); }, 0) &gt; 10000</code></pre>
+<div class="callout warn"><b>빈 메시지</b>앞 노드가 한 건도 돌려주지 않으면 <code>params</code>는 빈 배열이고, <code>params[0].status</code>는 스크립트 오류가 되어 워크플로우가 멈춥니다(E-WORKFLOW-005). 길이 확인을 앞에 두세요. 없는 컬럼은 오류 없이 <code>undefined</code>와 비교되어 거짓이 되므로, 의도한 가지로 가지 않으면 컬럼 이름부터 확인합니다.</div>
+
+<h2 id="transform">메시지 처리와 코드</h2>
+<p>두 노드는 같은 규칙으로 실행됩니다. 스크립트는 함수 본문처럼 쓰고 <code>return</code>한 값이 OUT 메시지가 됩니다.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>메시지 유형</th><th><code>params</code></th><th><code>return</code></th></tr></thead>
+    <tbody>
+        <tr><td>IN 선택</td><td>IN 메시지의 행 배열</td><td>—</td></tr>
+        <tr><td>IN 모든 메시지</td><td><code>{메시지ID: 행 배열}</code> 객체</td><td>—</td></tr>
+        <tr><td>OUT 선택</td><td>—</td><td>객체 배열(행마다 하나) 또는 객체 하나(한 행)</td></tr>
+        <tr><td>OUT 모든 메시지</td><td>—</td><td><code>{메시지ID: 행 배열}</code> 객체. 아니면 노드 실패</td></tr>
+    </tbody>
+</table></div>
+<pre><code>// 급여에 수당 비율을 곱한다
+const RATE = 1.1;
+
+return params.map(function (row) {
+    return {
+        empId: row.empId,
+        pay: Math.round(row.salary * RATE)
+    };
+});</code></pre>
+<pre><code>// 모든 메시지를 받아 두 메시지로 나눈다
+const rows = params.empList || [];
+return {
+    activeList:  rows.filter(function (r) { return r.use_yn === &#x27;Y&#x27;; }),
+    retiredList: rows.filter(function (r) { return r.use_yn !== &#x27;Y&#x27;; })
+};</code></pre>
+
+<h3 id="code-node">코드 등록과 테스트</h3>
+<ol>
+    <li>코드 노드의 기능명에 코드 이름(예: <code>PAY_CALC</code>)을 적고 <strong>상세 설정 열기</strong>를 누릅니다.</li>
+    <li>코드 설정 창에서 스크립트를 작성하고, 오른쪽에 테스트 <code>params</code>를 넣어 <strong>테스트</strong>(Ctrl/⌘ + Enter)로 결과를 확인합니다. 저장하지 않은 코드도 테스트할 수 있습니다.</li>
+    <li><strong>저장</strong>(Ctrl/⌘ + S)하면 같은 이름을 쓰는 모든 노드에 반영됩니다.</li>
+</ol>
+<p>코드 이름은 영문으로 시작하고 영문, 숫자, <code>_</code>, <code>-</code>만 쓸 수 있으며 만든 뒤에는 바꿀 수 없습니다.</p>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/nodes', '노드 레퍼런스', '/brand/docs/screens', '화면과 메뉴')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

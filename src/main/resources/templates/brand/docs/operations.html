@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('로그와 배포 — Prometis Docs', '실행 기록으로 문제를 찾고, 애플리케이션 정의를 GitHub로 관리하고 다른 환경에 배포합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('operations')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">가이드</p>
+            <h1>로그와 배포</h1>
+            <p class="doc-lead">실행 기록으로 문제를 찾고, 애플리케이션 정의를 GitHub로 관리하고 다른 환경에 배포합니다.</p>
+<h2 id="logs">로그</h2>
+<p><span class="menu-path">Log</span>에서 두 가지 로그를 검색합니다.</p>
+<ul>
+    <li><strong>워크플로우 실행 로그</strong>: 누가, 언제, 어떤 경로(화면 · REST API · 스케줄러)로 실행했고 결과와 소요 시간은 어땠는지. 행을 펼치면 노드 실행 로그(노드별 요청 · 응답 · 실패 메시지)가 보입니다.</li>
+    <li><strong>화면 접근 로그</strong>: 누가 어떤 화면에 접근했고 허용되었는지(허용 · 로그인 필요 · 권한 없음).</li>
+</ul>
+<p>로그는 보관 기간(기본 90일)이 지나면 매일 정해진 시각에 자동으로 지워집니다. 콘솔 첫 화면의 활동 추이도 이 로그로 계산합니다.</p>
+
+<h2 id="deploy">배포</h2>
+<p>애플리케이션 정의(화면, 워크플로우, 쿼리, API 등)를 JSON 파일(DSL)로 내보내 GitHub에 커밋하고, 다른 환경에서 가져와 반영합니다.</p>
+<ol class="doc-steps">
+    <li><b>저장소 연결</b><p><span class="menu-path">Deploy › Repository</span>에서 GitHub 저장소, 브랜치, Personal Access Token을 등록합니다. 토큰은 암호화해 저장하며, 저장할 때 push 권한을 확인합니다.</p></li>
+    <li><b>비교하고 커밋</b><p><span class="menu-path">Deploy › Commit</span>에서 지금 정의와 저장소를 비교해 바뀐 파일을 골라 커밋합니다. 커밋 전에 참조 관계, 워크플로우 구조, cron, 중복을 검사하고 오류가 있으면 커밋하지 않습니다.</p></li>
+    <li><b>다른 환경에 배포</b><p><span class="menu-path">Deploy › Deploy</span>에서 저장소의 정의를 미리 보고 생성 · 수정 · 삭제될 항목 중 반영할 것을 고릅니다. 고른 결과에서 참조가 깨지면(예: 새 워크플로우가 고르지 않은 새 쿼리를 쓰는 경우) 반영하지 않습니다. 다른 애플리케이션의 폴더를 가져와 개발 → 운영처럼 옮길 수도 있습니다.</p></li>
+</ol>
+<div class="callout"><b>배포에 포함되지 않는 것</b>비밀번호 · 토큰 같은 비밀 값, 회사, 이미지, 사용자와 사용자 그룹은 환경마다 다른 데이터라 배포하지 않습니다.</div>
+
+<h3 id="dsl">파일 구조</h3>
+<pre><code>{애플리케이션ID}/
+  workflow/{워크플로우코드}.json
+  workflow/code/{코드명}/metadata.json
+  workflow/code/{코드명}/script.js
+  workflow/message/{스크립트명}/metadata.json
+  workflow/message/{스크립트명}/script.js
+  ...
+  site.json</code></pre>
+<p>같은 정의는 항상 같은 파일로 만들어지므로 저장소에서 변경 내역을 그대로 비교할 수 있습니다. 쿼리의 SQL과 스크립트는 별도 파일로 분리되어 읽기 쉽습니다.</p>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/security', '사용자와 권한', '/brand/docs/plugins', '플러그인 개발')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

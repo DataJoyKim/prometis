@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('Features — Prometis', 'UI Builder, Workflow Engine, API Builder, Scheduler, DataSource, Platform Services, 확장 기능까지 Prometis가 제공하는 기능을 소개합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('features')}"></header>
+
+<main id="main">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Features</span>
+            <h1>업무 애플리케이션에<br>필요한 것을 한곳에서</h1>
+            <p>기능마다 무엇을 할 수 있는지, 그리고 그것이 어떤 반복을 줄여 주는지 함께 설명합니다.</p>
+        </div>
+    </section>
+
+    <nav class="feature-nav" aria-label="기능 목록">
+        <div class="container">
+            <ul>
+                <li><a href="#ui-builder">UI Builder</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#api">API Builder</a></li>
+                <li><a href="#scheduler">Scheduler</a></li>
+                <li><a href="#datasource">DataSource</a></li>
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#services">Platform Services</a></li>
+                <li><a href="#extensibility">Extensibility</a></li>
+                <li><a href="#operations">Operations</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- UI Builder -->
+        <section class="feature reveal" id="ui-builder">
+            <div>
+                <span class="label">01 · UI Builder</span>
+                <h2>업무 화면을 조립하고,<br>필요하면 직접 작성합니다</h2>
+                <p class="value">표준 업무 화면은 컴포넌트 배치로, 특별한 화면은 HTML로.</p>
+                <p class="desc">레이아웃과 폼 입력, 데이터 그리드, 차트, 버튼을 캔버스에 배치해 화면을 만들고, 버튼과 입력을 워크플로우에 연결합니다. 정해진 틀로 표현하기 어려운 화면은 HTML 소스를 직접 작성하거나 올려서 같은 메뉴와 권한 체계 안에서 제공합니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>비주얼 화면 구성</b><span>Row · Col · Card · Form, 입력 요소, 그리드(Sheet), 차트(Bar/Line · Pie · Metric), 버튼, HTML 컴포넌트</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>JSON으로도 편집</b><span>화면 정의를 JSON으로 확인하고 그대로 고칠 수 있습니다</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>파일 화면</b><span>HTML 소스를 편집기에서 작성하거나 업로드해 화면으로 제공</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>메뉴 · 레이아웃 · 화면별 권한</b><span>메뉴 트리를 끌어서 정리하고, 화면마다 로그인과 권한을 따로 검사합니다</span></div></div>
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section class="feature reveal" id="workflow">
+            <div>
+                <span class="label">02 · Workflow Engine</span>
+                <h2>업무 로직을<br>노드와 연결선으로</h2>
+                <p class="value">데이터 처리, 분기, 반복, 외부 연동을 한 캔버스에서 연결합니다.</p>
+                <p class="desc">자유 배치 캔버스에서 노드의 출력 포트를 다른 노드로 끌어 연결합니다. 두 분기가 하나의 노드로 다시 모일 수 있고, 다른 워크플로우를 불러 재사용할 수 있습니다. 실행할 때마다 노드별 요청 파라미터와 응답, 실패 메시지가 기록되어 어디에서 문제가 생겼는지 바로 확인할 수 있습니다.</p>
+            </div>
+            <div class="points">
+                <table class="node-table">
+                    <tr class="grp"><th colspan="2">데이터 · 연동</th></tr>
+                    <tr><th>엔티티</th><td>정의한 엔티티로 조회 · 등록 · 수정 · 삭제</td></tr>
+                    <tr><th>SQL</th><td>등록한 쿼리를 연결한 데이터베이스에 실행</td></tr>
+                    <tr><th>REST 호출</th><td>등록한 외부 REST 서버 호출</td></tr>
+                    <tr><th>알림 · 파일</th><td>메일 발송, 파일 읽기 · 업로드 · 삭제</td></tr>
+                    <tr class="grp"><th colspan="2">가공 · 확장</th></tr>
+                    <tr><th>메시지 처리 · 코드</th><td>JavaScript로 데이터를 가공. 코드는 이름으로 등록해 여러 노드에서 재사용</td></tr>
+                    <tr><th>플러그인</th><td>업로드한 플러그인을 노드로 실행</td></tr>
+                    <tr class="grp"><th colspan="2">흐름 제어</th></tr>
+                    <tr><th>조건분기</th><td>if · else if · else 로 흐름을 나눔</td></tr>
+                    <tr><th>반복</th><td>메시지의 행마다 흐름을 실행하고 결과를 합침</td></tr>
+                    <tr><th>워크플로우 호출</th><td>다른 워크플로우를 불러 재사용 (순환 호출은 저장 시 차단)</td></tr>
+                    <tr><th>에러메시지</th><td>흐름을 멈추고 지정한 오류 응답을 반환</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- API -->
+        <section class="feature reveal" id="api">
+            <div>
+                <span class="label">03 · API Builder</span>
+                <h2>워크플로우를<br>REST API로 공개합니다</h2>
+                <p class="value">별도 컨트롤러 없이, 같은 업무 로직을 외부 시스템에 제공합니다.</p>
+                <p class="desc">HTTP 메서드와 경로, 파라미터 스키마를 정의하면 워크플로우가 REST 엔드포인트가 됩니다. 요청 값은 검증 · 변환되어 워크플로우 메시지로 들어가고, 응답은 정한 형태로 매핑됩니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>요청 스키마</b><span>PATH · QUERY · HEADER · BODY 파라미터, 타입 · 필수 · 기본값, 중첩 객체와 배열</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>응답 매핑</b><span>응답 메시지와 필드 스키마를 지정해 JSON으로, 또는 파일 다운로드로 응답</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>API 문서와 테스트 호출</b><span>스키마와 오류 응답으로 문서를 만들고, 콘솔에서 실제 호출해 봅니다</span></div></div>
+            </div>
+        </section>
+
+        <!-- Scheduler -->
+        <section class="feature reveal" id="scheduler">
+            <div>
+                <span class="label">04 · Scheduler</span>
+                <h2>정해진 시점에<br>알아서 실행합니다</h2>
+                <p class="value">정기 집계, 데이터 동기화, 알림 발송 같은 반복 작업을 시스템에 맡깁니다.</p>
+                <p class="desc">cron 표현식으로 주기를 정하고 실행할 워크플로우를 연결합니다. 실행 이력이 남아 언제 무엇이 실행되었는지 확인할 수 있습니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>cron 주기 실행</b><span>Quartz 기반 예약 실행</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>워크플로우 재사용</b><span>화면과 API에서 쓰는 워크플로우를 그대로 예약 실행</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>실행 이력</b><span>작업별 실행 기록 관리</span></div></div>
+            </div>
+        </section>
+
+        <!-- DataSource -->
+        <section class="feature reveal" id="datasource">
+            <div>
+                <span class="label">05 · DataSource</span>
+                <h2>이미 가진 데이터와<br>시스템을 그대로</h2>
+                <p class="value">새 저장소로 옮기지 않고, 기존 시스템을 관리 대상으로 연결합니다.</p>
+                <p class="desc">외부 데이터베이스와 REST 서버, 파일 저장소, 메일 발송 서버를 등록하면 워크플로우 노드에서 이름으로 사용합니다. 연결 정보는 한곳에서 관리됩니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>데이터베이스</b><span>MySQL · MariaDB · MSSQL · Oracle</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>REST 서버</b><span>외부 API 서버를 등록해 호출</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>파일 저장소 · 알림</b><span>로컬 파일 저장소, SMTP 메일 발송</span></div></div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section class="feature reveal" id="dashboard">
+            <div>
+                <span class="label">06 · Dashboard</span>
+                <h2>업무 데이터를<br>한눈에 보여줍니다</h2>
+                <p class="value">조회 워크플로우와 차트 컴포넌트를 연결해 현황 화면을 만듭니다.</p>
+                <p class="desc">UI Builder의 차트와 지표 컴포넌트로 업무 현황 화면을 구성합니다. 애플리케이션 콘솔의 첫 화면에서는 사용자와 구성 요소, 워크플로우 실행과 화면 접근 추이를 확인할 수 있습니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>차트 · 지표 컴포넌트</b><span>Bar/Line, Pie, Metric</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>애플리케이션 사용 현황</b><span>사용자 · 가입 · 구성 요소 현황, 7 · 14 · 30일 활동 추이</span></div></div>
+            </div>
+        </section>
+
+        <!-- Platform Services -->
+        <section class="feature reveal" id="services">
+            <div>
+                <span class="label">07 · Platform Services</span>
+                <h2>매번 다시 만들던<br>공통 기능</h2>
+                <p class="value">인증부터 접근 제어, 알림, 로그까지 모든 애플리케이션이 같은 기반을 씁니다.</p>
+                <p class="desc">애플리케이션마다 반복되던 기반 기능을 플랫폼 서비스로 제공합니다. 화면, 워크플로우, 콘솔은 같은 권한 규칙으로 각각 검사됩니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>인증 · 권한</b><span>로그인, 권한 코드, 사용자 그룹과 회사별 권한</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>워크플로우 접근 제어</b><span>권한에 더해 허용 IP 그룹과 허용 도메인으로 호출 제한</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>가입 · 초대</b><span>이메일 인증 가입, 관리자 초대, 초대 전용 · 승인 · 공개 가입 정책</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>파일 업로드 · 이미지</b><span>워크플로우로 파일 업로드, 로고 · 프로필 이미지 관리</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>공통코드</b><span>코드 값을 한곳에서 관리</span></div></div>
+            </div>
+        </section>
+
+        <!-- Extensibility -->
+        <section class="feature reveal" id="extensibility">
+            <div>
+                <span class="label">08 · Extensibility</span>
+                <h2>구성으로 시작하고,<br>코드로 확장합니다</h2>
+                <p class="value">로우코드의 생산성과 코드의 유연성을 함께.</p>
+                <p class="desc">구성만으로 표현하기 어려운 로직은 JavaScript로 작성합니다. 스크립트는 격리된 환경에서 실행되고 실행 시간 제한이 있습니다. 플랫폼에 없는 기능은 플러그인으로 만들어 워크플로우 노드로 추가합니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>코드 노드</b><span>코드를 이름으로 등록하고 편집기에서 바로 테스트, 여러 워크플로우에서 재사용</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>샌드박스 스크립트</b><span>GraalVM 기반 격리 실행, 실행 시간 제한</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>플러그인</b><span>플러그인 API와 템플릿으로 jar를 만들어 업로드</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>HTML 화면</b><span>직접 작성한 화면도 같은 메뉴 · 권한 체계로 제공</span></div></div>
+            </div>
+        </section>
+
+        <!-- Operations -->
+        <section class="feature reveal" id="operations">
+            <div>
+                <span class="label">09 · Operations</span>
+                <h2>만든 뒤가 더 중요합니다</h2>
+                <p class="value">문제를 추적하고, 변경을 기록하고, 안전하게 배포합니다.</p>
+                <p class="desc">워크플로우 실행과 화면 접근을 기록하고, 노드 단위 실행 로그로 문제 지점을 찾습니다. 애플리케이션 정의는 JSON DSL로 GitHub에 커밋하고, 다른 환경에 필요한 항목만 골라 배포합니다.</p>
+            </div>
+            <div class="points">
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>노드 실행 로그</b><span>실행마다 노드별 요청 파라미터 · 응답 데이터 · 실패 메시지, 빌더에서 바로 확인</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>실행 · 접근 로그</b><span>누가 · 언제 · 결과 · 소요 시간을 검색하고, 보관 기간이 지나면 자동 정리</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>DSL · GitHub</b><span>정의를 파일로 내보내 검증 · 비교 · 커밋</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>선택 배포</b><span>저장소의 DSL을 미리 보고 고른 항목만 반영</span></div></div>
+            </div>
+        </section>
+    </div>
+
+    <section th:replace="~{brand/layout :: cta}"></section>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 루트(/) 진입 화면.
- * 로그인하지 않았으면 /login 으로, 로그인했으면 사용자 유형(HomeLanding)에 맞는 첫 화면으로 보낸다.
+ * 로그인하지 않았으면 브랜드 사이트(/brand)로, 로그인했으면 사용자 유형(HomeLanding)에 맞는 첫 화면으로 보낸다.
  * /applications, /applications/manage 는 최상위 경로라 platform.application.reserved-ids 에 applications 를 등록해 두었다.
  */
 @Controller
@@ -35,8 +35,9 @@ public class HomeViewController {
     @GetMapping("/")
     public String home(HttpServletRequest request) {
         AuthenticatedUser user = authenticatedUserOf(request);
+        // 로그인하지 않은 방문자는 서비스 브랜드 사이트로 (로그인은 브랜드 사이트 헤더에서)
         if(user == null) {
-            return "redirect:/login";
+            return "redirect:/brand";
         }
 
         return "redirect:" + homeService.landingOf(user.getUserId()).getPath();

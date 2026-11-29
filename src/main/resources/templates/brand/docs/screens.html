@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('화면과 메뉴 — Prometis Docs', '화면을 만들고, 워크플로우를 부르고, 메뉴와 레이아웃을 구성하는 방법입니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('screens')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">가이드</p>
+            <h1>화면과 메뉴</h1>
+            <p class="doc-lead">화면을 만들고, 워크플로우를 부르고, 메뉴와 레이아웃을 구성하는 방법입니다.</p>
+<h2 id="view-object">화면 (View Object)</h2>
+<p><span class="menu-path">View › View Object</span>에서 화면을 만듭니다. 화면 코드는 주소(<span class="path">/{ID}/pages/{화면코드}</span>)가 되므로 만든 뒤에는 바꿀 수 없습니다. 유형은 두 가지입니다.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>유형</th><th>만드는 방법</th></tr></thead>
+    <tbody>
+        <tr><td>View Builder</td><td>캔버스에 컴포넌트를 배치합니다. 화면 정의는 JSON 탭에서 직접 고칠 수도 있습니다</td></tr>
+        <tr><td>파일 화면</td><td>HTML 소스를 편집기에서 작성하거나 <code>.html</code> 파일을 올립니다</td></tr>
+    </tbody>
+</table></div>
+<p>View Builder 컴포넌트: Row, Col, Card, Form / Input, Select, Date, TextArea, Checkbox, Radio, Toggle / Sheet, jsGrid / Bar · Line, Pie, Metric 차트 / Button / Html.</p>
+<p>화면마다 <strong>관리</strong>에서 로그인 필요 여부와 권한 검사를 설정합니다.</p>
+
+<h2 id="call-workflow">화면에서 워크플로우 부르기</h2>
+<p>View Builder에서는 버튼의 액션에 워크플로우를 연결합니다. 파일 화면에서는 공용 클라이언트 <code>HttpClient</code>로 직접 부릅니다.</p>
+<pre><code>const httpClient = new HttpClient();
+
+httpClient.post(&#x27;/ehr/workflow&#x27;, null, {
+    header: { workflowCode: &#x27;EMP_LIST&#x27;, objectCode: &#x27;EMP_VIEW&#x27; },
+    body:   { searchParam: [ { keyword: &#x27;개발&#x27; } ] }
+}, function (response) {
+    const rows = response.contents.empList || [];
+    // 화면에 그린다
+}, function (error) {
+    alert(&#x27;조회하지 못했습니다.&#x27;);
+});</code></pre>
+<p>파일을 올릴 때는 <code>httpClient.postFiles(url, requestMessage, files, success, error)</code>를 씁니다. 파일은 <code>files</code>라는 이름으로 함께 전송되고 워크플로우의 파일 노드가 받습니다.</p>
+<div class="callout"><b>파일 화면의 HTML</b>파일 화면의 소스는 템플릿으로 해석하지 않고 그대로 넣습니다. 공용 라이브러리(jQuery, HttpClient 등)는 미리 불러와져 있어 인라인 스크립트에서 바로 쓸 수 있습니다.</div>
+
+<h2 id="menu">메뉴</h2>
+<p><span class="menu-path">View › Menu</span>에서 메뉴 트리를 편집합니다. 끌어서 순서와 위치를 바꾸고, 메뉴마다 화면과 권한을 연결한 뒤 <strong>저장</strong>하면 트리 전체가 한 번에 저장됩니다. 최상위 메뉴는 애플리케이션 상단 바와 사이드바에 보이고, 하위 메뉴는 사이드바에 보입니다.</p>
+
+<h2 id="site">레이아웃 (Site)</h2>
+<p><span class="menu-path">View › Site</span>에서 애플리케이션의 로고(이미지 · 글자 · 색), 화면 제목, 첫 화면, 파비콘, 프로필 표시, 회사 선택 표시 등을 정합니다.</p>
+
+<h2 id="images">이미지와 공통코드</h2>
+<ul>
+    <li><span class="menu-path">Setting › Image Manage</span>: 로고, 프로필 사진, 아이콘 이미지를 올립니다. 이미지는 <span class="path">/{ID}/image/{저장 유형}/{파일 이름}</span>으로 로그인 없이 열립니다.</li>
+    <li><span class="menu-path">Setting › Common Code</span>: 화면의 선택 목록 등에 쓰는 코드 값을 관리합니다.</li>
+</ul>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/scripts', '스크립트 작성', '/brand/docs/rest-api', 'REST API')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

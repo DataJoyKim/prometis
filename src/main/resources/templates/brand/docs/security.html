@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('사용자와 권한 — Prometis Docs', '애플리케이션에 사람을 들이는 방법과, 누가 무엇을 할 수 있는지 정하는 방법입니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('security')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">가이드</p>
+            <h1>사용자와 권한</h1>
+            <p class="doc-lead">애플리케이션에 사람을 들이는 방법과, 누가 무엇을 할 수 있는지 정하는 방법입니다.</p>
+<h2 id="join">가입 정책</h2>
+<p><span class="menu-path">Security › User</span>에서 애플리케이션의 가입 방식을 정합니다.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>정책</th><th>동작</th></tr></thead>
+    <tbody>
+        <tr><td>초대 전용 (기본)</td><td>관리자가 초대한 사람만 합류합니다</td></tr>
+        <tr><td>승인</td><td><span class="path">/{ID}/signup</span>에서 신청하면 관리자가 승인하거나 거절합니다</td></tr>
+        <tr><td>공개</td><td>신청하면 바로 일반 사용자로 합류합니다</td></tr>
+    </tbody>
+</table></div>
+<p><strong>초대</strong>는 정책과 상관없이 쓸 수 있습니다. 이메일, 권한(관리자 · 사용자), 회사를 정해 초대하면 링크가 메일로 가고, 초대받은 이메일로만 합류할 수 있습니다. 새로 합류한 일반 사용자를 기본 사용자 그룹에 자동으로 넣을 수도 있습니다.</p>
+
+<h2 id="authority">권한 구조</h2>
+<ol>
+    <li><span class="menu-path">Security › Permission</span>에서 권한 코드를 만듭니다.</li>
+    <li><span class="menu-path">Security › UserGroup</span>에서 그룹에 권한을 주고 사용자를 넣습니다. "모든 사용자"를 넣으면 애플리케이션의 모든 사용자가 그 그룹에 속합니다.</li>
+    <li>화면, 워크플로우, 메뉴에 권한 코드를 지정합니다. 사용자가 그중 하나라도 가지면 허용됩니다.</li>
+</ol>
+<p>회사(<span class="menu-path">Security › Company</span>)를 쓰면 사용자가 고른 회사의 그룹만 권한을 줍니다.</p>
+
+<h2 id="access">워크플로우 접근 제어</h2>
+<p>권한 검사에 더해 두 가지 제한을 걸 수 있습니다. 둘 다 <strong>지정하지 않으면 제한이 없습니다</strong>.</p>
+<ul>
+    <li><strong>IP</strong>: <span class="menu-path">Security › IP Manage</span>에서 IP 그룹을 만들고 워크플로우에 연결합니다. 단일 IP, CIDR(<code>10.0.0.0/24</code>), 와일드카드(<code>192.168.0.*</code>)를 쓸 수 있습니다. 맞지 않으면 403(E-WORKFLOW-011)입니다. 빈 그룹을 연결하면 모두 막힙니다.</li>
+    <li><strong>도메인</strong>: 워크플로우 설정에 허용 도메인을 적습니다. 호출한 화면의 도메인(Referer, 없으면 Origin)을 비교하며, <code>*.example.com</code>은 하위 도메인만 포함합니다. 맞지 않으면 403(E-WORKFLOW-012)입니다.</li>
+</ul>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/scheduler', '스케줄러', '/brand/docs/operations', '로그와 배포')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('Platform — Prometis', 'Prometis는 콘솔에서 정의한 화면, 데이터, 워크플로우, API를 런타임이 해석해 실제 업무 애플리케이션으로 실행합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('platform')}"></header>
+
+<main id="main">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow">Platform</span>
+            <h1>정의하면 실행되는 구조.<br>복잡함은 플랫폼 안에 정리합니다.</h1>
+            <p>콘솔에서 화면과 데이터, 업무 흐름을 정의하면 런타임이 그 정의를 해석해 실제 화면과 API로 제공합니다. 화면마다 컨트롤러와 쿼리를 손으로 짜지 않아도 됩니다.</p>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="eyebrow">Architecture</span>
+                <h2>설계와 실행, 그리고 그 아래의 공통 기반</h2>
+                <p>설계(콘솔)와 실행(런타임)이 같은 메타데이터를 바라보고, 공통 서비스가 모든 애플리케이션을 받칩니다.</p>
+            </div>
+
+            <div class="arch reveal" role="img" aria-label="Prometis 구조: 콘솔에서 정의한 메타데이터를 런타임이 실행하고, 플랫폼 서비스와 데이터 소스가 이를 받친다">
+                <div class="arch-layer console">
+                    <div class="arch-label">Console · 설계</div>
+                    <div class="arch-row cols-5">
+                        <div class="arch-box"><b>UI Builder</b><span>화면 · 메뉴 · 레이아웃</span></div>
+                        <div class="arch-box"><b>Workflow Builder</b><span>노드와 연결선으로 업무 흐름</span></div>
+                        <div class="arch-box"><b>API Builder</b><span>REST 엔드포인트와 스키마</span></div>
+                        <div class="arch-box"><b>Scheduler</b><span>cron 주기 실행</span></div>
+                        <div class="arch-box"><b>Settings</b><span>권한 · 데이터 소스 · 이미지</span></div>
+                    </div>
+                </div>
+
+                <div class="arch-flow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v12M3.5 9.5 8 14l4.5-4.5"/></svg>
+                    메타데이터로 저장
+                </div>
+
+                <div class="arch-layer runtime">
+                    <div class="arch-label">Runtime · 실행</div>
+                    <div class="arch-row cols-4">
+                        <div class="arch-box"><b>화면 렌더링</b><span>정의를 해석해 페이지로 제공</span></div>
+                        <div class="arch-box"><b>워크플로우 실행</b><span>노드를 따라 요청을 처리</span></div>
+                        <div class="arch-box"><b>REST API</b><span>워크플로우를 외부에 공개</span></div>
+                        <div class="arch-box"><b>예약 실행</b><span>정해진 시점에 워크플로우 실행</span></div>
+                    </div>
+                </div>
+
+                <div class="arch-flow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 14V2M3.5 6.5 8 2l4.5 4.5"/></svg>
+                    공통 기반 위에서 동작
+                </div>
+
+                <div class="arch-layer services">
+                    <div class="arch-label">Platform Services &amp; DataSource</div>
+                    <div class="arch-row cols-4">
+                        <div class="arch-box"><b>인증 · 권한</b><span>JWT 로그인, 권한 코드, 사용자 그룹</span></div>
+                        <div class="arch-box"><b>접근 제어</b><span>화면 · 워크플로우별 권한, IP · 도메인</span></div>
+                        <div class="arch-box"><b>알림 · 파일 · 로그</b><span>메일 발송, 파일 저장소, 실행 기록</span></div>
+                        <div class="arch-box"><b>데이터 소스</b><span>외부 DB, REST 서버, 파일 저장소</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="eyebrow">How it works</span>
+                <h2>아이디어에서 운영까지,<br>같은 흐름으로</h2>
+            </div>
+            <div class="steps reveal">
+                <div class="step"><h3>데이터 연결</h3><p>이미 쓰고 있는 데이터베이스와 REST 서버, 파일 저장소를 등록합니다.</p></div>
+                <div class="step"><h3>업무 흐름 설계</h3><p>조회, 저장, 조건 분기, 반복, 알림을 노드로 연결해 업무 로직을 만듭니다.</p></div>
+                <div class="step"><h3>화면 구성</h3><p>컴포넌트를 배치하고 버튼과 입력을 워크플로우에 연결합니다.</p></div>
+                <div class="step"><h3>공개와 자동화</h3><p>같은 워크플로우를 REST API로 공개하거나 스케줄러로 정기 실행합니다.</p></div>
+                <div class="step"><h3>운영과 배포</h3><p>실행 로그로 문제를 추적하고, 메타데이터를 버전 관리해 다른 환경에 배포합니다.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow as the unit -->
+    <section class="section">
+        <div class="container split">
+            <div class="side reveal">
+                <span class="eyebrow">Workflow-centered</span>
+                <h2>화면도, API도, 예약 작업도 같은 워크플로우를 씁니다</h2>
+            </div>
+            <div class="reveal">
+                <p class="lead">Prometis에서 요청을 처리하는 단위는 워크플로우입니다. 화면의 버튼, 외부 시스템의 API 호출, 정해진 시각의 예약 작업이 모두 같은 워크플로우를 실행합니다. 업무 로직을 한 번 만들면 여러 경로에서 다시 씁니다.</p>
+                <div class="grid grid-3" style="margin-top:32px">
+                    <div class="arch-box"><b>화면에서</b><span>버튼 · 조회 · 저장 · 파일 업로드</span></div>
+                    <div class="arch-box"><b>API로</b><span>/{applicationId}/rest/** 경로로 공개</span></div>
+                    <div class="arch-box"><b>예약으로</b><span>cron 주기 실행과 실행 이력</span></div>
+                </div>
+                <p class="note">노드끼리는 메시지 ID로 데이터를 주고받습니다. 조건 분기에서 선택되지 않은 흐름은 실행되지 않고, 실행할 수 있는 노드 수와 호출 깊이, 반복 횟수, 스크립트 실행 시간에는 한도가 있어 잘못 연결된 흐름이 서버를 붙잡지 않습니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi application -->
+    <section class="section section-alt">
+        <div class="container split">
+            <div class="side reveal">
+                <span class="eyebrow">Multi-application</span>
+                <h2>하나의 플랫폼,<br>여러 애플리케이션</h2>
+            </div>
+            <div class="reveal">
+                <p class="lead">애플리케이션마다 고유한 주소와 콘솔을 갖고, 사용자와 권한, 회사, 가입 정책을 따로 운영합니다. 같은 플랫폼 기능을 공유하면서도 애플리케이션끼리는 서로 영향을 주지 않습니다.</p>
+                <div class="grid grid-2" style="margin-top:32px">
+                    <div class="arch-box"><b>애플리케이션별 콘솔</b><span>/{applicationId}/console 에서 설계와 운영</span></div>
+                    <div class="arch-box"><b>가입 정책</b><span>초대 전용 · 관리자 승인 · 공개 가입</span></div>
+                    <div class="arch-box"><b>회사와 사용자 그룹</b><span>선택한 회사의 그룹으로 권한 적용</span></div>
+                    <div class="arch-box"><b>사용 현황 대시보드</b><span>사용자, 구성 요소, 실행 · 접근 추이</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deploy -->
+    <section class="section">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="eyebrow">Version &amp; Deploy</span>
+                <h2>메타데이터도 코드처럼<br>버전 관리하고 배포합니다</h2>
+                <p>애플리케이션의 정의를 사람이 읽을 수 있는 JSON DSL 파일로 내보내 GitHub 저장소에 커밋하고, 다른 환경에서 필요한 항목만 골라 반영합니다.</p>
+            </div>
+            <div class="deploy-flow reveal">
+                <div class="arch-box"><span class="mono">01 · Export</span><b>DSL로 내보내기</b><span>같은 정의는 항상 같은 파일. SQL과 스크립트는 별도 파일로 분리</span></div>
+                <div class="arch-box"><span class="mono">02 · Validate</span><b>검증</b><span>참조 관계, 워크플로우 구조, cron, 중복을 커밋 전에 검사</span></div>
+                <div class="arch-box"><span class="mono">03 · Commit</span><b>GitHub 커밋</b><span>변경 파일을 비교하고 골라서 커밋</span></div>
+                <div class="arch-box"><span class="mono">04 · Deploy</span><b>다른 환경에 반영</b><span>생성 · 수정 · 삭제를 미리 보고 선택한 항목만 반영</span></div>
+            </div>
+            <p class="note reveal">비밀번호와 토큰 같은 비밀 값은 DSL에 담기지 않고, 회사 · 이미지 · 사용자처럼 환경마다 다른 데이터는 배포 대상에서 제외됩니다.</p>
+        </div>
+    </section>
+
+    <section th:replace="~{brand/layout :: cta}"></section>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

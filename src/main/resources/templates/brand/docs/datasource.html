@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('데이터 연결 — Prometis Docs', '외부 데이터베이스, REST 서버, 메일, 파일 저장소를 등록하고 워크플로우가 쓸 기능을 정의합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('datasource')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">가이드</p>
+            <h1>데이터 연결</h1>
+            <p class="doc-lead">외부 데이터베이스, REST 서버, 메일, 파일 저장소를 등록하고 워크플로우가 쓸 기능을 정의합니다.</p>
+<p>연결은 두 단계입니다. <span class="menu-path">DataSource</span>에서 <strong>어디에 연결할지</strong>를 등록하고, <span class="menu-path">Operation</span>에서 <strong>무엇을 할지</strong>를 이름 붙여 정의합니다. 워크플로우 노드는 그 이름(기능명)으로 기능을 부릅니다.</p>
+
+<h2 id="connections">연결 등록 (DataSource)</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>메뉴</th><th>등록하는 것</th></tr></thead>
+    <tbody>
+        <tr><td>Database</td><td>MySQL, MariaDB, MSSQL, Oracle 접속 정보</td></tr>
+        <tr><td>Rest Server</td><td>호출할 외부 API 서버</td></tr>
+        <tr><td>Notification Provider</td><td>메일 발송 서버 (SMTP)</td></tr>
+        <tr><td>File Storage</td><td>파일 저장소 (현재 로컬 디스크 <code>LOCAL</code>, 루트 경로 지정)</td></tr>
+        <tr><td>Plugins</td><td>업로드한 플러그인 (<a href="/brand/docs/plugins">플러그인 개발</a>)</td></tr>
+    </tbody>
+</table></div>
+<div class="callout warn"><b>비밀 값</b>데이터베이스 비밀번호 같은 비밀 값은 배포 파일(DSL)에 담기지 않습니다. 새 환경에 배포하면 비밀번호는 그 환경의 콘솔에서 다시 입력합니다.</div>
+
+<h2 id="functions">기능 정의 (Operation)</h2>
+<h3 id="entity">Entity</h3>
+<p>테이블과 컬럼을 엔티티로 정의하면 조회, 등록, 수정, 삭제 쿼리를 자동으로 만듭니다. 엔티티 노드로 들어가는 행마다 <code>_status</code> 값으로 할 일을 정합니다.</p>
+<pre><code>[
+  { &quot;_status&quot;: &quot;C&quot;, &quot;emp_id&quot;: &quot;E003&quot;, &quot;emp_name&quot;: &quot;이영희&quot; },
+  { &quot;_status&quot;: &quot;U&quot;, &quot;emp_id&quot;: &quot;E001&quot;, &quot;emp_name&quot;: &quot;홍길동&quot; },
+  { &quot;_status&quot;: &quot;D&quot;, &quot;emp_id&quot;: &quot;E002&quot; }
+]</code></pre>
+<p><code>C</code> 등록, <code>R</code> 조회, <code>U</code> 수정, <code>D</code> 삭제입니다.</p>
+
+<h3 id="sql">SQL</h3>
+<p>등록한 데이터베이스에 실행할 쿼리입니다. 값은 <code>#{컬럼명}</code>으로 IN 메시지 행에서 받습니다. 쿼리는 IN 메시지의 <strong>행마다 한 번씩</strong> 실행되고 결과 행이 모두 OUT 메시지에 담깁니다.</p>
+<pre><code>UPDATE leave_request
+SET status = &#x27;APPROVED&#x27;, approved_by = #{approverId}
+WHERE request_id = #{requestId}</code></pre>
+<p>결과의 컬럼 이름은 데이터베이스 드라이버가 알려주는 이름 그대로입니다. MySQL과 MariaDB는 쿼리에 쓴 대로, Oracle은 대문자로 옵니다.</p>
+
+<h3 id="rest-client">Rest Client</h3>
+<p>등록한 Rest Server에 보낼 요청(메서드, 경로, 파라미터)을 정의합니다. 응답이 노드의 OUT 메시지가 됩니다.</p>
+
+<h3 id="notification">Notification</h3>
+<p>Notification Provider로 보낼 메일을 정의합니다. 제목과 본문에 IN 메시지 행의 값을 넣을 수 있습니다.</p>
+
+<h3 id="file">파일</h3>
+<p>파일 노드는 노드의 상세 설정에서 저장소, 동작(읽기 · 업로드 · 삭제), 경로를 정합니다. 경로에는 <code>#{이름}</code>으로 값을 넣습니다. 예: <code>board/#{boardId}/#{original_filename}</code> — 업로드한 파일이면 <code>original_filename</code>은 원래 파일 이름으로 채워집니다.</p>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/concepts', '기본 개념', '/brand/docs/workflow', '워크플로우')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

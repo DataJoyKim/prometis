@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${mode == 'SIGNUP' ? '가입 - Prometis' : applicationName + (mode == 'INVITE' ? ' 초대' : ' 가입') + ' - App Builder'}">가입 - Prometis</title>
+    <title th:text="${mode == 'SIGNUP' ? '가입 - Prometis' : applicationName + (mode == 'INVITE' ? ' 초대' : ' 가입') + ' - Prometis'}">가입 - Prometis</title>
+    <link rel="icon" href="/brand/logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/brand/logo/mark.svg">
+    <link rel="apple-touch-icon" href="/brand/logo/mark-180.png">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
     <style>
         * {
@@ -33,16 +36,32 @@
 
         .join-logo {
             text-align: center;
-            font-size: 34px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            letter-spacing: -.02em;
-            line-height: 1;
-            color: #c8461e;
+            font-size: 30px;
+            margin-bottom: 20px;
         }
 
-        .join-logo b {
-            color: #c8461e;
+        /* Prometis 로고: 마크(static/brand/logo/mark.svg) + 이름. 누르면 브랜드 사이트로 */
+        .brand-mark-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #1c1b1b;
+            text-decoration: none;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1;
+        }
+
+        .brand-mark-link img {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        .brand-mark-link:hover,
+        .brand-mark-link:focus {
+            color: #1c1b1b;
+            text-decoration: none;
         }
 
         .join-title {
@@ -286,7 +305,10 @@
         or (mode == 'INVITE' and invitationError == null and loginUserName == null)
         or (mode == 'APP_SIGNUP' and joinPolicy != 'INVITE_ONLY' and loginUserName == null)}">
 <main class="join">
-    <div class="join-logo">Prometis
+    <div class="join-logo">
+        <a class="brand-mark-link" href="/brand" aria-label="Prometis 브랜드 사이트">
+            <img src="/brand/logo/mark.svg" alt="" width="40" height="40"><span>Prometis</span>
+        </a>
     </div>
 
     <th:block th:if="${mode == 'SIGNUP'}">

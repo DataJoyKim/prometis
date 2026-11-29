@@ -96,6 +96,8 @@ platform:
       # 컨트롤러 최상위 경로
       - api
       - applications
+      # 서비스 브랜드 사이트 (/brand/**, 정적 파일 static/brand)
+      - brand
       - code
       - console
       - console-plat

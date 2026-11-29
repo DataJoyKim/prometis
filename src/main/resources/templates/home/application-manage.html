@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>내 애플리케이션 - Prometis</title>
+    <link rel="icon" href="/brand/logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/brand/logo/mark.svg">
+    <link rel="apple-touch-icon" href="/brand/logo/mark-180.png">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
     <link rel="stylesheet" href="/dist/css/adminlte.min.css">
 
@@ -26,7 +29,30 @@
 
         .home-topbar-logo {
             font-size: 17px;
-            color: #374151;
+        }
+
+        /* Prometis 로고: 마크(static/brand/logo/mark.svg) + 이름. 누르면 브랜드 사이트로 */
+        .brand-mark-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1c1b1b;
+            text-decoration: none;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1;
+        }
+
+        .brand-mark-link img {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .brand-mark-link:hover,
+        .brand-mark-link:focus {
+            color: #1c1b1b;
+            text-decoration: none;
         }
 
         .home-topbar-user {
@@ -97,7 +123,11 @@
 </head>
 <body>
 <header class="home-topbar">
-    <div class="home-topbar-logo"><b>Prometis</b></div>
+    <div class="home-topbar-logo">
+        <a class="brand-mark-link" href="/brand" aria-label="Prometis 브랜드 사이트">
+            <img src="/brand/logo/mark.svg" alt="" width="26" height="26"><span>Prometis</span>
+        </a>
+    </div>
     <div class="home-topbar-user">
         <a href="/applications" title="사용자로 등록된 애플리케이션에 접속합니다"><i class="fas fa-th"></i> <span class="home-topbar-label">가입된 애플리케이션</span></a>
         <i class="fas fa-user-circle"></i>

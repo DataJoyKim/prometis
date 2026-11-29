@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('기본 개념 — Prometis Docs', 'Prometis를 이해하는 데 필요한 몇 가지 개념입니다. 나머지 문서는 모두 이 개념 위에서 설명합니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('concepts')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">핵심 개념</p>
+            <h1>기본 개념</h1>
+            <p class="doc-lead">Prometis를 이해하는 데 필요한 몇 가지 개념입니다. 나머지 문서는 모두 이 개념 위에서 설명합니다.</p>
+<h2 id="application">애플리케이션</h2>
+<p>하나의 업무 시스템 단위입니다. 애플리케이션마다 고유한 ID가 있고 모든 주소가 그 ID로 시작합니다.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>주소</th><th>용도</th></tr></thead>
+    <tbody>
+        <tr><td><span class="path">/{ID}</span></td><td>사용자가 접속하는 애플리케이션 (메뉴와 화면)</td></tr>
+        <tr><td><span class="path">/{ID}/console</span></td><td>관리자가 설계하고 운영하는 콘솔</td></tr>
+        <tr><td><span class="path">/{ID}/workflow</span></td><td>화면이 워크플로우를 실행하는 주소</td></tr>
+        <tr><td><span class="path">/{ID}/rest/**</span></td><td>REST API로 공개한 워크플로우</td></tr>
+    </tbody>
+</table></div>
+<p>사용자, 권한, 회사, 가입 정책, 화면, 워크플로우는 모두 애플리케이션마다 따로입니다.</p>
+
+<h2 id="console-runtime">콘솔과 런타임</h2>
+<p>콘솔에서 정의한 화면, 워크플로우, API는 메타데이터로 저장됩니다. 런타임은 요청이 올 때 그 정의를 읽어 실행합니다. 그래서 콘솔에서 저장하면 서버를 다시 띄우지 않아도 바로 반영됩니다.</p>
+
+<h2 id="workflow">워크플로우</h2>
+<p>요청을 처리하는 단위입니다. 화면의 버튼, REST API, 스케줄러가 모두 워크플로우를 실행합니다. 워크플로우는 노드와 연결선으로 이루어지고, 들어오는 연결이 없는 노드에서 시작해 연결을 따라 실행됩니다.</p>
+
+<h2 id="message">메시지</h2>
+<p>노드끼리는 <strong>메시지</strong>로 데이터를 주고받습니다. 메시지는 메시지 ID와 행 목록입니다. 한 행은 컬럼 이름과 값의 객체입니다.</p>
+<pre><code>{
+  &quot;searchParam&quot;: [ { &quot;keyword&quot;: &quot;개발&quot; } ],
+  &quot;empList&quot;:     [ { &quot;emp_id&quot;: &quot;E001&quot;, &quot;emp_name&quot;: &quot;홍길동&quot; },
+                   { &quot;emp_id&quot;: &quot;E002&quot;, &quot;emp_name&quot;: &quot;김철수&quot; } ]
+}</code></pre>
+<p>요청 본문의 메시지가 처음 저장소에 담기고, 각 노드는 IN 메시지 ID로 읽고 OUT 메시지 ID로 씁니다. 실행이 끝나면 노드들이 쓴 메시지가 응답이 됩니다.</p>
+
+<h3 id="request">요청과 응답 모양</h3>
+<pre><code>POST /{애플리케이션ID}/workflow
+
+{
+  &quot;header&quot;: { &quot;workflowCode&quot;: &quot;EMP_LIST&quot;, &quot;objectCode&quot;: &quot;EMP_VIEW&quot; },
+  &quot;body&quot;:   { &quot;searchParam&quot;: [ { &quot;keyword&quot;: &quot;개발&quot; } ] }
+}</code></pre>
+<pre><code>{
+  &quot;status&quot;: 200,
+  &quot;code&quot;: &quot;S001&quot;,
+  &quot;resultType&quot;: &quot;SUCCESS&quot;,
+  &quot;message&quot;: &quot;처리완료 되었습니다.&quot;,
+  &quot;contents&quot;: { &quot;empList&quot;: [ { &quot;emp_id&quot;: &quot;E001&quot;, &quot;emp_name&quot;: &quot;홍길동&quot; } ] }
+}</code></pre>
+<p>실패하면 <code>resultType</code>이 <code>ERROR</code>이고 <code>status</code>, <code>code</code>, <code>message</code>에 이유가 담깁니다. 응답 헤더 <code>X-Workflow-Execution-Id</code>는 그 실행의 로그를 찾는 ID입니다.</p>
+
+<h3 id="message-type">메시지 유형</h3>
+<p>노드마다 IN과 OUT의 메시지 유형을 고릅니다. 고를 수 있는 유형은 노드 종류마다 정해져 있습니다.</p>
+<div class="table-wrap"><table>
+    <thead><tr><th>유형</th><th>IN</th><th>OUT</th></tr></thead>
+    <tbody>
+        <tr><td>메시지 선택 (SELECT)</td><td>지정한 메시지 하나의 행 목록을 받음</td><td>결과를 지정한 메시지 ID에 저장</td></tr>
+        <tr><td>모든 메시지 (ALL)</td><td>저장소 전체 <code>{메시지ID: 행 목록}</code>를 받음</td><td><code>{메시지ID: 행 목록}</code>을 돌려주면 키마다 저장</td></tr>
+        <tr><td>없음 (NONE)</td><td>빈 행 목록으로 실행</td><td>결과를 저장하지도 응답하지도 않음</td></tr>
+    </tbody>
+</table></div>
+
+<h2 id="authority">권한</h2>
+<p>화면, 워크플로우, 메뉴, 콘솔은 각각 "이 리소스에 지정된 권한 코드 중 하나를 사용자가 가졌는가"로 검사합니다. 자세한 내용은 <a href="/brand/docs/security">사용자와 권한</a>을 보세요.</p>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/quickstart', '빠른 시작', '/brand/docs/datasource', '데이터 연결')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

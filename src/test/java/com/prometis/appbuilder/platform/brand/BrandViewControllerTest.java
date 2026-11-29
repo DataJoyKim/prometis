@@ -1,0 +1,102 @@
+package com.prometis.appbuilder.platform.brand;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * 브랜드 사이트의 모든 화면이 실제 Thymeleaf 템플릿(공통 조각 포함)으로 끝까지 렌더링되는지 확인한다.
+ * 환경변수 BRAND_RENDER_DIR 을 주면 렌더링 결과를 그 폴더에 남긴다 (화면 확인용).
+ */
+class BrandViewControllerTest {
+
+    private static final String[][] PAGES = {
+            {"/brand", "index"},
+            {"/brand/", "index"},
+            {"/brand/platform", "platform"},
+            {"/brand/features", "features"},
+            {"/brand/use-cases", "use-cases"},
+            {"/brand/about", "about"},
+            {"/brand/start", "start"},
+            {"/brand/docs", "docs-index"},
+    };
+
+    /** 문서 페이지: 컨트롤러 목록의 모든 slug 를 렌더링해 본다 (목록과 템플릿이 어긋나면 실패) */
+    private static final String[] DOC_SLUGS = BrandViewController.DOC_PAGES.toArray(String[]::new);
+
+    private MockMvc mockMvc() {
+        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
+        resolver.setPrefix("templates/");
+        resolver.setSuffix(".html");
+        resolver.setCharacterEncoding("UTF-8");
+        SpringTemplateEngine engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+        ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
+        viewResolver.setTemplateEngine(engine);
+        viewResolver.setCharacterEncoding("UTF-8");
+        return MockMvcBuilders.standaloneSetup(new BrandViewController()).setViewResolvers(viewResolver).build();
+    }
+
+    @Test
+    void 브랜드_사이트_화면이_모두_렌더링된다() throws Exception {
+        MockMvc mvc = mockMvc();
+        String dir = System.getenv("BRAND_RENDER_DIR");
+        for (String[] page : PAGES) {
+            String html = mvc.perform(get(page[0])).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            // 공통 조각(헤더 / 푸터)이 들어가고 Thymeleaf 속성이 남지 않아야 한다
+            assertTrue(html.contains("class=\"site-header\""), page[0]);
+            assertTrue(html.contains("class=\"site-footer\""), page[0]);
+            assertTrue(!java.util.regex.Pattern.compile("\\sth:[a-z]").matcher(html).find(), page[0]);
+            if (dir != null) {
+                Files.writeString(Path.of(dir, page[1] + ".html"), html, StandardCharsets.UTF_8);
+            }
+        }
+    }
+
+    @Test
+    void 문서_페이지가_모두_렌더링되고_목차에서_현재_문서가_표시된다() throws Exception {
+        MockMvc mvc = mockMvc();
+        String dir = System.getenv("BRAND_RENDER_DIR");
+        for (String slug : DOC_SLUGS) {
+            String html = mvc.perform(get("/brand/docs/" + slug)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertTrue(html.contains("class=\"docs-side\""), slug);
+            assertTrue(html.contains("class=\"doc-pager\""), slug);
+            assertTrue(!java.util.regex.Pattern.compile("\\sth:[a-z]").matcher(html).find(), slug);
+            assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/docs/" + slug + "\"[^>]*class=\"is-active\"").matcher(html).find(), slug);
+            if (dir != null) {
+                Files.writeString(Path.of(dir, "docs-" + slug + ".html"), html, StandardCharsets.UTF_8);
+            }
+        }
+    }
+
+    @Test
+    void 없는_문서는_404() throws Exception {
+        mockMvc().perform(get("/brand/docs/unknown")).andExpect(status().isNotFound());
+        mockMvc().perform(get("/brand/docs/layout")).andExpect(status().isNotFound());
+        mockMvc().perform(get("/brand/docs/install")).andExpect(status().isNotFound());
+        mockMvc().perform(get("/brand/docs/configuration")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 현재_메뉴가_표시된다() throws Exception {
+        String html = mockMvc().perform(get("/brand/features"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/features\"[^>]*class=\"is-active\"").matcher(html).find());
+        assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/features\"[^>]*aria-current=\"page\"").matcher(html).find());
+        // 다른 메뉴에는 aria-current 가 붙지 않는다
+        assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/platform\">").matcher(html).find());
+    }
+}

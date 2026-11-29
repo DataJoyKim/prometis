@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('빠른 시작 — Prometis Docs', '계정을 만들고, 애플리케이션을 만들고, 데이터베이스의 데이터를 화면에 보여주기까지의 흐름입니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('quickstart')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">시작하기</p>
+            <h1>빠른 시작</h1>
+            <p class="doc-lead">계정을 만들고, 애플리케이션을 만들고, 데이터베이스의 데이터를 화면에 보여주기까지의 흐름입니다.</p>
+<ol class="doc-steps">
+    <li><b>계정 만들기</b>
+        <p><a href="/signup">회원가입</a> 화면에서 로그인ID, 이름, 이메일, 비밀번호를 입력하고 메일로 받은 6자리 인증코드를 확인합니다. 가입하면 자신의 애플리케이션을 만들 수 있는 계정이 됩니다.</p></li>
+    <li><b>애플리케이션 만들기</b>
+        <p><a href="/applications/manage">애플리케이션 관리</a>에서 애플리케이션 ID와 이름을 정합니다. ID는 주소의 앞부분이 되므로(<span class="path">/{애플리케이션ID}/...</span>) 바꿀 일이 없는 짧은 영문으로 정합니다. 만들고 나면 콘솔 <span class="path">/{애플리케이션ID}/console</span>로 들어갑니다.</p></li>
+    <li><b>데이터베이스 연결</b>
+        <p><span class="menu-path">DataSource › Database</span>에서 연결할 데이터베이스(MySQL, MariaDB, MSSQL, Oracle)의 접속 정보를 등록합니다.</p></li>
+    <li><b>쿼리 등록</b>
+        <p><span class="menu-path">Operation › SQL</span>에서 조회 쿼리를 등록합니다. 값은 <code>#{이름}</code>으로 받습니다.</p>
+        <pre><code>SELECT emp_id, emp_name, dept_name
+FROM employee
+WHERE dept_name LIKE CONCAT(&#x27;%&#x27;, #{keyword}, &#x27;%&#x27;)</code></pre></li>
+    <li><b>워크플로우 만들기</b>
+        <p><span class="menu-path">Workflow</span>에서 새 워크플로우를 만들고(예: 코드 <code>EMP_LIST</code>) SQL 노드를 하나 놓습니다. 노드의 기능명에 쿼리 이름을, IN 메시지에 <code>searchParam</code>, OUT 메시지에 <code>empList</code>를 적고 저장합니다.</p></li>
+    <li><b>실행해 보기</b>
+        <p>빌더 상단의 <strong>실행</strong>을 열고 요청을 넣어 실행합니다. 노드 실행 탭에서 요청 파라미터와 응답 데이터를 확인할 수 있습니다.</p>
+        <pre><code>{
+  &quot;searchParam&quot;: [ { &quot;keyword&quot;: &quot;개발&quot; } ]
+}</code></pre></li>
+    <li><b>화면 만들기</b>
+        <p><span class="menu-path">View › View Object</span>에서 화면을 만들고 검색 입력, 버튼, 그리드를 배치한 뒤 버튼을 <code>EMP_LIST</code> 워크플로우에 연결합니다. 자세한 방법은 <a href="/brand/docs/screens">화면과 메뉴</a>를 보세요.</p></li>
+    <li><b>메뉴에 올리기</b>
+        <p><span class="menu-path">View › Menu</span>에서 메뉴를 추가하고 화면을 연결해 저장합니다. 애플리케이션 주소 <span class="path">/{애플리케이션ID}</span>로 접속하면 메뉴에서 화면을 열 수 있습니다.</p></li>
+</ol>
+
+<div class="callout tip"><b>팁</b>SQL 노드는 IN 메시지의 행마다 한 번씩 실행됩니다. 조건 없는 조회라도 빈 행을 하나 보내야 합니다: <code>"searchParam": [ { } ]</code></div>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs', '개요', '/brand/docs/concepts', '기본 개념')}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>

@@ -104,10 +104,10 @@ class HomeViewControllerTest {
     }
 
     @Test
-    void 로그인하지_않았으면_로그인_화면으로_보낸다() throws Exception {
+    void 로그인하지_않았으면_브랜드_사이트로_보낸다() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/brand"));
     }
 
     @Test

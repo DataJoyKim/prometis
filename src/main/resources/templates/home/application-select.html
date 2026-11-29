@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>애플리케이션 선택 - Prometis</title>
+    <link rel="icon" href="/brand/logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/brand/logo/mark.svg">
+    <link rel="apple-touch-icon" href="/brand/logo/mark-180.png">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
     <style>
         * {
@@ -37,13 +40,32 @@
         }
 
         .chooser-logo {
-            font-size: 20px;
-            color: #444746;
-            margin-bottom: 16px;
+            font-size: 22px;
+            margin-bottom: 18px;
         }
 
-        .chooser-logo b {
-            color: #0b57d0;
+        /* Prometis 로고: 마크(static/brand/logo/mark.svg) + 이름. 누르면 브랜드 사이트로 */
+        .brand-mark-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #1c1b1b;
+            text-decoration: none;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1;
+        }
+
+        .brand-mark-link img {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .brand-mark-link:hover,
+        .brand-mark-link:focus {
+            color: #1c1b1b;
+            text-decoration: none;
         }
 
         .chooser-title {
@@ -256,7 +278,11 @@
 <body>
 <main class="chooser">
     <div class="chooser-header">
-        <div class="chooser-logo"><b>Prometis</b></div>
+        <div class="chooser-logo">
+            <a class="brand-mark-link" href="/brand" aria-label="Prometis 브랜드 사이트">
+                <img src="/brand/logo/mark.svg" alt="" width="30" height="30"><span>Prometis</span>
+            </a>
+        </div>
         <h1 class="chooser-title">애플리케이션 선택</h1>
         <p class="chooser-subtitle">접속할 애플리케이션을 선택하세요</p>
         <div class="account-chip" th:title="${email}">

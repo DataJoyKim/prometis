@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- 문서 공통 조각: sidebar(active) / pager(...). 페이지를 추가하면 BrandViewController.DOC_PAGES 와 이 목록, 앞뒤 페이지의 pager 를 같이 고친다 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside th:fragment="sidebar(active)" class="docs-side" aria-label="문서 목차">
+    <button class="docs-menu-toggle" type="button" aria-expanded="false">
+        문서 목차
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <nav class="docs-menu">
+        <div class="group">
+            <p class="group-title">시작하기</p>
+            <a href="/brand/docs" th:classappend="${active == 'index'} ? 'is-active'">개요</a>
+            <a href="/brand/docs/quickstart" th:classappend="${active == 'quickstart'} ? 'is-active'">빠른 시작</a>
+        </div>
+        <div class="group">
+            <p class="group-title">핵심 개념</p>
+            <a href="/brand/docs/concepts" th:classappend="${active == 'concepts'} ? 'is-active'">기본 개념</a>
+        </div>
+        <div class="group">
+            <p class="group-title">가이드</p>
+            <a href="/brand/docs/datasource" th:classappend="${active == 'datasource'} ? 'is-active'">데이터 연결</a>
+            <a href="/brand/docs/workflow" th:classappend="${active == 'workflow'} ? 'is-active'">워크플로우</a>
+            <a href="/brand/docs/nodes" th:classappend="${active == 'nodes'} ? 'is-active'">노드 레퍼런스</a>
+            <a href="/brand/docs/scripts" th:classappend="${active == 'scripts'} ? 'is-active'">스크립트 작성</a>
+            <a href="/brand/docs/screens" th:classappend="${active == 'screens'} ? 'is-active'">화면과 메뉴</a>
+            <a href="/brand/docs/rest-api" th:classappend="${active == 'rest-api'} ? 'is-active'">REST API</a>
+            <a href="/brand/docs/scheduler" th:classappend="${active == 'scheduler'} ? 'is-active'">스케줄러</a>
+            <a href="/brand/docs/security" th:classappend="${active == 'security'} ? 'is-active'">사용자와 권한</a>
+            <a href="/brand/docs/operations" th:classappend="${active == 'operations'} ? 'is-active'">로그와 배포</a>
+        </div>
+        <div class="group">
+            <p class="group-title">확장</p>
+            <a href="/brand/docs/plugins" th:classappend="${active == 'plugins'} ? 'is-active'">플러그인 개발</a>
+        </div>
+    </nav>
+</aside>
+
+<nav th:fragment="pager(prevHref, prevTitle, nextHref, nextTitle)" class="doc-pager" aria-label="이전 / 다음 문서">
+    <a th:if="${prevHref != null}" th:href="${prevHref}" class="prev"><span>← 이전</span><b th:text="${prevTitle}">이전</b></a>
+    <a th:if="${nextHref != null}" th:href="${nextHref}" class="next"><span>다음 →</span><b th:text="${nextTitle}">다음</b></a>
+</nav>
+
+</body>
+</html>

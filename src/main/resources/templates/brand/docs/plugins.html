@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{brand/layout :: head('플러그인 개발 — Prometis Docs', '플랫폼에 없는 기능을 Java로 만들어 워크플로우 노드로 추가합니다. 플러그인은 pf4j 기반 jar입니다.')}"></head>
+<body>
+<header th:replace="~{brand/layout :: header('docs')}"></header>
+
+<main id="main">
+    <div class="container docs-grid">
+        <aside th:replace="~{brand/docs/layout :: sidebar('plugins')}"></aside>
+
+        <article class="doc">
+            <p class="doc-kicker">확장</p>
+            <h1>플러그인 개발</h1>
+            <p class="doc-lead">플랫폼에 없는 기능을 Java로 만들어 워크플로우 노드로 추가합니다. 플러그인은 pf4j 기반 jar입니다.</p>
+<h2 id="structure">구성</h2>
+<ul>
+    <li><code>plugin-api</code>: 호스트와 플러그인이 함께 쓰는 API (<code>com.prometis.plugin.api</code>)</li>
+    <li><code>plugin-template</code>: 바로 고쳐 쓸 수 있는 템플릿 프로젝트</li>
+</ul>
+
+<h2 id="interface">구현할 인터페이스</h2>
+<p>플러그인은 <code>WorkflowNodePlugin</code>을 구현하고 <code>@Extension</code>을 붙입니다. 워크플로우의 플러그인 노드가 실행되면 노드에 지정한 <code>pluginPath</code>와 IN 메시지가 넘어옵니다. 플러그인 하나가 여러 <code>pluginPath</code>를 받을 수 있으므로 경로로 요청을 나눠 처리합니다.</p>
+<pre><code>@Extension
+public class MyWorkflowNodePlugin implements WorkflowNodePlugin {
+
+    @Override
+    public PluginResult execute(String pluginPath, PluginRequest request, PluginContext context) {
+        if (!&quot;my/echo&quot;.equals(pluginPath)) {
+            return PluginResult.failure(&quot;처리하지 않는 pluginPath 입니다. [&quot; + pluginPath + &quot;]&quot;);
+        }
+        List&lt;Map&lt;String, Object&gt;&gt; results = new ArrayList&lt;&gt;();
+        for (Map&lt;String, Object&gt; row : request.getContents()) {
+            Map&lt;String, Object&gt; result = new LinkedHashMap&lt;&gt;(row);
+            result.put(&quot;applicationId&quot;, context.getApplicationId());
+            results.add(result);
+        }
+        return PluginResult.success(results);
+    }
+}</code></pre>
+<div class="table-wrap"><table>
+    <thead><tr><th>타입</th><th>내용</th></tr></thead>
+    <tbody>
+        <tr><td><code>PluginRequest</code></td><td><code>getContents()</code> IN 메시지 행 목록, <code>getAttribute("userId")</code> 등 호출 정보</td></tr>
+        <tr><td><code>PluginResult</code></td><td><code>success(rows)</code>의 행이 OUT 메시지가 됩니다. <code>failure(message)</code>면 노드가 실패합니다</td></tr>
+        <tr><td><code>PluginContext</code></td><td><code>getApplicationId()</code>, <code>getDataSource(name)</code>: 콘솔에 등록한 데이터베이스를 이름으로 꺼냅니다. 이 애플리케이션의 것만 보입니다</td></tr>
+    </tbody>
+</table></div>
+<div class="callout warn"><b>데이터소스 사용</b>커넥션 풀은 호스트가 관리합니다. 꺼낸 <code>Connection</code>은 반드시 닫아(try-with-resources) 돌려주고, <code>DataSource</code> 자체는 닫지 마세요.</div>
+
+<h2 id="build">빌드</h2>
+<p><code>plugin-api</code>와 pf4j는 실행 시 호스트가 제공하므로 jar에 넣지 않습니다(<code>compileOnly</code>). 함께 넣으면 클래스가 두 벌이 되어 호스트가 구현체를 찾지 못합니다. 호스트에 없는 라이브러리만 jar에 함께 넣습니다.</p>
+<pre><code>dependencies {
+    compileOnly project(&#x27;:plugin-api&#x27;)
+    // @Extension 을 읽어 META-INF/extensions.idx 를 만든다. 없으면 호스트가 구현체를 찾지 못한다
+    annotationProcessor &#x27;org.pf4j:pf4j:3.12.0&#x27;
+}
+
+jar {
+    manifest {
+        attributes(
+            &#x27;Plugin-Id&#x27;: &#x27;my-plugin&#x27;,          // 콘솔에 등록되는 플러그인 ID
+            &#x27;Plugin-Version&#x27;: project.version,
+            &#x27;Plugin-Class&#x27;: &#x27;com.example.MyPlugin&#x27;
+        )
+    }
+}</code></pre>
+<pre><code>./gradlew :plugin-template:jar</code></pre>
+
+<h2 id="register">등록과 사용</h2>
+<ol>
+    <li><span class="menu-path">DataSource › Plugins</span>에서 jar를 올리고 시작합니다. 이 플러그인이 받을 <code>pluginPath</code>들을 등록합니다.</li>
+    <li>워크플로우에 플러그인 노드를 놓고 플러그인과 <code>pluginPath</code>를 고릅니다.</li>
+    <li>IN 메시지가 <code>PluginRequest</code>로, 돌려준 행이 OUT 메시지로 오갑니다.</li>
+</ol>
+<p>애플리케이션마다 등록할 수 있는 플러그인 수와 jar 크기에 제한이 있습니다. 서버가 여러 대면 각 서버가 주기적으로 바뀐 플러그인을 내려받아 반영합니다.</p>
+
+            <nav th:replace="~{brand/docs/layout :: pager('/brand/docs/operations', '로그와 배포', null, null)}"></nav>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{brand/layout :: footer}"></footer>
+</body>
+</html>
