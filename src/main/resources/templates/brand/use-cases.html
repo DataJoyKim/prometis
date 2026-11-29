@@ -1,40 +1,56 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{brand/layout :: head('Use Cases — Prometis', '사내 업무 시스템, 백오피스, 반복 업무 자동화, 시스템 연동 API까지 Prometis의 기능으로 구성할 수 있는 활용 예시입니다.')}"></head>
+<head th:replace="~{brand/layout :: head('Use Cases — Prometis', '인사 · 근태, 구매 · 자산관리, 데이터 조회 · 관리, 반복 업무 자동화, 시스템 연동까지 Prometis로 만들 수 있는 업무 애플리케이션의 활용 예시입니다.')}"></head>
 <body>
 <header th:replace="~{brand/layout :: header('use-cases')}"></header>
 
+<!-- 모두 기능을 조합한 '활용 예시'다. 실제 고객 · 도입 사례처럼 쓰지 않는다 (def/BRAND_SITE_GUIDE.md 3장) -->
 <main id="main">
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">Use Cases</span>
-            <h1>현장의 문제를<br>시스템으로 바꾸는 방법</h1>
-            <p>아래는 Prometis가 제공하는 기능을 조합해 만들 수 있는 활용 예시입니다. 특정 고객의 사례가 아니라, 각 기능이 실제 업무에서 어떻게 이어지는지 보여주기 위한 구성입니다.</p>
+            <h1>백오피스 시스템과<br>내부 도구를 위한 활용 예시</h1>
+            <p>아래는 Prometis의 기능을 조합해 만들 수 있는 업무 애플리케이션의 활용 예시입니다. 특정 고객의 도입 사례가 아니라, 각 기능이 실제 업무에서 어떻게 이어지는지 보여 주기 위한 구성입니다.</p>
         </div>
     </section>
 
     <div class="container">
         <section class="case reveal">
             <div>
-                <span class="tag tag-info">사내 업무 시스템</span>
-                <h2>신청 · 승인 · 조회가 필요한<br>업무 애플리케이션</h2>
-                <p class="desc">휴가 신청, 비품 요청, 문서 승인처럼 입력하고 검증하고 알리는 업무는 대부분 같은 구조를 가집니다. 화면과 업무 흐름을 연결하고, 권한과 알림은 플랫폼 기능을 그대로 씁니다.</p>
-                <div class="uses"><span class="tag">UI Builder</span><span class="tag">Workflow</span><span class="tag">권한</span><span class="tag">알림</span></div>
+                <span class="tag tag-info">인사 · 근태</span>
+                <h2>신청 · 승인 · 조회가 필요한<br>인사 업무 애플리케이션</h2>
+                <p class="desc">휴가 신청, 근태 기록, 평가 입력처럼 입력하고 검증하고 알리는 업무는 대부분 같은 구조를 가집니다. 화면과 업무 로직을 연결하고, 권한과 알림은 플랫폼 기능을 그대로 씁니다.</p>
+                <div class="uses"><span class="tag">UI Builder</span><span class="tag">Workflow Builder</span><span class="tag">Authentication &amp; Authorization</span></div>
             </div>
             <ol class="recipe">
-                <li><span class="n">1</span><div><b>신청 화면 구성</b><span>폼 입력과 그리드로 신청 · 목록 화면을 만들고 메뉴에 연결</span></div></li>
+                <li><span class="n">1</span><div><b>신청 화면 구성</b><span>입력 폼과 그리드로 신청 · 목록 화면을 만들고 메뉴에 연결</span></div></li>
                 <li><span class="n">2</span><div><b>검증 흐름</b><span>SQL 노드로 기준 데이터를 조회하고 조건분기로 신청 가능 여부를 판단</span></div></li>
-                <li><span class="n">3</span><div><b>저장과 알림</b><span>엔티티 노드로 저장하고 알림 노드로 담당자에게 메일 발송</span></div></li>
+                <li><span class="n">3</span><div><b>저장과 알림</b><span>엔티티 노드로 저장하고 알림 노드로 승인자에게 메일 발송</span></div></li>
                 <li><span class="n">4</span><div><b>권한 분리</b><span>신청자와 승인자 화면을 권한 코드로 나누고 회사별로 적용</span></div></li>
             </ol>
         </section>
 
         <section class="case reveal">
             <div>
-                <span class="tag tag-violet">백오피스 · 어드민</span>
-                <h2>기존 데이터베이스를 위한<br>관리 화면</h2>
-                <p class="desc">이미 운영 중인 서비스의 데이터를 조회하고 고치는 관리 화면은 자주 필요하지만 매번 새로 만들기 번거롭습니다. 기존 데이터베이스를 연결해 그대로 관리 대상으로 씁니다.</p>
-                <div class="uses"><span class="tag">DataSource</span><span class="tag">Entity</span><span class="tag">UI Builder</span><span class="tag">접근 제어</span></div>
+                <span class="tag tag-violet">구매 · 자산관리</span>
+                <h2>요청부터 처리 결과까지<br>이어지는 구매 · 자산 업무</h2>
+                <p class="desc">구매 요청과 자산 현황 관리는 여러 담당자가 단계를 이어 가며 처리합니다. 단계마다 필요한 화면과 처리 흐름을 나누고, 외부 시스템과 주고받는 부분은 연동으로 해결합니다.</p>
+                <div class="uses"><span class="tag">UI Builder</span><span class="tag">Workflow Builder</span><span class="tag">DataSource</span><span class="tag">Dashboard</span></div>
+            </div>
+            <ol class="recipe">
+                <li><span class="n">1</span><div><b>요청 · 자산 화면</b><span>구매 요청 입력과 자산 목록 · 상세 화면을 구성</span></div></li>
+                <li><span class="n">2</span><div><b>처리 흐름</b><span>상태에 따라 조건분기로 다음 단계를 나누고, 필요한 경우 외부 REST 서버를 호출</span></div></li>
+                <li><span class="n">3</span><div><b>첨부 파일</b><span>견적서 같은 파일을 워크플로우로 파일 저장소에 업로드</span></div></li>
+                <li><span class="n">4</span><div><b>현황 보기</b><span>부서별 요청 건수와 자산 현황을 차트와 지표로 대시보드에 표시</span></div></li>
+            </ol>
+        </section>
+
+        <section class="case reveal">
+            <div>
+                <span class="tag tag-ok">데이터 조회 · 관리</span>
+                <h2>기존 데이터베이스를 위한<br>조회 · 관리 화면</h2>
+                <p class="desc">이미 운영 중인 서비스의 데이터를 조회하고 고치는 화면은 자주 필요하지만 매번 새로 만들기 번거롭습니다. 기존 데이터베이스를 연결해 그대로 관리 대상으로 씁니다.</p>
+                <div class="uses"><span class="tag">DataSource</span><span class="tag">Workflow Builder</span><span class="tag">UI Builder</span><span class="tag">Authentication &amp; Authorization</span></div>
             </div>
             <ol class="recipe">
                 <li><span class="n">1</span><div><b>데이터베이스 연결</b><span>MySQL · MariaDB · MSSQL · Oracle 연결 정보를 등록</span></div></li>
@@ -46,37 +62,37 @@
 
         <section class="case reveal">
             <div>
-                <span class="tag tag-ok">반복 업무 자동화</span>
+                <span class="tag tag-warn">반복 업무 자동화</span>
                 <h2>사람이 매번 하던 일을<br>정해진 시각에</h2>
-                <p class="desc">매일 아침 데이터를 집계하고, 기준을 넘은 항목을 담당자에게 알리는 일처럼 규칙이 분명한 반복 작업은 시스템에 맡길 수 있습니다.</p>
-                <div class="uses"><span class="tag">Scheduler</span><span class="tag">Loop</span><span class="tag">Code</span><span class="tag">실행 로그</span></div>
+                <p class="desc">매일 아침 데이터를 집계하고 기준을 넘은 항목을 담당자에게 알리는 일처럼, 규칙이 분명한 반복 작업은 시스템에 맡길 수 있습니다.</p>
+                <div class="uses"><span class="tag">Scheduler</span><span class="tag">Workflow Builder</span><span class="tag">Logging &amp; Monitoring</span></div>
             </div>
             <ol class="recipe">
                 <li><span class="n">1</span><div><b>대상 조회</b><span>SQL 노드로 처리할 데이터를 조회</span></div></li>
                 <li><span class="n">2</span><div><b>행마다 처리</b><span>반복 노드로 각 행을 가공하고, 계산은 코드 노드로 작성</span></div></li>
                 <li><span class="n">3</span><div><b>결과 반영과 알림</b><span>결과를 저장하고 필요한 경우에만 메일 발송</span></div></li>
-                <li><span class="n">4</span><div><b>예약과 추적</b><span>스케줄러에 cron으로 등록하고, 실패하면 노드 실행 로그로 원인 확인</span></div></li>
+                <li><span class="n">4</span><div><b>예약과 추적</b><span>Scheduler에 cron으로 등록하고, 실패하면 노드 실행 로그로 원인 확인</span></div></li>
             </ol>
         </section>
 
         <section class="case reveal">
             <div>
-                <span class="tag tag-warn">시스템 연동</span>
+                <span class="tag tag-ember">시스템 연동</span>
                 <h2>다른 시스템에 제공하는<br>업무 API</h2>
-                <p class="desc">사내 다른 시스템이나 파트너가 데이터를 주고받아야 할 때, 이미 만든 업무 로직을 REST API로 공개합니다. 같은 로직을 화면과 API가 함께 씁니다.</p>
-                <div class="uses"><span class="tag">API Builder</span><span class="tag">Workflow</span><span class="tag">REST 호출</span></div>
+                <p class="desc">사내 다른 시스템이 데이터를 주고받아야 할 때, 이미 만든 업무 로직을 REST API로 제공합니다. 같은 로직을 화면과 API가 함께 씁니다.</p>
+                <div class="uses"><span class="tag">REST API</span><span class="tag">Workflow Builder</span><span class="tag">Authentication &amp; Authorization</span></div>
             </div>
             <ol class="recipe">
                 <li><span class="n">1</span><div><b>엔드포인트 정의</b><span>메서드 · 경로 · 요청 파라미터 스키마를 정의</span></div></li>
                 <li><span class="n">2</span><div><b>업무 로직 연결</b><span>화면에서 쓰던 워크플로우를 그대로 연결하거나 외부 REST 서버를 함께 호출</span></div></li>
                 <li><span class="n">3</span><div><b>응답 형태 지정</b><span>내부 메시지 구조를 드러내지 않고 필요한 필드만 응답</span></div></li>
-                <li><span class="n">4</span><div><b>문서와 테스트</b><span>자동으로 만들어지는 API 문서로 공유하고 콘솔에서 테스트 호출</span></div></li>
+                <li><span class="n">4</span><div><b>문서와 테스트</b><span>스키마로 만들어지는 API 문서로 공유하고 콘솔에서 테스트 호출</span></div></li>
             </ol>
         </section>
 
         <section class="case reveal">
             <div>
-                <span class="tag tag-ember">여러 환경 운영</span>
+                <span class="tag">여러 환경 운영</span>
                 <h2>개발에서 운영까지<br>같은 정의로</h2>
                 <p class="desc">개발 환경에서 만든 화면과 워크플로우를 운영 환경으로 옮길 때, 정의를 파일로 관리하면 무엇이 바뀌었는지 확인하고 필요한 것만 반영할 수 있습니다.</p>
                 <div class="uses"><span class="tag">DSL</span><span class="tag">GitHub</span><span class="tag">선택 배포</span></div>
@@ -88,6 +104,46 @@
             </ol>
         </section>
     </div>
+
+    <!-- 주요 사용자 (def/BRAND_SITE_GUIDE.md 3장) -->
+    <section class="section section-alt audience">
+        <div class="container">
+            <div class="section-head reveal">
+                <span class="eyebrow">Who it's for</span>
+                <h2>서로 다른 전문성이<br>같은 플랫폼 위에서</h2>
+                <p>개발 지식 없이 모든 시스템을 혼자 만들 수 있다고 말하지 않습니다. 각자의 전문성으로 함께 업무 애플리케이션을 만들고 개선하는 기반을 지향합니다.</p>
+            </div>
+            <div class="grid grid-3 reveal">
+                <div class="card">
+                    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></span>
+                    <h3>개발자와 개발팀</h3>
+                    <ul>
+                        <li>반복적인 기반 기능 구현을 줄이고 싶은 개발자</li>
+                        <li>여러 업무 애플리케이션에 공통으로 적용할 구조를 만들고 싶은 개발팀</li>
+                        <li>코드 기반 확장성과 로우코드 생산성이 함께 필요한 개발자</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4" stroke-linecap="round"/></svg></span>
+                    <h3>IT 및 업무 시스템 운영 조직</h3>
+                    <ul>
+                        <li>여러 부서의 업무 시스템을 개발하고 운영하는 조직</li>
+                        <li>공통 기능과 개발 표준을 정립하려는 조직</li>
+                        <li>애플리케이션 개발과 운영 효율을 높이려는 조직</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg></span>
+                    <h3>업무 전문가</h3>
+                    <ul>
+                        <li>반복적인 업무를 개선하고 싶은 실무자</li>
+                        <li>업무 지식을 시스템으로 구체화하고 싶은 담당자</li>
+                        <li>개발자와 협업해 업무 애플리케이션을 개선하려는 전문가</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <section th:replace="~{brand/layout :: cta}"></section>
 </main>
