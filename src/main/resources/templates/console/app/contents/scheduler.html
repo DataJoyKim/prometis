@@ -611,20 +611,20 @@
                 getEngineStatus();
             },
             function(error){
-                alert('스케줄러 시작에 실패했습니다.');
+                App.toast.error('스케줄러 시작에 실패했습니다.');
             }
         );
     }
 
-    function stopEngine() {
-        if(!confirm('스케줄러를 일시정지하면 모든 Job 실행이 중단됩니다. 계속하시겠습니까?')) return;
+    async function stopEngine() {
+        if(!(await App.confirm('스케줄러를 일시정지하면 모든 Job 실행이 중단됩니다. 계속하시겠습니까?'))) return;
 
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/stop`, {}, {},
             function(response){
                 getEngineStatus();
             },
             function(error){
-                alert('스케줄러 종료에 실패했습니다.');
+                App.toast.error('스케줄러 종료에 실패했습니다.');
             }
         );
     }
@@ -638,7 +638,7 @@
                 renderJobList($("#jobSearch").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -719,7 +719,7 @@
                 toggleJobControls(true);
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -738,11 +738,11 @@
     function insertContent() {
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/job`,{},getContent(),
             function(response){
-                alert("저장완료되었습니다.");
+                App.toast.success("저장완료되었습니다.");
                 getList();
             },
             function(error){
-                alert(errorMessage(error, '저장에 실패했습니다.'));
+                App.toast.error(errorMessage(error, '저장에 실패했습니다.'));
             }
         );
     }
@@ -750,30 +750,30 @@
     function updateContent(id) {
       httpClient.put(`/${APPLICATION_ID}/console/api/scheduler/job/${id}`, {}, getContent(),
           function(response){
-              alert("저장완료되었습니다.");
+              App.toast.success("저장완료되었습니다.");
               getList();
           },
           function(error){
-              alert(errorMessage(error, '저장에 실패했습니다.'));
+              App.toast.error(errorMessage(error, '저장에 실패했습니다.'));
           }
       );
     }
 
-    function deleteContent() {
+    async function deleteContent() {
       let id = $("#id").val();
       if(isEmpty(id)) return;
 
-      if(!confirm('삭제하시겠습니까?')) return;
+      if(!(await App.confirm('삭제하시겠습니까?'))) return;
 
       httpClient.delete(`/${APPLICATION_ID}/console/api/scheduler/job/${id}`, {},
           function(response){
-              alert("삭제 처리 완료되었습니다.");
+              App.toast.success("삭제 처리 완료되었습니다.");
               SELECTED_JOB_ID = null;
               newContent();
               getList();
           },
           function(error){
-              alert('error');
+              App.toast.fromError(error);
           }
       );
     }
@@ -914,7 +914,7 @@
 
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/job/${SELECTED_JOB_ID}/pause`, {}, {},
             function(response){ getList(); },
-            function(error){ alert(errorMessage(error, '중지에 실패했습니다.')); }
+            function(error){ App.toast.error(errorMessage(error, '중지에 실패했습니다.')); }
         );
       }
 
@@ -923,7 +923,7 @@
 
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/job/${SELECTED_JOB_ID}/resume`, {}, {},
             function(response){ getList(); },
-            function(error){ alert(errorMessage(error, '시작에 실패했습니다.')); }
+            function(error){ App.toast.error(errorMessage(error, '시작에 실패했습니다.')); }
         );
       }
 
@@ -931,21 +931,21 @@
         if(!SELECTED_JOB_ID) return;
 
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/job/${SELECTED_JOB_ID}/restart`, {}, {},
-            function(response){ alert('재시작되었습니다.'); getList(); },
-            function(error){ alert(errorMessage(error, '재시작에 실패했습니다.')); }
+            function(response){ App.toast.success('재시작되었습니다.'); getList(); },
+            function(error){ App.toast.error(errorMessage(error, '재시작에 실패했습니다.')); }
         );
       }
 
-      function triggerSelectedJob() {
+      async function triggerSelectedJob() {
         if(!SELECTED_JOB_ID) return;
-        if(!confirm('지금 즉시 실행하시겠습니까?')) return;
+        if(!(await App.confirm('지금 즉시 실행하시겠습니까?'))) return;
 
         httpClient.post(`/${APPLICATION_ID}/console/api/scheduler/job/${SELECTED_JOB_ID}/trigger`, {}, {},
             function(response){
-                alert('실행 요청되었습니다. 잠시 후 실행 이력 탭에서 결과를 확인하세요.');
+                App.toast.success('실행 요청되었습니다. 잠시 후 실행 이력 탭에서 결과를 확인하세요.');
                 setTimeout(function() { getSchedulerJobHistory(SELECTED_JOB_ID); }, 1000);
             },
-            function(error){ alert(errorMessage(error, '트리거에 실패했습니다.')); }
+            function(error){ App.toast.error(errorMessage(error, '트리거에 실패했습니다.')); }
         );
       }
 
@@ -964,7 +964,7 @@
                   renderSchedulerJobWorkflowList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
       }
@@ -1002,8 +1002,8 @@
               $row.find('.rel-icon-btn:not(.danger)').on('click', function() {
                   editSchedulerJobWorkflow(item.id);
               });
-              $row.find('.rel-icon-btn.danger').on('click', function() {
-                  if(confirm('삭제하시겠습니까?')) {
+              $row.find('.rel-icon-btn.danger').on('click', async function() {
+                  if((await App.confirm('삭제하시겠습니까?'))) {
                       deleteSchedulerJobWorkflow($("#id").val(), item);
                   }
               });
@@ -1042,12 +1042,12 @@
       function submitSchedulerJobWorkflow() {
           const schedulerJobId = $("#id").val();
           if(!schedulerJobId) {
-              alert('먼저 스케줄러 Job을 저장해주세요.');
+              App.toast.warning('먼저 스케줄러 Job을 저장해주세요.');
               return;
           }
 
           if(!SJ_PICKED_WORKFLOW || !SJ_PICKED_WORKFLOW.id) {
-              alert('워크플로우를 검색하여 선택해주세요.');
+              App.toast.warning('워크플로우를 검색하여 선택해주세요.');
               return;
           }
 
@@ -1057,7 +1057,7 @@
                   JSON.parse(requestMessageJson);
               }
               catch(e) {
-                  alert('요청메시지가 올바른 JSON 형식이 아닙니다.');
+                  App.toast.warning('요청메시지가 올바른 JSON 형식이 아닙니다.');
                   return;
               }
           }
@@ -1087,7 +1087,7 @@
                   getSchedulerJobWorkflow(schedulerJobId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
       }
@@ -1103,7 +1103,7 @@
                 getSchedulerJobWorkflow(schedulerJobId);
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
       }
@@ -1114,7 +1114,7 @@
                 getSchedulerJobWorkflow(schedulerJobId);
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
       }

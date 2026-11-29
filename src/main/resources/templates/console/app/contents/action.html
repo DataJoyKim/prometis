@@ -641,7 +641,7 @@
 
             App.modalPopup.receiveParam('ACTION_REQUEST', function(data){
                 if(!data.objectCode) {
-                    alert('오브젝트코드가 존재하지않습니다.');
+                    App.toast.error('오브젝트코드가 존재하지않습니다.');
                 }
 
                 P_OBJECT_CODE = data.objectCode;
@@ -660,7 +660,7 @@
                     renderActionList($("#actionSearch").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -743,7 +743,7 @@
                     setContent(response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -751,11 +751,11 @@
         function save() {
             httpClient.post(`/${APPLICATION_ID}/console/api/action/upsert`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getList();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -765,12 +765,12 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/action/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   SELECTED_ACTION_ID = null;
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

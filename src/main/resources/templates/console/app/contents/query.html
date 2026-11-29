@@ -19,7 +19,7 @@
                      App.util.setCodeBox("dataSourceName", codes);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -124,7 +124,7 @@
                     grid.setSheetData('queryGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -137,7 +137,7 @@
                     $("#validQueryName").val(item.queryName);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -145,11 +145,11 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/query`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getQuery();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -157,11 +157,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/query/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getQuery();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -171,11 +171,11 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/query/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   getQuery();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -224,7 +224,7 @@
                     grid.setSheetData('queryParameterGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -239,11 +239,11 @@
                    inOut:item.inOut
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getQueryParam(queryId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -258,11 +258,11 @@
                    inOut:item.inOut
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getQueryParam(queryId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -270,11 +270,11 @@
         function deleteQueryParam(queryId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/query-param/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getQueryParam(queryId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -300,7 +300,7 @@
                     $("#queryExecuteResultsGrid").val(JSON.stringify(response,null,3));
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }

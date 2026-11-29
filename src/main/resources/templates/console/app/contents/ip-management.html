@@ -351,7 +351,7 @@
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -413,7 +413,7 @@
                 setIpRows(response.ipAddresses || []);
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -449,11 +449,11 @@
 
     function validateContent(content) {
         if(isEmpty(content.groupCode)) {
-            alert("IP그룹 코드를 입력해주세요.");
+            App.toast.warning("IP그룹 코드를 입력해주세요.");
             return false;
         }
         if(isEmpty(content.displayName)) {
-            alert("IP그룹 명을 입력해주세요.");
+            App.toast.warning("IP그룹 명을 입력해주세요.");
             return false;
         }
         return true;
@@ -466,40 +466,40 @@
         if(isEmpty(content.id)) {
             httpClient.post(`/${APPLICATION_ID}/console/api/ip-group`,{},content,
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getIpGroupList(response.id);
                 },
                 function(error){
-                    alert(errorMessageOf(error, '저장에 실패하였습니다.'));
+                    App.toast.error(errorMessageOf(error, '저장에 실패하였습니다.'));
                 }
             );
         }
         else {
             httpClient.put(`/${APPLICATION_ID}/console/api/ip-group/${content.id}`,{},content,
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getIpGroupList(content.id);
                 },
                 function(error){
-                    alert(errorMessageOf(error, '저장에 실패하였습니다.'));
+                    App.toast.error(errorMessageOf(error, '저장에 실패하였습니다.'));
                 }
             );
         }
     }
 
-    function deleteContent() {
+    async function deleteContent() {
         const id = $("#id").val();
         if(isEmpty(id)) return;
-        if(!confirm("IP그룹과 등록된 IP를 모두 삭제하시겠습니까?")) return;
+        if(!(await App.confirm("IP그룹과 등록된 IP를 모두 삭제하시겠습니까?"))) return;
 
         httpClient.delete(`/${APPLICATION_ID}/console/api/ip-group/${id}`, {},
             function(response){
-                alert("삭제 되었습니다.");
+                App.toast.success("삭제 되었습니다.");
                 newContent();
                 getIpGroupList();
             },
             function(error){
-                alert(errorMessageOf(error, '삭제에 실패하였습니다.'));
+                App.toast.error(errorMessageOf(error, '삭제에 실패하였습니다.'));
             }
         );
     }
@@ -569,7 +569,7 @@
     function saveIpRows() {
         const id = $("#id").val();
         if(isEmpty(id)) {
-            alert("IP그룹을 먼저 저장해주세요.");
+            App.toast.warning("IP그룹을 먼저 저장해주세요.");
             return;
         }
 
@@ -584,12 +584,12 @@
 
         httpClient.put(`/${APPLICATION_ID}/console/api/ip-group/${id}/address`,{},rows,
             function(response){
-                alert("IP 목록을 저장하였습니다.");
+                App.toast.success("IP 목록을 저장하였습니다.");
                 setIpRows(response);
                 getIpGroupList(id);
             },
             function(error){
-                alert(errorMessageOf(error, 'IP 목록 저장에 실패하였습니다.'));
+                App.toast.error(errorMessageOf(error, 'IP 목록 저장에 실패하였습니다.'));
             }
         );
     }

@@ -42,7 +42,7 @@
 
             App.modalPopup.receiveParam('CODE_REQUEST', function(data){
                 if(!data.objectCode) {
-                    alert('오브젝트코드가 존재하지않습니다.');
+                    App.toast.error('오브젝트코드가 존재하지않습니다.');
                 }
 
                 P_OBJECT_CODE = data.objectCode;
@@ -56,7 +56,7 @@
                     grid.setSheetData('jsGrid1', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -70,11 +70,11 @@
                    type:item.type
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getList();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -88,11 +88,11 @@
                    type:item.type
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -100,11 +100,11 @@
         function deleteItem(item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/object/code/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

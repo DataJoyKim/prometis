@@ -131,7 +131,7 @@
 
     function alertError(error) {
         const message = error && error.responseJSON && error.responseJSON.message;
-        alert(message || (error && error.statusText === 'timeout' ? '요청 시간이 초과되었습니다.' : '오류가 발생했습니다.'));
+        App.toast.error(message || (error && error.statusText === 'timeout' ? '요청 시간이 초과되었습니다.' : '오류가 발생했습니다.'));
     }
 
     function escapeHtml(value) {
@@ -333,7 +333,7 @@
 
     // ---- 배포 ----
 
-    function importDsl() {
+    async function importDsl() {
         if(!PREVIEW || !PREVIEW.importable) {
             return;
         }
@@ -354,7 +354,7 @@
             message += `\n저장소에 없어서 삭제되는 메타데이터:\n${deletes.slice(0, 15).join('\n')}${deletes.length > 15 ? `\n  ... 외 ${deletes.length - 15}건` : ''}\n`;
         }
         message += '\n계속할까요?';
-        if(!confirm(message)) {
+        if(!(await App.confirm(message))) {
             return;
         }
 

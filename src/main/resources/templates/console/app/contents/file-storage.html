@@ -331,7 +331,7 @@
                     renderDataSourceList($("#dsSearch").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -403,7 +403,7 @@
                     setContentData(response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -414,19 +414,19 @@
 
         function validateContent(content) {
             if(isEmpty(content.dataSourceName)) {
-                alert("DataSource 명을 입력해주세요.");
+                App.toast.warning('DataSource 명을 입력해주세요.');
                 return false;
             }
             if(isEmpty(content.displayName)) {
-                alert("화면 노출명을 입력해주세요.");
+                App.toast.warning('화면 노출명을 입력해주세요.');
                 return false;
             }
             if(isEmpty(content.storageType)) {
-                alert("저장소유형을 선택해주세요.");
+                App.toast.warning('저장소유형을 선택해주세요.');
                 return false;
             }
             if(content.storageType === "LOCAL" && isEmpty($("#rootPath").val())) {
-                alert("저장소경로를 입력해주세요.");
+                App.toast.warning('저장소경로를 입력해주세요.');
                 return false;
             }
             return true;
@@ -445,13 +445,13 @@
         function insertContent(content) {
             httpClient.post(`/${APPLICATION_ID}/console/api/datasource/file-storage`,{},content,
                 function(response){
-                    alert("저장완료되었습니다. 실행에 반영하려면 [갱신]을 눌러주세요.");
+                    App.toast.success('저장했습니다', '실행에 반영하려면 [갱신]을 눌러주세요.');
                     SELECTED_DATASOURCE_ID = response.id;
                     $("#id").val(response.id);
                     getDataSource();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -459,62 +459,87 @@
         function updateContent(content) {
           httpClient.put(`/${APPLICATION_ID}/console/api/datasource/file-storage/${content.id}`, {}, content,
               function(response){
-                  alert("저장완료되었습니다. 실행에 반영하려면 [갱신]을 눌러주세요.");
+                  App.toast.success('저장했습니다', '실행에 반영하려면 [갱신]을 눌러주세요.');
                   getDataSource();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
 
-        function deleteContent() {
+        async function deleteContent() {
           let id = $("#id").val();
           if(isEmpty(id)) return;
-          if(!confirm("삭제하시겠습니까?")) return;
+          if(!(await App.confirm("삭제하시겠습니까?"))) return;
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/datasource/file-storage/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success('삭제했습니다');
                   newContent();
                   getDataSource();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
 
-        function refreshDataSource() {
-          let id = $("#id").val();
-          if(isEmpty(id)) return;
-
-          httpClient.post(`/${APPLICATION_ID}/console/api/datasource/file-storage/${id}/refresh`,{},{},
-              function(response){
-                  alert("갱신 완료되었습니다.");
-              },
-              function(error){
-                  alert('error');
-              }
-          );
+        function currentDataSourceName() {
+            return $("#displayName").val() || $("#dataSourceName").val() || '';
         }
 
-        function validateConnectDataSource() {
+        function refreshDataSource(button) {
             let id = $("#id").val();
-            if(isEmpty(id)) return;
+            if(isEmpty(id)) {
+                App.toast.info('DataSource를 먼저 선택해주세요');
+                return;
+            }
+
+            const name = currentDataSourceName();
+            const done = App.toast.busyButton(button);
+            const toast = App.toast.loading('실행 환경에 반영하는 중', name);
+
+            httpClient.post(`/${APPLICATION_ID}/console/api/datasource/file-storage/${id}/refresh`,{},{},
+                function(response){
+                    done();
+                    toast.success('갱신했습니다', name ? name + ' 설정이 실행 환경에 반영되었습니다.' : '설정이 실행 환경에 반영되었습니다.');
+                },
+                function(error){
+                    done();
+                    toast.fromError(error, '갱신하지 못했습니다');
+                }
+            );
+        }
+
+        function validateConnectDataSource(button) {
+            let id = $("#id").val();
+            if(isEmpty(id)) {
+                App.toast.info('DataSource를 먼저 선택해주세요');
+                return;
+            }
+
+            const name = currentDataSourceName();
+            const done = App.toast.busyButton(button);
+            const toast = App.toast.loading('연결 확인 중', name);
+            const startedAt = Date.now();
 
             httpClient.get(`/${APPLICATION_ID}/console/api/datasource/file-storage/${id}/connect-valid`, {},
                 function(response){
+                    done();
+                    const elapsed = Date.now() - startedAt;
+
                     if(response != null && response.result === true) {
-                        alert("연결 성공");
+                        toast.success('연결 성공', (name ? name + ' · ' : '') + elapsed + 'ms');
                     }
                     else {
-                        const detail = (response && response.e && response.e.message) ? "\n" + response.e.message : "";
-                        alert("연결 실패" + detail);
+                        const detail = (response && response.e && response.e.message) ? response.e.message : '';
+                        toast.error('연결 실패', (name ? name + '\n' : '') + (detail || '연결 정보를 확인해주세요.'));
                     }
                 },
                 function(error){
-                    alert('error');
+                    done();
+                    toast.fromError(error, '연결을 확인하지 못했습니다');
                 }
             );
         }
@@ -621,8 +646,8 @@
                     <button type="button" class="ds-btn ds-btn-primary" onclick="save()"><i class="fas fa-save"></i>저장</button>
                     <button type="button" class="ds-btn ds-btn-danger" onclick="deleteContent()"><i class="fas fa-trash"></i>삭제</button>
                     <span class="ds-btn-divider"></span>
-                    <button type="button" class="ds-btn" onclick="refreshDataSource()"><i class="fas fa-arrow-up"></i>갱신</button>
-                    <button type="button" class="ds-btn" onclick="validateConnectDataSource()"><i class="fas fa-check"></i>연결확인</button>
+                    <button type="button" class="ds-btn" onclick="refreshDataSource(this)"><i class="fas fa-arrow-up"></i>갱신</button>
+                    <button type="button" class="ds-btn" onclick="validateConnectDataSource(this)"><i class="fas fa-check"></i>연결확인</button>
                 </div>
             </div>
 

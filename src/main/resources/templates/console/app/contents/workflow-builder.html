@@ -2847,7 +2847,7 @@
                 renderWorkflowList();
             },
             function(error){
-                alert('조회하는데 실패하였습니다.');
+                App.toast.error('조회하는데 실패하였습니다.');
             }
         );
     }
@@ -2932,13 +2932,13 @@
                 workflowDomain:currentDomainList
             },
             function(response){
-                alert("저장 완료되었습니다.");
+                App.toast.success("저장 완료되었습니다.");
                 getWorkflowList();
                 selectedContent(response.id);
             },
             function(error){
                 const body = error && error.responseJSON;
-                alert((body && body.message) ? body.message : "에러 발생하였습니다.");
+                App.toast.error((body && body.message) ? body.message : "에러 발생하였습니다.");
             }
         );
     }
@@ -3005,8 +3005,8 @@
         return {functions:functions, edges:edges, conditions:conditions, errorResponses:errorResponses};
     }
 
-    function deleteWorkflow() {
-        if(!confirm("삭제하시겠습니까?")) {
+    async function deleteWorkflow() {
+        if(!(await App.confirm("삭제하시겠습니까?"))) {
             return;
         }
 
@@ -3014,13 +3014,13 @@
 
         httpClient.delete(`/${APPLICATION_ID}/console/api/workflow/${id}`, {},
           function(response){
-              alert("삭제 처리 완료되었습니다.");
+              App.toast.success("삭제 처리 완료되었습니다.");
               getWorkflowList();
               resetContent();
           },
           function(error){
               const body = error && error.responseJSON;
-              alert((body && body.message) ? body.message : "에러 발생하였습니다.");
+              App.toast.error((body && body.message) ? body.message : "에러 발생하였습니다.");
           }
         );
     }
@@ -3038,7 +3038,7 @@
                 renderWorkflowList();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3253,7 +3253,7 @@
                 renderPermissionChips();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3265,7 +3265,7 @@
                 renderPermissionChips();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3325,7 +3325,7 @@
                 renderIpGroupChips();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3337,7 +3337,7 @@
                 renderIpGroupChips();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3399,7 +3399,7 @@
                 renderDomainChips();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -3440,7 +3440,7 @@
         if (!domain) return;
 
         if (!isValidDomain(domain)) {
-            alert("도메인 형식이 올바르지않습니다.\n예) portal.example.com, *.example.com, *");
+            App.toast.warning("도메인 형식이 올바르지않습니다.\n예) portal.example.com, *.example.com, *");
             return;
         }
 
@@ -4052,7 +4052,7 @@
 
         const workflowCode = $("#workflowCode").val();
         if (!workflowCode) {
-            alert("워크플로우를 먼저 저장하세요.");
+            App.toast.warning("워크플로우를 먼저 저장하세요.");
             return;
         }
 
@@ -4967,22 +4967,22 @@
                                         fitView();
                                     },
                                     function(error){
-                                        alert('error');
+                                        App.toast.fromError(error);
                                     }
                                 );
                             },
                             function(error){
-                                alert('error');
+                                App.toast.fromError(error);
                             }
                         );
                     },
                     function(error){
-                        alert('error');
+                        App.toast.fromError(error);
                     }
                 );
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -6083,7 +6083,7 @@
 
                 const violation = connectViolation(node.nodeId, port, targetNodeId);
                 if (violation) {
-                    alert(violation);
+                    App.toast.warning(violation);
                     return;
                 }
 
@@ -6516,14 +6516,14 @@
         return false;
     }
 
-    function deleteNode(nodeId) {
+    async function deleteNode(nodeId) {
         const node = getNode(nodeId);
         if (!node) return;
 
         const outgoing = outgoingEdges(nodeId);
         const incoming = incomingEdges(nodeId);
 
-        if (outgoing.length + incoming.length > 0 && !confirm("노드를 삭제하면 연결선도 함께 지워집니다. 삭제하시겠습니까?")) {
+        if (outgoing.length + incoming.length > 0 && !(await App.confirm("노드를 삭제하면 연결선도 함께 지워집니다. 삭제하시겠습니까?"))) {
             return;
         }
 
@@ -6696,12 +6696,12 @@
         focusInDrawer($("#drawerConditionList textarea").last());
     }
 
-    function removeCondition(nodeId, branchId) {
+    async function removeCondition(nodeId, branchId) {
         const node = getNode(nodeId);
         if (!node) return;
 
         if (node.conditions.length <= 1) {
-            alert("조건은 최소 한 개가 있어야 합니다. 조건분기를 없애려면 노드를 삭제해주세요.");
+            App.toast.warning("조건은 최소 한 개가 있어야 합니다. 조건분기를 없애려면 노드를 삭제해주세요.");
             return;
         }
 
@@ -6709,7 +6709,7 @@
         const port = {branchType:EDGE_CASE, branchId:branchId};
         const edge = findEdgeByPort(nodeId, port);
 
-        if (edge && !confirm("이 조건에 이어둔 연결선도 함께 지워집니다. 삭제하시겠습니까?")) {
+        if (edge && !(await App.confirm("이 조건에 이어둔 연결선도 함께 지워집니다. 삭제하시겠습니까?"))) {
             return;
         }
 
@@ -6830,13 +6830,13 @@
         const node = getNode(activeNodeId);
         if (!node) return;
 
-        openFunctionTypeModal(node.functionType, function(selectedCode) {
+        openFunctionTypeModal(node.functionType, async function(selectedCode) {
             if (selectedCode === node.functionType) return;
 
             // 일반 노드, 조건분기, 에러메시지 노드는 나가는 포트 구성이 달라서 기존 연결을 그대로 둘 수 없다.
             // 들어오는 연결은 입력포트 하나로 같으니 그대로 둔다.
             if (outgoingEdges(node.nodeId).length > 0
-                && !confirm("기능 유형을 바꾸면 이 노드에서 나가는 연결선이 지워집니다. 바꾸시겠습니까?")) {
+                && !(await App.confirm("기능 유형을 바꾸면 이 노드에서 나가는 연결선이 지워집니다. 바꾸시겠습니까?"))) {
                 return;
             }
 
@@ -6913,7 +6913,7 @@
 
     function openPopupFunctionSetting(type, functionName) {
         if(!functionName && type !== PLUGIN_TYPE) {
-            alert("기능코드를 입력해주세요.");
+            App.toast.warning("기능코드를 입력해주세요.");
             return;
         }
 

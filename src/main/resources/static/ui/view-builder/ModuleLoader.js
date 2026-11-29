@@ -40,6 +40,7 @@ class ModuleLoader {
              `${configs.paths.components}/BarLineChart.js`,
              `${configs.paths.components}/PieChart.js`,
              `${configs.paths.components}/Metric.js`,
+             `${configs.paths.components}/VbImage.js`,
              `${configs.paths.components}/Layout.js`,
              `${configs.paths.components}/Row.js`,
              `${configs.paths.components}/Col.js`,

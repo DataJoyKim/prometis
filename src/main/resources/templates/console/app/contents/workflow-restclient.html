@@ -653,8 +653,8 @@
             $row.append($addChildBtn);
 
             const $delBtn = $('<button type="button" class="wf-icon-btn danger" title="삭제(하위 필드 포함)"><i class="fas fa-times"></i></button>');
-            $delBtn.on('click', () => {
-                if (confirm('하위 필드를 포함해 삭제하시겠습니까?')) this.removeNode(row.paramName);
+            $delBtn.on('click', async () => {
+                if ((await App.confirm('하위 필드를 포함해 삭제하시겠습니까?'))) this.removeNode(row.paramName);
             });
             $row.append($delBtn);
 
@@ -713,7 +713,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
             if(!data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
             }
 
             functionName = data.functionName;
@@ -732,7 +732,7 @@
                  App.util.setCodeBox("rest-client-dataSourceName", codes, {useFirstItem:true, firstItemLabel:'선택', firstItemValue:''});
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -787,7 +787,7 @@
                     }
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -855,11 +855,11 @@
                     'body':bodyTree.getData()
                 },
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getRestClient($("#rest-client-clientName").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }

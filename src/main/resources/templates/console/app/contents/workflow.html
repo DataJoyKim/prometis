@@ -121,7 +121,7 @@
                     grid.setSheetData('jsGrid1', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -134,7 +134,7 @@
                     getWorkflowPermission(item.id);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -142,11 +142,11 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/workflow`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getWorkflow();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -154,11 +154,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/workflow/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getWorkflow();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -168,11 +168,11 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/workflow/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   getWorkflow();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -221,7 +221,7 @@
                     grid.setSheetData('workflowNodeGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -238,11 +238,11 @@
                    responseMessageId:item.responseMessageId
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getWorkflowNode(workflowId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -259,11 +259,11 @@
                    responseMessageId:item.responseMessageId
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getWorkflowNode(workflowId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -271,11 +271,11 @@
         function deleteWorkflowNode(workflowId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/workflow-node/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getWorkflowNode(workflowId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -310,7 +310,7 @@
                     $("#responseData").val(JSON.stringify(response,null,3));
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -321,7 +321,7 @@
                     grid.setSheetData('workflowPermissionGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -333,11 +333,11 @@
                    permissionCode:item.permissionCode
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getWorkflowPermission(workflowId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -349,11 +349,11 @@
                    permissionCode:item.permissionCode
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getWorkflowPermission(workflowId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -361,11 +361,11 @@
         function deleteWorkflowPermission(workflowId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/workflow-permission/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getWorkflowPermission(workflowId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

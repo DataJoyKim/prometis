@@ -485,7 +485,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
             if(!data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
             }
 
             functionName = data.functionName;
@@ -515,7 +515,7 @@
                 if(callback) callback();
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -573,7 +573,7 @@
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -612,19 +612,19 @@
 
     function validateContent(content) {
         if(isEmpty(content.displayName)) {
-            alert("화면노출명을 입력해주세요.");
+            App.toast.warning("화면노출명을 입력해주세요.");
             return false;
         }
         if(isEmpty(content.dataSourceName)) {
-            alert("데이터소스를 선택해주세요.");
+            App.toast.warning("데이터소스를 선택해주세요.");
             return false;
         }
         if(isEmpty(content.actionType)) {
-            alert("액션유형을 선택해주세요.");
+            App.toast.warning("액션유형을 선택해주세요.");
             return false;
         }
         if(isEmpty(content.filePath)) {
-            alert("파일경로를 입력해주세요.");
+            App.toast.warning("파일경로를 입력해주세요.");
             return false;
         }
         return true;
@@ -637,27 +637,27 @@
         httpClient.post(`/${APPLICATION_ID}/console/api/file/save`,{},
             content,
             function(response){
-                alert("저장완료되었습니다.");
+                App.toast.success("저장완료되었습니다.");
                 getFileHandler($("#handlerName").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
 
-    function deleteFileHandler() {
+    async function deleteFileHandler() {
       let id = $("#id").val();
       if(isEmpty(id)) return;
-      if(!confirm("삭제하시겠습니까?")) return;
+      if(!(await App.confirm("삭제하시겠습니까?"))) return;
 
       httpClient.delete(`/${APPLICATION_ID}/console/api/file/${id}`, {},
           function(response){
-              alert("삭제 되었습니다.");
+              App.toast.success("삭제 되었습니다.");
               getFileHandler($("#handlerName").val());
           },
           function(error){
-              alert('error');
+              App.toast.fromError(error);
           }
       );
     }
@@ -708,7 +708,7 @@
         let executeTarget = $("#handlerName").val();
 
         if(isEmpty($("#id").val())) {
-            alert("정의를 먼저 저장해주세요.");
+            App.toast.warning("정의를 먼저 저장해주세요.");
             return;
         }
 
@@ -739,7 +739,7 @@
     // MULTIPART 정의는 파일을 파트로 담아 multipart/form-data 로 보낸다.
     function executeMultipart(executeTarget, contents) {
         if(!pickedFile) {
-            alert("업로드할 파일을 선택해주세요.");
+            App.toast.warning("업로드할 파일을 선택해주세요.");
             return;
         }
 

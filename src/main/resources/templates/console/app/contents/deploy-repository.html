@@ -815,9 +815,9 @@
         fillForm();
     }
 
-    function deleteSetting() {
+    async function deleteSetting() {
         if(!isConfigured()) return;
-        if(!confirm(`${SETTING.owner}/${SETTING.repository} 저장소 연동을 해제하시겠습니까?\n저장된 토큰도 삭제되며, 저장소에 커밋된 파일은 그대로 남습니다.`)) return;
+        if(!(await App.confirm(`${SETTING.owner}/${SETTING.repository} 저장소 연동을 해제하시겠습니까?\n저장된 토큰도 삭제되며, 저장소에 커밋된 파일은 그대로 남습니다.`))) return;
 
         hideMessage();
         httpClient.delete(`${DEPLOY_API}/setting`, {},

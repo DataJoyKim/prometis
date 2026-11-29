@@ -368,7 +368,7 @@
             const from = $('#lg-from').val();
             const to = $('#lg-to').val();
             if (from && to && from > to) {
-                alert('기간의 시작일이 종료일보다 늦습니다.');
+                App.toast.warning('기간의 시작일이 종료일보다 늦습니다.');
                 return;
             }
 
@@ -384,7 +384,7 @@
                 },
                 function(error) {
                     const message = error && error.responseJSON && error.responseJSON.message;
-                    alert(message || '로그를 불러오지 못했습니다.');
+                    App.toast.error(message || '로그를 불러오지 못했습니다.');
                 }
             );
         }

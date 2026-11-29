@@ -614,7 +614,7 @@
 
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         function save() {
@@ -629,7 +629,7 @@
         function insertContent() {
             httpClient.post(`/console/api/application`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     SELECTED_APPLICATION_ID = response.id;
                     setContent(response);
                     getList();
@@ -643,7 +643,7 @@
         function updateContent(id) {
           httpClient.put(`/console/api/application/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   setContent(response);
                   getList();
               },
@@ -653,19 +653,19 @@
           );
         }
 
-        function deleteContent() {
+        async function deleteContent() {
           let id = $("#id").val();
 
           if(isEmpty(id)) {
-              alert("삭제할 애플리케이션을 선택해주세요.");
+              App.toast.warning("삭제할 애플리케이션을 선택해주세요.");
               return;
           }
 
-          if(!confirm("선택한 애플리케이션을 삭제하시겠습니까?")) return;
+          if(!(await App.confirm("선택한 애플리케이션을 삭제하시겠습니까?"))) return;
 
           httpClient.delete(`/console/api/application/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   newContent();
                   getList();
               },
@@ -779,7 +779,7 @@
 
         function openAdminModal() {
             if(CURRENT_APPLICATION === null) {
-                alert("관리자를 지정할 애플리케이션을 선택해주세요.");
+                App.toast.warning("관리자를 지정할 애플리케이션을 선택해주세요.");
                 return;
             }
 
@@ -879,13 +879,13 @@
             if(CURRENT_APPLICATION === null) return;
 
             if(SELECTED_ADMIN_USER_ID === null) {
-                alert("관리자로 지정할 사용자를 선택해주세요.");
+                App.toast.warning("관리자로 지정할 사용자를 선택해주세요.");
                 return;
             }
 
             httpClient.post(`/console/api/application/${CURRENT_APPLICATION.id}/admin`, {}, {userId: SELECTED_ADMIN_USER_ID},
                 function(response){
-                    alert("관리자로 지정되었습니다.");
+                    App.toast.success("관리자로 지정되었습니다.");
                     $("#adminUserModal").modal('hide');
                     getAdminList();
                 },

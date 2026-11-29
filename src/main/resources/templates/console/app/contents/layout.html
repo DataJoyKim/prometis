@@ -262,7 +262,7 @@
 
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         function getList() {
@@ -273,7 +273,7 @@
                     }
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -294,7 +294,7 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/layout`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getList();
                 },
                 function(error){
@@ -306,7 +306,7 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/layout/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getList();
               },
               function(error){
@@ -320,11 +320,11 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/layout/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

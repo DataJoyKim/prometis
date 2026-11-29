@@ -53,6 +53,9 @@ class ComponentPanel {
                 {id: 'radio', label: 'Radio', icon: 'far fa-dot-circle', description: '항목을 직접 지정하는 라디오 버튼 그룹'},
                 {id: 'toggle', label: 'Toggle', icon: 'fas fa-toggle-on', description: '스위치 모양의 on/off 입력'}
             ]},
+            {name: '미디어', icon: 'far fa-image', items: [
+                {id: 'image', label: 'Image', icon: 'far fa-image', description: '링크로 보여주는 이미지 (조회 데이터로 링크의 path/파라미터 치환)'}
+            ]},
             {name: '기타', icon: 'fas fa-ellipsis-h', items: [
                 {id: 'custom-html', label: 'Html', icon: 'fas fa-code', description: '직접 작성하는 HTML 영역'}
             ]}
@@ -152,7 +155,7 @@ class ComponentPanel {
             animation: 0,
             filter: function() {
                 if (!$('#objectCode').val()) {
-                    alert('오브젝트 코드를 입력해주세요.');
+                    App.toast.warning('오브젝트 코드를 입력해주세요.');
                     return true;
                 }
                 return false;

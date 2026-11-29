@@ -420,7 +420,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
             if(!data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
             }
 
             functionName = data.functionName;
@@ -501,7 +501,7 @@
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -509,11 +509,11 @@
     function saveCode() {
         httpClient.post(`/${APPLICATION_ID}/console/api/message-processor/save`,{},getCodeContent(),
             function(response){
-                alert("저장완료되었습니다.");
+                App.toast.success("저장완료되었습니다.");
                 getCode($("#code-processorName").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -523,11 +523,11 @@
 
       httpClient.delete(`/${APPLICATION_ID}/console/api/message-processor/${id}`, {},
           function(response){
-              alert("삭제 되었습니다.");
+              App.toast.success("삭제 되었습니다.");
               getCode($("#code-processorName").val());
           },
           function(error){
-              alert('error');
+              App.toast.fromError(error);
           }
       );
     }

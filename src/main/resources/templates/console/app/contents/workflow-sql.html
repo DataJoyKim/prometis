@@ -459,7 +459,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
             if(!data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
             }
 
             functionName = data.functionName;
@@ -555,7 +555,7 @@
                 App.util.setCodeBox("query-dataSourceName", codes, {useFirstItem:true, firstItemLabel:'선택', firstItemValue:''});
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -619,7 +619,7 @@
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -649,11 +649,11 @@
                 queryParams:queryParameterGrid.getData()
             },
             function(response){
-                alert("저장완료되었습니다.");
+                App.toast.success("저장완료되었습니다.");
                 getQuery($("#query-queryName").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -663,11 +663,11 @@
 
       httpClient.delete(`/${APPLICATION_ID}/console/api/query/${id}`, {},
           function(response){
-              alert("삭제 되었습니다.");
+              App.toast.success("삭제 되었습니다.");
               getQuery($("#query-queryName").val());
           },
           function(error){
-              alert('error');
+              App.toast.fromError(error);
           }
       );
     }

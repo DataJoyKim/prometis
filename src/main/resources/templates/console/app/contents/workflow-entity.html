@@ -507,7 +507,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
             if(!data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
             }
 
             functionName = data.functionName;
@@ -532,18 +532,18 @@
         const tableName = $("#entity-tableName").val();
 
         if (!dataSourceName) {
-            alert('데이터소스를 선택해주세요.');
+            App.toast.warning('데이터소스를 선택해주세요.');
             return;
         }
         if (!tableName) {
-            alert('테이블명을 입력해주세요.');
+            App.toast.warning('테이블명을 입력해주세요.');
             return;
         }
 
         httpClient.get(`/${APPLICATION_ID}/console/api/datasource/database/${encodeURIComponent(dataSourceName)}/table/${encodeURIComponent(tableName)}/columns`, {},
             function(response){
                 if (!response || response.length === 0) {
-                    alert('테이블의 컬럼 정보를 찾을 수 없습니다.');
+                    App.toast.error('테이블의 컬럼 정보를 찾을 수 없습니다.');
                     return;
                 }
 
@@ -571,11 +571,11 @@
                 entityColumnGrid.setData(existingData);
 
                 if (addedCount === 0) {
-                    alert('추가할 새로운 컬럼이 없습니다.');
+                    App.toast.warning('추가할 새로운 컬럼이 없습니다.');
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -591,13 +591,13 @@
                 App.util.setCodeBox("entity-dataSourceName", codes, {useFirstItem:true, firstItemLabel:'선택', firstItemValue:''});
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
 
     function execute() {
-        alert('아직 지원하지않습니다.');
+        App.toast.warning('아직 지원하지않습니다.');
         return;
     }
 
@@ -625,7 +625,7 @@
                 }
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }
@@ -717,11 +717,11 @@
                 'entityColumns':getEntityColumns()
             },
             function(response){
-                alert("저장완료되었습니다.");
+                App.toast.success("저장완료되었습니다.");
                 getEntity($("#entity-entityName").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }

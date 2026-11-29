@@ -26,6 +26,7 @@ class ComponentFactory {
                 'barline-chart':new BarLineChart(this.optionPanel),
                 'pie-chart':new PieChart(this.optionPanel),
                 'metric':new Metric(this.optionPanel),
+                "image": new VbImage(this.optionPanel),
                 "custom-html": new CustomHtml(this.optionPanel)
             };
     }

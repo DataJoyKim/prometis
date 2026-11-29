@@ -270,7 +270,7 @@
 
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         function isEmpty(v) {
@@ -358,11 +358,11 @@
             const params = getContent();
 
             if(isEmpty(params.companyCode) || isEmpty(params.companyName)) {
-                alert('회사코드와 회사명을 입력해주세요.');
+                App.toast.warning('회사코드와 회사명을 입력해주세요.');
                 return;
             }
             if(params.orderNum !== '' && !/^-?\d+$/.test(params.orderNum)) {
-                alert('순서는 숫자로 입력해주세요.');
+                App.toast.warning('순서는 숫자로 입력해주세요.');
                 return;
             }
 
@@ -375,7 +375,7 @@
         function insertContent(params) {
             httpClient.post(`/${APPLICATION_ID}/console/api/company`, {}, params,
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     if(response && response.id) {
                         SELECTED_COMPANY_ID = response.id;
                         setContent(response);
@@ -391,7 +391,7 @@
         function updateContent(params) {
             httpClient.put(`/${APPLICATION_ID}/console/api/company/${params.id}`, {}, params,
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getList();
                 },
                 function(error){
@@ -400,17 +400,17 @@
             );
         }
 
-        function deleteContent() {
+        async function deleteContent() {
             const id = $("#id").val();
             if(isEmpty(id)) {
-                alert('삭제할 회사를 선택해주세요.');
+                App.toast.warning('삭제할 회사를 선택해주세요.');
                 return;
             }
-            if(!confirm('삭제하시겠습니까?')) return;
+            if(!(await App.confirm('삭제하시겠습니까?'))) return;
 
             httpClient.delete(`/${APPLICATION_ID}/console/api/company/${id}`, {},
                 function(response){
-                    alert("삭제 처리 완료되었습니다.");
+                    App.toast.success("삭제 처리 완료되었습니다.");
                     newContent();
                     getList();
                 },

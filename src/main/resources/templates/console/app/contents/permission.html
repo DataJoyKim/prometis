@@ -515,7 +515,7 @@
                     renderPermissionList($("#permissionSearch").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -587,7 +587,7 @@
                     getWorkflowPermission();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -608,7 +608,7 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/permission`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     // 저장한 권한을 선택해 두어야 바로 메뉴접근권한을 추가할 수 있다
                     if(response && response.id) {
                         SELECTED_PERMISSION_ID = response.id;
@@ -619,7 +619,7 @@
                     getList();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -627,11 +627,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/permission/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -641,7 +641,7 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/permission/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   SELECTED_PERMISSION_ID = null;
                   MENU_PERMISSION_LIST = [];
                   renderMenuPermissionList();
@@ -651,7 +651,7 @@
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -715,7 +715,7 @@
         // ---- 메뉴접근권한: ROOT 메뉴 목록에서 골라 추가 ----
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         // 저장된(선택된) 권한의 id. 신규 작성 중이면 null
@@ -781,8 +781,8 @@
                 $row.find('.gp-name').text(item.menuNm || item.menuCd).append($('<em></em>').text(item.menuCd));
                 $row.find('.gp-path').text(menu ? `하위 메뉴 ${menu.childCount}개` : 'ROOT 메뉴가 아닙니다.');
 
-                $row.find('.rel-icon-btn.danger').on('click', function() {
-                    if(confirm(`[${item.menuNm || item.menuCd}] 메뉴접근권한을 삭제하시겠습니까?`)) {
+                $row.find('.rel-icon-btn.danger').on('click', async function() {
+                    if((await App.confirm(`[${item.menuNm || item.menuCd}] 메뉴접근권한을 삭제하시겠습니까?`))) {
                         deleteMenuPermission(item);
                     }
                 });
@@ -944,8 +944,8 @@
                     ? '인증을 사용하지 않는 워크플로우라 권한 검사를 하지 않습니다.'
                     : (workflow.note || ''));
 
-                $row.find('.rel-icon-btn.danger').on('click', function() {
-                    if(confirm(`[${workflowLabelOf(workflow)}] 워크플로우실행권한을 삭제하시겠습니까?`)) {
+                $row.find('.rel-icon-btn.danger').on('click', async function() {
+                    if((await App.confirm(`[${workflowLabelOf(workflow)}] 워크플로우실행권한을 삭제하시겠습니까?`))) {
                         deleteWorkflowPermission(item);
                     }
                 });

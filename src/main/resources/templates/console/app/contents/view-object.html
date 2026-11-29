@@ -340,7 +340,7 @@
                     renderObjectList($("#objectSearch").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -412,14 +412,14 @@
                     setContentData(response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
 
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         function isEmpty(v) {
@@ -438,7 +438,7 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/object`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     SELECTED_OBJECT_ID = response && response.id;
                     getList();
                     if(response && response.id) {
@@ -454,7 +454,7 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/object/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getList();
               },
               function(error){
@@ -463,7 +463,7 @@
           );
         }
 
-        function deleteContent() {
+        async function deleteContent() {
           let id = $("#id").val();
             if(isEmpty(id)) {
                 return;
@@ -472,18 +472,18 @@
             const message = type === 'FILE'
                 ? '오브젝트를 삭제합니다. 서버에 저장된 HTML 소스 파일도 함께 지워집니다. 계속할까요?'
                 : '오브젝트를 삭제합니다. 계속할까요?';
-            if(!confirm(message)) {
+            if(!(await App.confirm(message))) {
                 return;
             }
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/object/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   SELECTED_OBJECT_ID = null;
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

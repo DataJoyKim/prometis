@@ -555,7 +555,7 @@
 
     function alertError(error) {
         const message = error && error.responseJSON && error.responseJSON.message;
-        alert(message || (error && error.statusText === 'timeout' ? '요청 시간이 초과되었습니다.' : '오류가 발생했습니다.'));
+        App.toast.error(message || (error && error.statusText === 'timeout' ? '요청 시간이 초과되었습니다.' : '오류가 발생했습니다.'));
     }
 
     function escapeHtml(value) {
@@ -789,7 +789,7 @@
 
     function compare() {
         if(!(SETTING && SETTING.configured)) {
-            alert('Deploy > Repository 에서 저장소 연동을 먼저 저장해주세요.');
+            App.toast.warning('Deploy > Repository 에서 저장소 연동을 먼저 저장해주세요.');
             return;
         }
 
@@ -950,18 +950,18 @@
         $('#commitHint').text(hint);
     }
 
-    function commit() {
+    async function commit() {
         const message = $('#commitMessage').val().trim();
         if(!message) {
-            alert('커밋 메시지를 입력해주세요.');
+            App.toast.warning('커밋 메시지를 입력해주세요.');
             return;
         }
         const paths = checkedChanges().map(change => change.path);
         if(paths.length === 0) {
-            alert('커밋할 파일을 선택해주세요.');
+            App.toast.warning('커밋할 파일을 선택해주세요.');
             return;
         }
-        if(!confirm(`선택한 ${paths.length}개 파일을 ${COMPARE_RESULT.branch} 브랜치에 커밋하고 push 하시겠습니까?`)) return;
+        if(!(await App.confirm(`선택한 ${paths.length}개 파일을 ${COMPARE_RESULT.branch} 브랜치에 커밋하고 push 하시겠습니까?`))) return;
 
         httpClient.post(`${DEPLOY_API}/commit`, {}, { message: message, baseCommitSha: COMPARE_RESULT.baseCommitSha, paths: paths },
             function(response) {

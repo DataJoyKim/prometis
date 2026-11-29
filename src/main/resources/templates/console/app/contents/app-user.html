@@ -879,7 +879,7 @@
 
     function alertError(error) {
         const message = error && error.responseJSON && error.responseJSON.message;
-        alert(message || 'error');
+        App.toast.error(message || 'error');
     }
 
     function matches(item, keyword) {
@@ -1049,9 +1049,9 @@
         $select.val(item.companyCode || '').toggleClass('unassigned', !hasCompany(item));
     }
 
-    function changeCompany(item, companyCode, $select) {
+    async function changeCompany(item, companyCode, $select) {
         const label = companyCode ? companyNameOf(companyCode) : '회사 미지정';
-        if(!confirm(`${displayNameOf(item)}의 소속 회사를 '${label}'(으)로 변경하시겠습니까?`)) {
+        if(!(await App.confirm(`${displayNameOf(item)}의 소속 회사를 '${label}'(으)로 변경하시겠습니까?`))) {
             applyCompanyValue($select, item);
             return;
         }
@@ -1069,9 +1069,9 @@
         );
     }
 
-    function changeAuthority(item, authority, $select) {
+    async function changeAuthority(item, authority, $select) {
         const label = AUTHORITY_LABEL[authority] || authority;
-        if(!confirm(`${displayNameOf(item)}의 권한을 '${label}'(으)로 변경하시겠습니까?`)) {
+        if(!(await App.confirm(`${displayNameOf(item)}의 권한을 '${label}'(으)로 변경하시겠습니까?`))) {
             $select.val(item.authority);
             return;
         }
@@ -1088,8 +1088,8 @@
         );
     }
 
-    function deleteAppUser(item) {
-        if(!confirm(`${displayNameOf(item)}을(를) 애플리케이션 사용자에서 삭제하시겠습니까?\n삭제하면 이 애플리케이션에 접속할 수 없고, 이 애플리케이션의 사용자 그룹 소속도 함께 삭제됩니다.`)) {
+    async function deleteAppUser(item) {
+        if(!(await App.confirm(`${displayNameOf(item)}을(를) 애플리케이션 사용자에서 삭제하시겠습니까?\n삭제하면 이 애플리케이션에 접속할 수 없고, 이 애플리케이션의 사용자 그룹 소속도 함께 삭제됩니다.`))) {
             return;
         }
 
@@ -1205,7 +1205,7 @@
     // ---- 등록 ----
     function registerSelected() {
         if(SELECTED_USER_IDS.size === 0) {
-            alert("등록할 사용자를 선택해주세요.");
+            App.toast.warning("등록할 사용자를 선택해주세요.");
             return;
         }
 
@@ -1213,13 +1213,13 @@
     }
 
     // 모두선택등록: 지금 검색된 사용자 전부를 선택해서 등록한다
-    function registerAll() {
+    async function registerAll() {
         const filtered = filteredCandidates();
         if(filtered.length === 0) return;
 
         const keyword = ($("#candidateSearch").val() || '').trim();
         const target = keyword ? `검색된 사용자 ${filtered.length}명` : `등록되지 않은 사용자 전체 ${filtered.length}명`;
-        if(!confirm(`${target}을(를) 모두 등록하시겠습니까?`)) return;
+        if(!(await App.confirm(`${target}을(를) 모두 등록하시겠습니까?`))) return;
 
         for(const item of filtered) {
             SELECTED_USER_IDS.add(String(item.userId));
@@ -1343,7 +1343,7 @@
         $("#inviteSendBtn").prop('disabled', total === 0 || invalidCount > 0 || total > MAX_INVITE_EMAILS);
     }
 
-    function createInvitations() {
+    async function createInvitations() {
         // 입력 중인 글자도 칩으로 넣고 보낸다
         const pending = $("#inviteEmailInput").val();
         if(pending && pending.trim()) {
@@ -1359,13 +1359,13 @@
         const companyCode = $("#inviteCompany").val() || '';
         // 회사가 등록되어 있으면 초대받은 사람이 소속될 회사를 반드시 고른다
         if(COMPANY_LIST.length > 0 && !companyCode) {
-            alert('초대받은 사람이 소속될 회사를 선택해주세요.');
+            App.toast.warning('초대받은 사람이 소속될 회사를 선택해주세요.');
             $("#inviteCompany").focus();
             return;
         }
         const companyLabel = companyCode ? `'${companyNameOf(companyCode)}' 회사의 ` : '';
         const adminWarning = authority === 'APPLICATION_ADMIN' ? '\n관리자는 이 애플리케이션 콘솔 전체를 관리할 수 있습니다.' : '';
-        if(!confirm(`${INVITE_EMAILS.length}명을 ${companyLabel}${roleLabel}(으)로 초대하시겠습니까?${adminWarning}`)) {
+        if(!(await App.confirm(`${INVITE_EMAILS.length}명을 ${companyLabel}${roleLabel}(으)로 초대하시겠습니까?${adminWarning}`))) {
             return;
         }
 
@@ -1516,11 +1516,11 @@
         }
     }
 
-    function revokeInvitation(item) {
+    async function revokeInvitation(item) {
         const message = item.status === 'PENDING'
             ? `${item.email} 초대를 취소하시겠습니까?\n보낸 초대 링크는 더 이상 쓸 수 없습니다.`
             : `${item.email} 초대를 목록에서 삭제하시겠습니까?`;
-        if(!confirm(message)) return;
+        if(!(await App.confirm(message))) return;
 
         httpClient.delete(`/${APPLICATION_ID}/console/api/app-invitation/${item.id}`, {},
             function(response){
@@ -1537,7 +1537,7 @@
         const name = label || '초대 링크';
         if(navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text)
-                .then(() => alert(`${name}를 복사했습니다.`))
+                .then(() => App.toast.success(`${name}를 복사했습니다.`))
                 .catch(() => prompt(`${name}를 복사해주세요.`, text));
             return;
         }
@@ -1602,10 +1602,10 @@
         $("#joinOpenWarning").css('display', policy === 'INVITE_ONLY' ? 'none' : 'flex');
     }
 
-    function saveJoinSetting() {
+    async function saveJoinSetting() {
         const policy = selectedJoinPolicy();
         if(policy === 'OPEN' && SAVED_JOIN_SETTING.joinPolicy !== 'OPEN'
-                && !confirm("자유 가입을 켜면 가입 페이지 링크를 아는 누구나 바로 사용자가 됩니다.\n'로그인한 사용자 누구나' 권한의 화면/워크플로우를 확인하셨나요?")) {
+                && !(await App.confirm("자유 가입을 켜면 가입 페이지 링크를 아는 누구나 바로 사용자가 됩니다.\n'로그인한 사용자 누구나' 권한의 화면/워크플로우를 확인하셨나요?"))) {
             return;
         }
 
@@ -1615,7 +1615,7 @@
             },
             function(response){
                 applyJoinSetting(response);
-                alert('가입 방식을 저장했습니다.');
+                App.toast.success('가입 방식을 저장했습니다.');
             },
             function(error){
                 alertError(error);
@@ -1685,9 +1685,9 @@
         }
     }
 
-    function decideJoinRequest(item, approve) {
+    async function decideJoinRequest(item, approve) {
         const name = displayNameOf(item);
-        if(!confirm(approve ? `${name}의 가입을 승인하시겠습니까?` : `${name}의 가입 신청을 거절하시겠습니까?`)) return;
+        if(!(await App.confirm(approve ? `${name}의 가입을 승인하시겠습니까?` : `${name}의 가입 신청을 거절하시겠습니까?`))) return;
 
         const url = `/${APPLICATION_ID}/console/api/app-join/request/${item.id}`;
         // 저장하지 않은 가입 방식을 덮어쓰지 않도록 사용자 목록과 신청 목록만 다시 읽는다
@@ -1713,7 +1713,7 @@
         httpClient.post(`/${APPLICATION_ID}/console/api/app-user`, {}, {userIds: userIds},
             function(response){
                 const skipped = response && response.skipped ? ` (이미 등록된 ${response.skipped}명 제외)` : '';
-                alert(`${response ? response.registered : 0}명을 등록했습니다.${skipped}`);
+                App.toast.success(`${response ? response.registered : 0}명을 등록했습니다.${skipped}`);
 
                 for(const userId of userIds) {
                     SELECTED_USER_IDS.delete(String(userId));

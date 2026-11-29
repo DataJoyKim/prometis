@@ -474,7 +474,7 @@
 
         App.modalPopup.receiveParam('FUNC_REQUEST', function(data) {
             if (!data || !data.functionName) {
-                alert('기능코드가 존재하지않습니다.');
+                App.toast.error('기능코드가 존재하지않습니다.');
                 return;
             }
             cfCodeName = data.functionName;
@@ -559,9 +559,9 @@
         );
     }
 
-    function cfDelete() {
+    async function cfDelete() {
         if (!cfSaved || !cfSaved.id) return;
-        if (!confirm(`코드 [${cfCodeName}] 를 삭제할까요?\n이 코드를 기능명으로 쓰는 코드 노드는 실행하면 실패합니다.`)) return;
+        if (!(await App.confirm(`코드 [${cfCodeName}] 를 삭제할까요?\n이 코드를 기능명으로 쓰는 코드 노드는 실행하면 실패합니다.`))) return;
 
         httpClient.delete(`/${APPLICATION_ID}/console/api/code-function/${cfSaved.id}`, {},
             function() {

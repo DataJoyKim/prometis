@@ -1,0 +1,154 @@
+/* 콘솔 공통 확인 다이얼로그 (core/Confirm.js) */
+.app-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(24, 24, 24, .32);
+    opacity: 0;
+    transition: opacity .16s ease;
+}
+
+.app-confirm-backdrop.is-visible {
+    opacity: 1;
+}
+
+.app-confirm {
+    width: min(420px, 100%);
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    box-shadow: 0 20px 48px rgba(20, 20, 20, .18), 0 2px 6px rgba(20, 20, 20, .08);
+    color: #242323;
+    font-size: 13px;
+    transform: translateY(8px) scale(.97);
+    transition: transform .16s ease;
+}
+
+.app-confirm-backdrop.is-visible .app-confirm {
+    transform: none;
+}
+
+.app-confirm-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 20px 4px;
+    min-height: 0;
+    overflow: auto;
+}
+
+.app-confirm-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f2f2f2;
+    color: #555555;
+    font-size: 14px;
+}
+
+.app-confirm.is-danger .app-confirm-icon {
+    background: #fbeaea;
+    color: #b5524f;
+}
+
+.app-confirm-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 6px;
+}
+
+.app-confirm-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.app-confirm-message {
+    margin-top: 6px;
+    color: #6f6f6f;
+    line-height: 1.55;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.app-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 18px 20px 18px;
+}
+
+.app-confirm-btn {
+    min-width: 72px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid #dcdcdc;
+    background: #ffffff;
+    color: #242323;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+
+.app-confirm-btn:hover {
+    border-color: #c4c4c4;
+    background: #fafafa;
+}
+
+.app-confirm-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(36, 35, 35, .12);
+}
+
+.app-confirm-ok {
+    border-color: #242323;
+    background: #242323;
+    color: #ffffff;
+}
+
+.app-confirm-ok:hover {
+    border-color: #3a3939;
+    background: #3a3939;
+}
+
+.app-confirm.is-danger .app-confirm-ok {
+    border-color: #c0453f;
+    background: #c0453f;
+}
+
+.app-confirm.is-danger .app-confirm-ok:hover {
+    border-color: #a93a35;
+    background: #a93a35;
+}
+
+.app-confirm.is-danger .app-confirm-ok:focus-visible {
+    box-shadow: 0 0 0 3px rgba(192, 69, 63, .22);
+}
+
+@media (max-width: 575.98px) {
+    .app-confirm-actions .app-confirm-btn {
+        flex: 1 1 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-confirm,
+    .app-confirm-backdrop {
+        transition: none;
+    }
+}

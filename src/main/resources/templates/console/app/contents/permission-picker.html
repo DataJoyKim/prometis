@@ -153,7 +153,7 @@
                 renderPermissionPickerList($("#permissionPickerSearch").val());
             },
             function(error){
-                alert('error');
+                App.toast.fromError(error);
             }
         );
     }

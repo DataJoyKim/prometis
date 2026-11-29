@@ -538,7 +538,7 @@
 
         function alertError(error) {
             const message = error && error.responseJSON && error.responseJSON.message;
-            alert(message || 'error');
+            App.toast.error(message || 'error');
         }
 
         function isEmpty(v) {
@@ -676,11 +676,11 @@
             };
 
             if(isEmpty(params.storageType) || isEmpty(params.displayName)) {
-                alert('저장소 유형과 표시명을 입력해주세요.');
+                App.toast.warning('저장소 유형과 표시명을 입력해주세요.');
                 return;
             }
             if(isEmpty(id) && !/^[A-Za-z0-9_-]+$/.test(params.storageType)) {
-                alert('저장소 유형은 영문, 숫자, _, - 만 입력할 수 있습니다.');
+                App.toast.warning('저장소 유형은 영문, 숫자, _, - 만 입력할 수 있습니다.');
                 return;
             }
 
@@ -696,13 +696,13 @@
                 httpClient.put(apiUrl(`/storage-type/${id}`), {}, params, success, alertError);
         }
 
-        function deleteStorageType() {
+        async function deleteStorageType() {
             if(!SELECTED_STORAGE_TYPE) return;
-            if(!confirm(`저장소 유형 [${SELECTED_STORAGE_TYPE.storageType}] 을(를) 삭제하시겠습니까?`)) return;
+            if(!(await App.confirm(`저장소 유형 [${SELECTED_STORAGE_TYPE.storageType}] 을(를) 삭제하시겠습니까?`))) return;
 
             httpClient.delete(apiUrl(`/storage-type/${SELECTED_STORAGE_TYPE.id}`), {},
                 function(response){
-                    alert("삭제 처리 완료되었습니다.");
+                    App.toast.success("삭제 처리 완료되었습니다.");
                     SELECTED_STORAGE_TYPE = null;
                     getStorageTypeList();
                 },
@@ -793,8 +793,8 @@
             }
         }
 
-        function deleteImage(item) {
-            if(!confirm(`[${item.filename}] 이미지를 삭제하시겠습니까?\n이 링크를 쓰는 화면에서는 이미지가 보이지 않게 됩니다.`)) return;
+        async function deleteImage(item) {
+            if(!(await App.confirm(`[${item.filename}] 이미지를 삭제하시겠습니까?\n이 링크를 쓰는 화면에서는 이미지가 보이지 않게 됩니다.`))) return;
 
             httpClient.delete(apiUrl(`/${item.id}`), {},
                 function(response){
@@ -829,7 +829,7 @@
             // clipboard API 는 https 나 localhost 에서만 쓸 수 있다
             if(navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text).then(
-                    function() { alert('링크를 복사했습니다.\n' + text); },
+                    function() { App.toast.success('링크를 복사했습니다.\n' + text); },
                     function() { fallbackCopy(text); }
                 );
             }
@@ -847,7 +847,7 @@
             try { copied = document.execCommand('copy'); } catch(e) {}
             $input.remove();
 
-            if(copied) alert('링크를 복사했습니다.\n' + text);
+            if(copied) App.toast.success('링크를 복사했습니다.\n' + text);
             else prompt('아래 링크를 복사해주세요.', text);
         }
 
@@ -882,7 +882,7 @@
                 $zone.removeClass('dragover');
 
                 if(!SELECTED_STORAGE_TYPE) {
-                    alert('저장소 유형을 먼저 선택해주세요.');
+                    App.toast.warning('저장소 유형을 먼저 선택해주세요.');
                     return;
                 }
 
@@ -946,7 +946,7 @@
             });
 
             if(rejected.length > 0) {
-                alert('다음 파일은 업로드할 수 없어 제외했습니다.\n' + rejected.join('\n'));
+                App.toast.warning('다음 파일은 업로드할 수 없어 제외했습니다.\n' + rejected.join('\n'));
             }
 
             for(const file of accepted) {
@@ -1029,7 +1029,7 @@
                 else if(filenames.indexOf(filename) !== index) errors.push(`[${PENDING_FILES[index].file.name}] 파일명 '${filename}' 이(가) 다른 파일과 겹칩니다.`);
             });
             if(errors.length > 0) {
-                alert(errors.join('\n'));
+                App.toast.error(errors.join('\n'));
                 return;
             }
 
@@ -1049,14 +1049,14 @@
                 contentType: false,
                 beforeSend: function() { httpClient.showLoadingBar(); },
                 success: function(response) {
-                    alert(`${(response || []).length}개 이미지를 업로드했습니다.`);
+                    App.toast.success(`${(response || []).length}개 이미지를 업로드했습니다.`);
                     clearPendingFiles();
                     getImageList();
                 },
                 error: function(error) {
                     // 요청 전체가 multipart 한도(spring.servlet.multipart)를 넘으면 메시지 없이 실패한다
                     if(error && error.responseJSON && error.responseJSON.message) alertError(error);
-                    else alert('업로드에 실패했습니다. 한 번에 올리는 파일 크기 합계가 너무 크면 나눠서 올려주세요.');
+                    else App.toast.error('업로드에 실패했습니다. 한 번에 올리는 파일 크기 합계가 너무 크면 나눠서 올려주세요.');
                 },
                 complete: function() { httpClient.hideLoadingBar(); }
             });

@@ -19,7 +19,7 @@
                      App.util.setCodeBox("dataSourceName", codes);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -198,7 +198,7 @@
                     grid.setSheetData('jsGrid1', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -213,7 +213,7 @@
                     $("#exeClientName").val(item.clientName);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -221,11 +221,11 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/rest-client`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getRestClient();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -233,11 +233,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/rest-client/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getRestClient();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -247,11 +247,11 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/rest-client/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   getRestClient();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -312,7 +312,7 @@
                     grid.setSheetData('queryParamsGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -326,11 +326,11 @@
                    autoValue:item.autoValue
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getQueryParam(clientId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -343,11 +343,11 @@
                    autoValue:item.autoValue
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getQueryParam(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -355,11 +355,11 @@
         function deleteQueryParam(clientId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/rest-client/query-param/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getQueryParam(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -371,7 +371,7 @@
                     grid.setSheetData('headersGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -384,11 +384,11 @@
                    headerValue:item.headerValue
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getHeader(clientId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -400,11 +400,11 @@
                    headerValue:item.headerValue
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getHeader(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -412,11 +412,11 @@
         function deleteHeader(clientId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/rest-client/header/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getHeader(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -428,7 +428,7 @@
                     grid.setSheetData('bodyGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -445,11 +445,11 @@
                    autoValue:item.autoValue
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getBody(clientId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -465,11 +465,11 @@
                    autoValue:item.autoValue
               },
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getBody(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -477,11 +477,11 @@
         function deleteBody(clientId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/rest-client/body/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getBody(clientId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -512,7 +512,7 @@
                     exeResponseDataEditor.setValue(JSON.stringify(response,null,3));
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }

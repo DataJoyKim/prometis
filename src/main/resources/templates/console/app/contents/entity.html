@@ -18,7 +18,7 @@
                     App.util.setCodeBox("dataSourceName", codes);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -215,7 +215,7 @@
                     grid.setSheetData('jsGrid1', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -227,7 +227,7 @@
                     getEntityColumn(item.id);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -235,11 +235,11 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/entity`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getEntity();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -247,11 +247,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/entity/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getEntity();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -261,11 +261,11 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/entity/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   getEntity();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -318,7 +318,7 @@
                     grid.setSheetData('entityColumnDeleteGrid', response);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -333,11 +333,11 @@
                    columnType:item.columnType
                 },
                 function(response){
-                    alert("생성 완료되었습니다.");
+                    App.toast.success("생성 완료되었습니다.");
                     getEntityColumn(entityId);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -345,11 +345,11 @@
         function updateEntityColumn(path, entityId, entityColumnId, params) {
           httpClient.put(`/${APPLICATION_ID}/console/api/entity-column/${entityColumnId}${path}`, {},params,
               function(response){
-                  alert("변경 완료되었습니다.");
+                  App.toast.success("변경 완료되었습니다.");
                   getEntityColumn(entityId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -357,11 +357,11 @@
         function deleteEntityColumn(entityId, item) {
           httpClient.delete(`/${APPLICATION_ID}/console/api/entity-column/${item.id}`, {},
               function(response){
-                  alert("삭제 완료되었습니다.");
+                  App.toast.success("삭제 완료되었습니다.");
                   getEntityColumn(entityId);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

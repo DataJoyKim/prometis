@@ -429,7 +429,7 @@
                     renderCodeKindList($("#codeKindSearch").val());
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -500,7 +500,7 @@
                     getCommonCode(response.code);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -517,11 +517,11 @@
         function insertContent() {
             httpClient.post(`/${APPLICATION_ID}/console/api/common-code-kind`,{},getContent(),
                 function(response){
-                    alert("저장완료되었습니다.");
+                    App.toast.success("저장완료되었습니다.");
                     getList();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -529,11 +529,11 @@
         function updateContent(id) {
           httpClient.put(`/${APPLICATION_ID}/console/api/common-code-kind/${id}`, {}, getContent(),
               function(response){
-                  alert("저장완료되었습니다.");
+                  App.toast.success("저장완료되었습니다.");
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -543,12 +543,12 @@
 
           httpClient.delete(`/${APPLICATION_ID}/console/api/common-code-kind/${id}`, {},
               function(response){
-                  alert("삭제 처리 완료되었습니다.");
+                  App.toast.success("삭제 처리 완료되었습니다.");
                   SELECTED_CODEKIND_ID = null;
                   getList();
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -596,7 +596,7 @@
                     renderCommonCodeList();
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -634,8 +634,8 @@
                 $row.find('.rel-icon-btn:not(.danger)').on('click', function() {
                     editCommonCode(item.id);
                 });
-                $row.find('.rel-icon-btn.danger').on('click', function() {
-                    if(confirm('삭제하시겠습니까?')) {
+                $row.find('.rel-icon-btn.danger').on('click', async function() {
+                    if((await App.confirm('삭제하시겠습니까?'))) {
                         deleteCommonCode($("#code").val(), item);
                     }
                 });
@@ -668,7 +668,7 @@
         function submitCommonCode() {
             const codeKindCode = $("#code").val();
             if(!codeKindCode) {
-                alert('먼저 코드종류를 저장해주세요.');
+                App.toast.warning('먼저 코드종류를 저장해주세요.');
                 return;
             }
 
@@ -679,7 +679,7 @@
             };
 
             if(!item.code) {
-                alert('code를 입력해주세요.');
+                App.toast.warning('code를 입력해주세요.');
                 return;
             }
 
@@ -706,7 +706,7 @@
                     getCommonCode(codeKindCode);
                 },
                 function(error){
-                    alert('error');
+                    App.toast.fromError(error);
                 }
             );
         }
@@ -723,7 +723,7 @@
                   getCommonCode(codeKindCode);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }
@@ -734,7 +734,7 @@
                   getCommonCode(codeKindCode);
               },
               function(error){
-                  alert('error');
+                  App.toast.fromError(error);
               }
           );
         }

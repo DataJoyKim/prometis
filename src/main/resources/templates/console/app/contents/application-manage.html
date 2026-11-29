@@ -292,7 +292,7 @@
 
     function alertError(error) {
         const message = error && error.responseJSON && error.responseJSON.message;
-        alert(message || 'error');
+        App.toast.error(message || 'error');
     }
 
     function getList() {
@@ -386,7 +386,7 @@
     // ---- 생성 ----
     function openCreateModal() {
         if(!OWNED.creatable) {
-            alert(notCreatableMessage());
+            App.toast.warning(notCreatableMessage());
             return;
         }
 
@@ -425,15 +425,15 @@
         const name = ($("#newApplicationName").val() || '').trim();
 
         if(applicationId === '') {
-            alert("애플리케이션ID를 입력해주세요.");
+            App.toast.warning("애플리케이션ID를 입력해주세요.");
             return;
         }
         if(newIdError(applicationId) !== null) {
-            alert(newIdError(applicationId));
+            App.toast.warning(newIdError(applicationId));
             return;
         }
         if(name === '') {
-            alert("애플리케이션명을 입력해주세요.");
+            App.toast.warning("애플리케이션명을 입력해주세요.");
             return;
         }
 
@@ -443,7 +443,7 @@
                 description: $("#newApplicationDescription").val()
             },
             function(response){
-                alert("애플리케이션이 생성되었습니다.");
+                App.toast.success("애플리케이션이 생성되었습니다.");
                 $("#applicationCreateModal").modal('hide');
                 getList();
             },

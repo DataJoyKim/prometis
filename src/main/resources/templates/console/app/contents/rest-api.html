@@ -1363,7 +1363,7 @@
                 }
             },
             function(error){
-                alert('조회하는데 실패하였습니다.');
+                App.toast.error('조회하는데 실패하였습니다.');
             }
         );
     }
@@ -1445,7 +1445,7 @@
                 }
             },
             function(error){
-                alert('조회하는데 실패하였습니다.');
+                App.toast.error('조회하는데 실패하였습니다.');
             }
         );
     }
@@ -1588,13 +1588,13 @@
         App.modalPopup.open(`/${APPLICATION_ID}/console/workflow-picker`, {title:'워크플로우 검색', messageId:'WORKFLOW_PICKER_REQUEST'});
     }
 
-    function onMethodChange() {
+    async function onMethodChange() {
         const method = $("#httpMethod").val();
         const hasBody = !isEmpty($("#bodyDataType").val()) || PARAMS.some(p => p.paramIn === 'BODY');
 
         // GET 은 본문을 받지 않는다. 이미 본문을 정의해뒀으면 지워도 되는지 묻는다.
         if(method === 'GET' && hasBody) {
-            if(!confirm('GET 메소드는 Request Body 를 받을 수 없습니다. 정의한 본문을 지우고 바꾸시겠습니까?')) {
+            if(!(await App.confirm('GET 메소드는 Request Body 를 받을 수 없습니다. 정의한 본문을 지우고 바꾸시겠습니까?'))) {
                 $("#httpMethod").val($("#httpMethod").data('previous') || 'POST');
                 return;
             }
@@ -1692,11 +1692,11 @@
                 parameters: collectParameters()
             },
             function(response){
-                alert('저장완료되었습니다.');
+                App.toast.success('저장완료되었습니다.');
                 getList(response.id);
             },
             function(error){
-                alert(errorMessage(error, '저장에 실패했습니다.'));
+                App.toast.error(errorMessage(error, '저장에 실패했습니다.'));
             }
         );
     }
@@ -1730,20 +1730,20 @@
         return result;
     }
 
-    function deleteContent() {
+    async function deleteContent() {
         const id = $("#id").val();
         if(isEmpty(id)) return;
 
-        if(!confirm('삭제하시겠습니까? 이 API 로 들어오는 요청은 더 이상 처리되지 않습니다.')) return;
+        if(!(await App.confirm('삭제하시겠습니까? 이 API 로 들어오는 요청은 더 이상 처리되지 않습니다.'))) return;
 
         httpClient.delete(`/${APPLICATION_ID}/console/api/rest-api/${id}`, {},
             function(response){
-                alert('삭제 처리 완료되었습니다.');
+                App.toast.success('삭제 처리 완료되었습니다.');
                 newContent();
                 getList();
             },
             function(error){
-                alert('삭제에 실패했습니다.');
+                App.toast.error('삭제에 실패했습니다.');
             }
         );
     }
@@ -2002,12 +2002,12 @@
         return $row;
     }
 
-    function changeBodyFieldType(param, nextType, $select) {
+    async function changeBodyFieldType(param, nextType, $select) {
         const willBeContainer = nextType === 'OBJECT' || nextType === 'ARRAY';
         const descendants = descendantKeysOf(param.paramKey);
 
         if(!willBeContainer && descendants.length > 0) {
-            if(!confirm('기본 타입으로 바꾸면 하위 필드가 모두 지워집니다. 바꾸시겠습니까?')) {
+            if(!(await App.confirm('기본 타입으로 바꾸면 하위 필드가 모두 지워집니다. 바꾸시겠습니까?'))) {
                 $select.val(param.dataType);
                 return;
             }
@@ -2030,7 +2030,7 @@
 
     function addBodyField(parentKey) {
         if(isEmpty($("#bodyDataType").val())) {
-            alert('먼저 본문 타입(OBJECT / ARRAY)을 선택해주세요.');
+            App.toast.warning('먼저 본문 타입(OBJECT / ARRAY)을 선택해주세요.');
             return;
         }
 
@@ -2045,10 +2045,10 @@
         $(`#bodyParamBody tr[data-param-key="${param.paramKey}"] input[type="text"]`).first().trigger('focus');
     }
 
-    function removeBodyField(param) {
+    async function removeBodyField(param) {
         const descendants = descendantKeysOf(param.paramKey);
 
-        if(descendants.length > 0 && !confirm('하위 필드도 함께 지워집니다. 삭제하시겠습니까?')) {
+        if(descendants.length > 0 && !(await App.confirm('하위 필드도 함께 지워집니다. 삭제하시겠습니까?'))) {
             return;
         }
 
@@ -2058,12 +2058,12 @@
         renderTabCounts();
     }
 
-    function onBodyDataTypeChange() {
+    async function onBodyDataTypeChange() {
         const bodyDataType = $("#bodyDataType").val();
         const bodyParams = PARAMS.filter(p => p.paramIn === 'BODY');
 
         if(isEmpty(bodyDataType) && bodyParams.length > 0) {
-            if(!confirm('본문을 받지 않으면 정의한 본문 필드가 모두 지워집니다. 바꾸시겠습니까?')) {
+            if(!(await App.confirm('본문을 받지 않으면 정의한 본문 필드가 모두 지워집니다. 바꾸시겠습니까?'))) {
                 $("#bodyDataType").val($("#bodyDataType").data('previous') || 'OBJECT');
                 return;
             }
@@ -2216,12 +2216,12 @@
             : (ids.length > 0 ? `워크플로우 응답메시지: ${ids.join(', ')}` : '워크플로우에서 찾은 응답메시지가 없습니다.'));
     }
 
-    function onResponseTypeChange() {
+    async function onResponseTypeChange() {
         const responseType = $("#responseType").val();
         const items = PARAMS.filter(p => p.paramIn === 'RESPONSE');
 
         if(responseType === 'FILE' && items.length > 0) {
-            if(!confirm('파일 다운로드로 바꾸면 설정한 응답메시지/응답스키마가 지워집니다. 바꾸시겠습니까?')) {
+            if(!(await App.confirm('파일 다운로드로 바꾸면 설정한 응답메시지/응답스키마가 지워집니다. 바꾸시겠습니까?'))) {
                 $("#responseType").val($("#responseType").data('previous') || 'JSON');
                 return;
             }
@@ -2333,7 +2333,7 @@
 
     function addResponseField(parentKey) {
         if(isEmpty(($("#responseMessageId").val() || '').trim())) {
-            alert('먼저 응답메시지ID 를 지정해주세요.');
+            App.toast.warning('먼저 응답메시지ID 를 지정해주세요.');
             return;
         }
 
@@ -2346,10 +2346,10 @@
         $(`#responseParamBody tr[data-param-key="${param.paramKey}"] input[type="text"]`).first().trigger('focus');
     }
 
-    function removeResponseItem(param) {
+    async function removeResponseItem(param) {
         const descendants = responseDescendantKeysOf(param.paramKey);
 
-        if(descendants.length > 0 && !confirm('하위 필드도 함께 지워집니다. 삭제하시겠습니까?')) {
+        if(descendants.length > 0 && !(await App.confirm('하위 필드도 함께 지워집니다. 삭제하시겠습니까?'))) {
             return;
         }
 
@@ -2359,12 +2359,12 @@
         renderTabCounts();
     }
 
-    function changeResponseItemType(param, nextType, $select) {
+    async function changeResponseItemType(param, nextType, $select) {
         const willBeContainer = nextType === 'OBJECT' || nextType === 'ARRAY';
         const descendants = responseDescendantKeysOf(param.paramKey);
 
         if(!willBeContainer && descendants.length > 0) {
-            if(!confirm('기본 타입으로 바꾸면 하위 필드가 모두 지워집니다. 바꾸시겠습니까?')) {
+            if(!(await App.confirm('기본 타입으로 바꾸면 하위 필드가 모두 지워집니다. 바꾸시겠습니까?'))) {
                 $select.val(param.dataType);
                 return;
             }
@@ -2594,7 +2594,7 @@
             $("#testBody").val(TEST_STATE.body);
         }
         catch(e) {
-            alert('JSON 형식이 올바르지 않아 정렬할 수 없습니다.');
+            App.toast.warning('JSON 형식이 올바르지 않아 정렬할 수 없습니다.');
         }
     }
 
@@ -2664,11 +2664,11 @@
         copyText(curl);
     }
 
-    function sendTestRequest() {
+    async function sendTestRequest() {
         const request = buildTestRequest();
 
         if(request.missingPathVariables.length > 0) {
-            alert('경로변수 값을 입력해주세요: ' + request.missingPathVariables.join(', '));
+            App.toast.warning('경로변수 값을 입력해주세요: ' + request.missingPathVariables.join(', '));
             return;
         }
 
@@ -2677,7 +2677,7 @@
                 JSON.parse(request.body);
             }
             catch(e) {
-                if(!confirm('요청 본문이 올바른 JSON 형식이 아닙니다. 그대로 보내시겠습니까?')) return;
+                if(!(await App.confirm('요청 본문이 올바른 JSON 형식이 아닙니다. 그대로 보내시겠습니까?'))) return;
             }
         }
 
@@ -2869,7 +2869,7 @@
                 }
             },
             function(error){
-                alert('API 문서를 불러오지 못했습니다.');
+                App.toast.error('API 문서를 불러오지 못했습니다.');
             }
         );
     }
