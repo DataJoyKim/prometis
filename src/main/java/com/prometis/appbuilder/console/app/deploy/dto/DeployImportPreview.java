@@ -5,7 +5,7 @@ import com.prometis.appbuilder.console.app.deploy.dsl.DslIssue;
 import java.util.List;
 
 /**
- * 저장소 DSL 가져오기 미리보기.
+ * 저장소 DSL 배포 전 비교 결과 (Deploy > Deploy 의 [저장소와 비교]).
  *
  * @param commitSha          비교한 커밋. 가져오기 요청에 그대로 보내면 이 커밋의 내용을 반영한다
  * @param sourceApplications 저장소(그 커밋)에 DSL 폴더가 있는 애플리케이션 ID 들

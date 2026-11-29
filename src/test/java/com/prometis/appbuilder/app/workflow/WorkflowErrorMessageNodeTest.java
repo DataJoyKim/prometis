@@ -105,7 +105,8 @@ class WorkflowErrorMessageNodeTest {
                 .functionName(nodeId)
                 .functionType(functionType)
                 .orderNum(orderNum)
-                .requestMessageId("IN")
+                // 에러메시지 노드는 IN 메시지를 쓰지 않는(예전에 저장된) 노드로 둔다. IN 메시지를 쓰는 경우는 WorkflowMessageTypeTest
+                .requestMessageId(FunctionType.ERROR_MESSAGE.equals(functionType) ? null : "IN")
                 .responseMessageId("OUT_" + nodeId)
                 .build();
     }

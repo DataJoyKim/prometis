@@ -177,6 +177,111 @@
     #log-app .lg-detail dt { color: #6f6f6f; font-weight: 600; }
     #log-app .lg-detail dd { margin: 0; word-break: break-all; }
 
+    /* 노드 실행 로그 (워크플로우 실행 로그 상세 안) */
+    #log-app .lg-nodes { margin-top: 14px; }
+
+    #log-app .lg-nodes-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #242323;
+        margin-bottom: 6px;
+    }
+
+    #log-app .lg-nodes-head .sub { font-weight: 400; }
+    #log-app .lg-nodes-note { font-size: 12px; color: #999999; padding: 4px 0; }
+    #log-app .lg-nodes-note.warn { color: #8a5300; }
+
+    #log-app .lg-node {
+        border: 1px solid #e6e6e6;
+        border-left: 3px solid #3fb950;
+        border-radius: 6px;
+        background: #ffffff;
+        margin-bottom: 4px;
+    }
+
+    #log-app .lg-node.fail { border-left-color: #e5534b; }
+    #log-app .lg-node.warn { border-left-color: #d29922; }
+
+    #log-app .lg-node-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        min-width: 0;
+    }
+
+    #log-app .lg-node-head:hover { background: #fafafa; }
+    #log-app .lg-node-seq { color: #999999; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+    #log-app .lg-node-name { font-weight: 600; color: #242323; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #log-app .lg-node-type { color: #999999; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+    #log-app .lg-node-tag { flex: 0 0 auto; font-size: 10.5px; padding: 0 6px; border-radius: 4px; background: #f2f2f2; color: #555555; }
+    #log-app .lg-node-time { flex: 0 0 auto; color: #6f6f6f; font-size: 11px; font-variant-numeric: tabular-nums; }
+    #log-app .lg-node-caret { flex: 0 0 auto; color: #6b6b6b; font-size: 10px; transition: transform .15s ease; }
+    #log-app .lg-node.open .lg-node-caret { transform: rotate(180deg); }
+
+    #log-app .lg-node-body {
+        display: none;
+        padding: 6px 10px 10px;
+        border-top: 1px solid #ebebeb;
+        font-size: 12px;
+    }
+
+    #log-app .lg-node.open .lg-node-body { display: block; }
+    #log-app .lg-node-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #6f6f6f; font-size: 11.5px; margin-bottom: 4px; }
+
+    #log-app .lg-node-error {
+        margin: 4px 0;
+        padding: 6px 10px;
+        border-radius: 5px;
+        background: #fdecec;
+        color: #b42323;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    #log-app .lg-node-error.warn { background: #fff4e0; color: #8a5300; }
+    #log-app .lg-node-error b { display: block; font-size: 11px; margin-bottom: 2px; }
+
+    #log-app .lg-node-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        color: #6f6f6f;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    #log-app .lg-node-section em { font-style: normal; font-weight: 400; color: #8a5300; margin-left: 6px; }
+
+    #log-app .lg-node-section button {
+        border: none;
+        background: transparent;
+        color: #6b6b6b;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    #log-app .lg-node-section button:hover { color: #242323; }
+
+    #log-app .lg-node pre {
+        margin: 4px 0 0;
+        padding: 8px 10px;
+        max-height: 260px;
+        overflow: auto;
+        background: #f7f7f7;
+        border: 1px solid #ebebeb;
+        border-radius: 5px;
+        font-size: 11.5px;
+        white-space: pre;
+        color: #242323;
+    }
+
     #log-app .lg-pager {
         display: flex;
         justify-content: center;
@@ -396,7 +501,157 @@
             });
             const $detail = $(`<tr class="lg-detail"><td colspan="${LOG_TABS[LOG_TAB].columns}"></td></tr>`);
             $detail.find('td').append($dl);
+            if (LOG_TAB === 'workflow') {
+                $detail.find('td').append(nodeLogSection(row));
+            }
             $row.addClass('open').after($detail);
+        }
+
+        /* ---- 노드 실행 로그 ---- */
+
+        const NODE_RESULT = {
+            SUCCESS: {css: '', icon: '✓', label: '성공'},
+            FAILURE: {css: 'fail', icon: '✕', label: '실패'},
+            STOPPED: {css: 'warn', icon: '■', label: '멈춤'}
+        };
+        const NODE_TYPE_NAME = {
+            SQL: 'SQL', ENTITY: 'Entity', REST_CLIENT: 'Rest Client', MESSAGE_PROCESSOR: '메시지처리', CODE: '코드',
+            NOTIFICATION: '알림', FILE: '파일', PLUGIN: '플러그인', WORKFLOW: '워크플로우 실행',
+            CONDITION: '조건분기', LOOP: '반복', ERROR_MESSAGE: '에러메시지'
+        };
+
+        // 실행 로그 상세 아래에 그 실행의 노드 실행 로그를 불러와 붙인다
+        function nodeLogSection(row) {
+            const $section = $('<div class="lg-nodes"></div>');
+            const $head = $('<div class="lg-nodes-head">노드 실행 로그</div>');
+            const $list = $('<div></div>');
+            $section.append($head, $list);
+
+            if (!row.executionId) {
+                $list.append('<div class="lg-nodes-note">노드 실행 로그가 없는 실행입니다. (노드 로그 기능 이전의 실행)</div>');
+                return $section;
+            }
+
+            $list.append('<div class="lg-nodes-note">불러오는 중...</div>');
+            httpClient.get(`/${APPLICATION_ID}/console/api/log/workflow/executions/${encodeURIComponent(row.executionId)}`, {},
+                function(detail) {
+                    const nodes = detail.nodes || [];
+                    $list.empty();
+                    $head.append($('<span class="sub muted"></span>').text(`${nodes.length}건 · 실행 순서대로`));
+                    if (row.nodeLogDropped) {
+                        $list.append($('<div class="lg-nodes-note warn"></div>')
+                            .text(`노드 수가 많아 ${row.nodeLogDropped}개 노드의 로그는 남기지 않았습니다. (platform.log.node.max-nodes-per-execution)`));
+                    }
+                    if (nodes.length === 0) {
+                        $list.append('<div class="lg-nodes-note">실행된 노드가 없습니다. 인증·권한·IP·도메인 검사에서 막혔거나 노드 실행 로그를 끈 경우입니다. 위의 결과 / 메시지를 확인하세요.</div>');
+                        return;
+                    }
+                    let opened = false;
+                    nodes.forEach(function(entry) {
+                        // 처음 문제가 난 노드는 펼쳐서 바로 보여준다
+                        const open = !opened && entry.resultType !== 'SUCCESS';
+                        if (open) opened = true;
+                        $list.append(nodeLogItem(entry, row.workflowCode, open));
+                    });
+                },
+                function(error) {
+                    $list.empty().append('<div class="lg-nodes-note warn">노드 실행 로그를 불러오지 못했습니다.</div>');
+                }
+            );
+            return $section;
+        }
+
+        function nodeLogItem(entry, workflowCode, open) {
+            const view = NODE_RESULT[entry.resultType] || NODE_RESULT.FAILURE;
+            const loopDepth = entry.loopPath ? entry.loopPath.split('/').length : 0;
+            const indent = ((entry.depth || 1) - 1 + loopDepth) * 16;
+            const problem = entry.resultType !== 'SUCCESS';
+
+            const $item = $(`<div class="lg-node ${view.css}"></div>`).css('margin-left', indent + 'px').toggleClass('open', open);
+            const $head = $('<div class="lg-node-head"></div>');
+            $head.append($('<span class="lg-badge"></span>').addClass(problem ? view.css : 'ok').text(view.icon + ' ' + view.label));
+            $head.append($('<span class="lg-node-seq"></span>').text('#' + entry.seq));
+            $head.append($('<span class="lg-node-name"></span>').text(entry.functionName || entry.nodeId));
+            $head.append($('<span class="lg-node-type"></span>').text(`${NODE_TYPE_NAME[entry.functionType] || logText(entry.functionType)} · ${logText(entry.nodeId)}`));
+            if (entry.loopPath) {
+                $head.append($('<span class="lg-node-tag" title="반복 흐름에서 몇 번째 행인지"></span>').text('행 ' + entry.loopPath));
+            }
+            if (entry.workflowCode && entry.workflowCode !== workflowCode) {
+                $head.append($('<span class="lg-node-tag" title="워크플로우 실행 노드로 부른 워크플로우"></span>').text('↳ ' + entry.workflowCode));
+            }
+            $head.append($('<span class="lg-node-time"></span>').text(entry.durationMs == null ? '-' : entry.durationMs.toLocaleString() + 'ms'));
+            $head.append('<i class="fas fa-chevron-down lg-node-caret"></i>');
+            $head.on('click', function() { $item.toggleClass('open'); });
+
+            const $body = $('<div class="lg-node-body"></div>');
+            const user = entry.userId == null ? '익명' : `${logText(entry.userName)} (#${entry.userId})`;
+            const $meta = $('<div class="lg-node-meta"></div>');
+            $meta.append($('<span></span>').text('시작 ' + logDateTime(entry.startedAt) + logMillis(entry.startedAt)));
+            $meta.append($('<span></span>').text('사용자 ' + user));
+            $meta.append($('<span></span>').text('워크플로우 ' + logText(entry.workflowCode)));
+            $body.append($meta);
+
+            if (problem && entry.errorMessage) {
+                const $error = $('<div class="lg-node-error"></div>').toggleClass('warn', entry.resultType === 'STOPPED');
+                $error.append($('<b></b>').text(entry.resultType === 'STOPPED' ? '멈춘 이유' : '실패 메시지'));
+                $error.append(document.createTextNode(entry.errorMessage));
+                $body.append($error);
+            }
+            $body.append(nodeDataBlock('요청 파라미터', entry.requestData, entry.requestTruncated, true));
+            $body.append(nodeDataBlock(problem ? '노드가 돌려준 값' : '응답 데이터', entry.responseData, entry.responseTruncated, !problem));
+
+            return $item.append($head, $body);
+        }
+
+        // 저장된 JSON 을 보기 좋게 보여준다. 잘려서 JSON 이 아니면 그대로
+        function nodeDataBlock(title, data, truncated, showEmpty) {
+            const $block = $('<div></div>');
+            if (data == null) {
+                if (showEmpty) {
+                    $block.append($('<div class="lg-node-section"></div>').text(title));
+                    $block.append('<div class="lg-nodes-note">없음</div>');
+                }
+                return $block;
+            }
+
+            let text = String(data);
+            try {
+                text = JSON.stringify(JSON.parse(data), null, 2);
+            }
+            catch (e) {
+                // 잘린 JSON 은 그대로 보여준다
+            }
+
+            const $section = $('<div class="lg-node-section"></div>');
+            const $title = $('<span></span>').text(title);
+            if (truncated) {
+                $title.append($('<em></em>').text('잘림 (platform.log.node.max-data-length)'));
+            }
+            const $copy = $('<button type="button" title="복사"><i class="fas fa-copy"></i> 복사</button>');
+            $copy.on('click', function(e) {
+                e.stopPropagation();
+                copyLogText(text);
+            });
+            $section.append($title, $copy);
+            $block.append($section, $('<pre></pre>').text(text));
+            return $block;
+        }
+
+        // '...T10:12:03.123456' -> '.123'
+        function logMillis(value) {
+            const matched = /\.(\d{1,3})/.exec(String(value || ''));
+            return matched ? '.' + matched[1].padEnd(3, '0') : '';
+        }
+
+        function copyLogText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+                return;
+            }
+            const $textarea = $('<textarea style="position:fixed;left:-9999px;"></textarea>').val(text).appendTo('body');
+            $textarea.trigger('select');
+            document.execCommand('copy');
+            $textarea.remove();
         }
 
         function resetLogFilter() {

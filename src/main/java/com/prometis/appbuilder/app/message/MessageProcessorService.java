@@ -25,7 +25,9 @@ public class MessageProcessorService {
 
             MessageProcessor messageProcessor = processorOptional.get();
 
-            Object result = scriptEngine.execute(messageProcessor.getScript(), params.getContents());
+            Object result = params.getMessages() != null
+                    ? scriptEngine.executeWith(messageProcessor.getScript(), params.getMessages())
+                    : scriptEngine.execute(messageProcessor.getScript(), params.getContents());
 
             return MessageProcessorResult.createSuccessMessage(result);
         } catch (ScriptEngineExecuteException e) {

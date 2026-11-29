@@ -23,6 +23,8 @@ import com.prometis.appbuilder.app.entity.EntityColumn;
 import com.prometis.appbuilder.app.entity.EntityRepository;
 import com.prometis.appbuilder.app.message.MessageProcessor;
 import com.prometis.appbuilder.app.message.MessageProcessorRepository;
+import com.prometis.appbuilder.app.code.CodeFunction;
+import com.prometis.appbuilder.app.code.CodeFunctionRepository;
 import com.prometis.appbuilder.app.node.WorkflowNode;
 import com.prometis.appbuilder.app.node.WorkflowNodeRepository;
 import com.prometis.appbuilder.app.notification.Notification;
@@ -108,7 +110,7 @@ public class DslImporter {
     private static final List<DslFolder> SAVE_ORDER = List.of(
             DslFolder.DATABASE, DslFolder.REST_SERVER, DslFolder.NOTIFICATION_PROVIDER,
             DslFolder.COMMON_CODE,
-            DslFolder.QUERY, DslFolder.ENTITY, DslFolder.REST_CLIENT, DslFolder.NOTIFICATION, DslFolder.MESSAGE_PROCESSOR,
+            DslFolder.QUERY, DslFolder.ENTITY, DslFolder.REST_CLIENT, DslFolder.NOTIFICATION, DslFolder.MESSAGE_PROCESSOR, DslFolder.CODE,
             DslFolder.WORKFLOW,
             DslFolder.REST_API, DslFolder.SCHEDULER,
             DslFolder.VIEW_OBJECT, DslFolder.MENU, DslFolder.SITE
@@ -133,6 +135,7 @@ public class DslImporter {
     private final RestClientRepository restClientRepository;
     private final NotificationRepository notificationRepository;
     private final MessageProcessorRepository messageProcessorRepository;
+    private final CodeFunctionRepository codeFunctionRepository;
 
     private final RestApiRepository restApiRepository;
     private final RestApiService restApiService;
@@ -187,7 +190,7 @@ public class DslImporter {
     }
 
     /**
-     * DB 에 반영하기 전에 미리 알 수 있는 문제. 미리보기에서 오류로 보여준다.
+     * DB 에 반영하기 전에 미리 알 수 있는 문제. 저장소와 비교할 때 오류로 보여준다.
      */
     @Transactional(readOnly = true)
     public List<DslIssue> check(String applicationId, List<Change> changes) {
@@ -418,6 +421,12 @@ public class DslImporter {
                 ObjectNode node = root(metadata, applicationId, savedId);
                 node.put("script", nullToEmpty(document.body()));
                 messageProcessorRepository.save(convert(node, MessageProcessor.class));
+            }
+            case CODE -> {
+                Long savedId = codeFunctionRepository.findByApplicationIdAndCodeName(applicationId, id).map(CodeFunction::getId).orElse(null);
+                ObjectNode node = root(metadata, applicationId, savedId);
+                node.put("script", nullToEmpty(document.body()));
+                codeFunctionRepository.save(convert(node, CodeFunction.class));
             }
             case WORKFLOW -> saveWorkflow(applicationId, id, metadata);
             case REST_API -> saveRestApi(applicationId, id, metadata);
@@ -692,6 +701,7 @@ public class DslImporter {
             case REST_CLIENT -> restClientRepository.findByApplicationIdAndClientName(applicationId, id).ifPresent(restClientRepository::delete);
             case NOTIFICATION -> notificationRepository.findByApplicationIdAndNotificationName(applicationId, id).ifPresent(notificationRepository::delete);
             case MESSAGE_PROCESSOR -> messageProcessorRepository.findByApplicationIdAndProcessorName(applicationId, id).ifPresent(messageProcessorRepository::delete);
+            case CODE -> codeFunctionRepository.findByApplicationIdAndCodeName(applicationId, id).ifPresent(codeFunctionRepository::delete);
             case WORKFLOW -> workflowRepository.findByApplicationIdAndWorkflowCode(applicationId, id).ifPresent(workflow -> {
                 Long workflowId = workflow.getId();
                 workflowNodeRepository.deleteByWorkflowId(workflowId);

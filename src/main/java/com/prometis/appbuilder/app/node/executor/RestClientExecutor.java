@@ -26,6 +26,7 @@ public class RestClientExecutor implements NodeExecutor {
     public NodeResult execute(AuthenticatedUser user, String functionName, RequestMessage.Header header, List<Map<String, Object>> params) {
 
         ResultType resultType = ResultType.SUCCESS;
+        String failureMessage = null;
         List<Map<String, Object>> results = new ArrayList<>();
 
         for(Map<String, Object> param : params) {
@@ -40,6 +41,9 @@ public class RestClientExecutor implements NodeExecutor {
 
             if(restClientResult.getStatusCode().isError()) {
                 resultType = ResultType.FAILURE;
+                if(failureMessage == null) {
+                    failureMessage = "REST 호출이 실패 상태를 돌려줬습니다. [HTTP " + restClientResult.getStatusCode().value() + "]";
+                }
             }
 
             Object response = restClientResult.getBody();
@@ -63,6 +67,7 @@ public class RestClientExecutor implements NodeExecutor {
         return NodeResult.builder()
                 .resultType(resultType)
                 .results(results)
+                .message(failureMessage)
                 .build();
     }
 }

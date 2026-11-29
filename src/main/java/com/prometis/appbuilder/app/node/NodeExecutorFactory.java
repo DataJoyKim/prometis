@@ -16,6 +16,7 @@ public class NodeExecutorFactory {
     private final NotificationExecutor notificationExecutor;
     private final FileExecutor fileExecutor;
     private final PluginExecutor pluginExecutor;
+    private final CodeExecutor codeExecutor;
 
     public NodeExecutor instance(FunctionType functionType) {
         return switch (functionType) {
@@ -29,6 +30,8 @@ public class NodeExecutorFactory {
             case WORKFLOW -> throw new IllegalArgumentException("WORKFLOW 노드는 FunctionExecutor 로 실행할 수 없습니다.");
             case CONDITION -> throw new IllegalArgumentException("CONDITION 노드는 FunctionExecutor 로 실행할 수 없습니다.");
             case ERROR_MESSAGE -> throw new IllegalArgumentException("ERROR_MESSAGE 노드는 FunctionExecutor 로 실행할 수 없습니다.");
+            case LOOP -> throw new IllegalArgumentException("LOOP 노드는 FunctionExecutor 로 실행할 수 없습니다.");
+            case CODE -> codeExecutor;
         };
     }
 }

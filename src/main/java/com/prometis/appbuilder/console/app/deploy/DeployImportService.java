@@ -17,10 +17,10 @@ import java.util.regex.Pattern;
 /**
  * 배포 2단계: GitHub 저장소의 DSL -> 이 환경의 메타데이터 DB.
  *
- * 1. 미리보기 : 브랜치 최신 커밋의 {sourceApplicationId}/ DSL 을 지금 메타데이터로 만든 DSL 과 git blob SHA 로 비교해
+ * 1. 비교    : 브랜치 최신 커밋의 {sourceApplicationId}/ DSL 을 지금 메타데이터로 만든 DSL 과 git blob SHA 로 비교해
  *              메타데이터(종류 + ID) 단위로 만들기/고치기/지우기를 보여준다. 저장소 DSL 전체를 DslValidator 로 검증하고
  *              이 환경에 반영할 수 없는 문제(DslImporter.check)도 함께 본다. 바뀐 파일만 내려받는다.
- * 2. 배포    : 미리보기한 커밋으로 다시 비교한 뒤, 고른 메타데이터(keys, 없으면 전부)만 반영했을 때의 DSL 을 검증하고(오류가 있으면 멈춤)
+ * 2. 배포    : 비교한 커밋으로 다시 비교한 뒤, 고른 메타데이터(keys, 없으면 전부)만 반영했을 때의 DSL 을 검증하고(오류가 있으면 멈춤)
  *              DslImporter 가 한 트랜잭션으로 DB 에 반영한다.
  *              저장소 DSL 을 그대로 맞추는 것이라 저장소에 없는 메타데이터는 지운다.
  *              커밋 뒤에 FILE 화면 소스를 디스크에 쓰고 스케줄러를 다시 등록한다.
@@ -73,10 +73,10 @@ public class DeployImportService {
 
         String commitSha = trim(request.commitSha());
         if(commitSha == null || !commitSha.matches("[0-9a-fA-F]{7,64}")) {
-            throw DeployException.badRequest("배포할 커밋이 없습니다. 미리보기를 먼저 실행해주세요.");
+            throw DeployException.badRequest("배포할 커밋이 없습니다. 저장소와 비교를 먼저 실행해주세요.");
         }
 
-        // 미리보기한 커밋을 기준으로 지금 메타데이터와 다시 비교한다 (그 사이 이 환경의 메타데이터가 바뀌었을 수 있다)
+        // 비교한 커밋을 기준으로 지금 메타데이터와 다시 비교한다 (그 사이 이 환경의 메타데이터가 바뀌었을 수 있다)
         Plan plan = plan(target, applicationId, source, commitSha, false);
         if(plan.remoteFileCount == 0) {
             throw DeployException.badRequest("저장소에 '" + source + "' 애플리케이션의 DSL 이 없습니다.");
@@ -85,10 +85,10 @@ public class DeployImportService {
             throw DeployException.badRequest("저장소와 달라진 메타데이터가 없습니다.");
         }
 
-        // 고른 메타데이터만. 미리보기 뒤에 더는 다르지 않게 된 것은 빠진다
+        // 고른 메타데이터만. 비교한 뒤에 더는 다르지 않게 된 것은 빠진다
         DslImportPlanner.Plan selected = plan.diff.select(request.keys());
         if(selected.changes().isEmpty()) {
-            throw DeployException.badRequest("고른 메타데이터 중 저장소와 달라진 것이 없습니다. 미리보기를 다시 실행해주세요.");
+            throw DeployException.badRequest("고른 메타데이터 중 저장소와 달라진 것이 없습니다. 저장소와 비교를 다시 실행해주세요.");
         }
 
         // 고른 것만 반영했을 때의 DSL 을 검증한다. 일부만 고르면 참조가 깨질 수 있다 (예: 새 워크플로우가 고르지 않은 새 쿼리를 가리킴)

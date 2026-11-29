@@ -18,6 +18,9 @@ import java.util.Set;
  *   메시지 프로세서(MESSAGE_PROCESSOR)
  *     {applicationId}/workflow/message/{processorName}/metadata.json : 프로세서 설정
  *     {applicationId}/workflow/message/{processorName}/script.js     : 변환 스크립트 본문
+ *   코드(CODE)
+ *     {applicationId}/workflow/code/{codeName}/metadata.json : 코드 설정
+ *     {applicationId}/workflow/code/{codeName}/script.js     : JavaScript 본문
  *   화면(VIEW_OBJECT)
  *     {applicationId}/view/view-object/{objectCode}/metadata.json                      : 화면 설정
  *     {applicationId}/view/view-object/{objectCode}/page.html                          : 파일(FILE) 유형 화면의 HTML 소스 (FILE 일 때만)
@@ -42,6 +45,8 @@ public enum DslFolder {
     NOTIFICATION("workflow/notification", "Notification", "notificationName",
             List.of("displayName", "dataSourceName")),
     MESSAGE_PROCESSOR("workflow/message", "MessageProcessor", "processorName",
+            List.of("displayName"), Set.of(Part.SCRIPT)),
+    CODE("workflow/code", "CodeFunction", "codeName",
             List.of("displayName"), Set.of(Part.SCRIPT)),
     REST_API("rest-api", "RestApi", "apiCode",
             List.of("displayName", "httpMethod", "path", "workflowCode", "enabled")),

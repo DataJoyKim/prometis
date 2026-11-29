@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="반복">
+    <rect width="44" height="44" rx="9" fill="#0D9488"/>
+    <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 21 A9 9 0 0 1 29.5 16"/>
+        <path d="M31 23 A9 9 0 0 1 14.5 28"/>
+        <path d="M30 11 V16.5 H24.5"/>
+        <path d="M14 33 V27.5 H19.5"/>
+    </g>
+</svg>

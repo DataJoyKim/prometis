@@ -3,8 +3,11 @@ package com.prometis.appbuilder.console.app.rest;
 import com.prometis.appbuilder.app.node.WorkflowNode;
 import com.prometis.appbuilder.app.node.WorkflowNodeRepository;
 import com.prometis.appbuilder.app.node.code.FunctionType;
+import com.prometis.appbuilder.app.node.code.MessageType;
+import com.prometis.appbuilder.app.node.code.NodeMessagePolicy;
 import com.prometis.appbuilder.app.workflow.access.HostMatcher;
 import com.prometis.appbuilder.app.util.DataTypeUtil;
+import com.prometis.appbuilder.app.workflow.LoopFlowRule;
 import com.prometis.appbuilder.app.workflow.Workflow;
 import com.prometis.appbuilder.app.workflow.WorkflowCallGraph;
 import com.prometis.appbuilder.app.workflow.WorkflowPermission;
@@ -101,6 +104,18 @@ public class WorkflowRestController {
             workflowCode = existing.getWorkflowCode();
         }
 
+        // 노드별 IN/OUT 메시지 유형도 저장을 시작하기 전에 본다.
+        ResponseEntity<?> invalidMessageType = validateMessageTypes(workflowNodeParams);
+        if(invalidMessageType != null) {
+            return invalidMessageType;
+        }
+
+        // 반복 흐름의 노드는 반복 노드 안에서만 연결할 수 있다
+        String loopViolation = LoopFlowRule.violation(nodeTypesOf(workflowNodeParams), loopEdgesOf(workflowEdgeParams));
+        if(loopViolation != null) {
+            return badRequest(loopViolation);
+        }
+
         // 워크플로우 실행 노드도 저장을 시작하기 전에 본다 (엔티티를 고친 뒤에 막으면 트랜잭션이 그대로 커밋된다).
         ResponseEntity<?> invalidCall = validateWorkflowCalls(applicationId, workflowCode, workflowNodeParams);
         if(invalidCall != null) {
@@ -139,6 +154,8 @@ public class WorkflowRestController {
 
             FunctionType functionType = FunctionType.valueOf((String) param.get("functionType"));
             String nodeId = resolveNodeId((String) param.get("nodeId"), nodeSeq);
+            MessageType requestMessageType = NodeMessagePolicy.resolveIn(functionType, MessageType.of(param.get("requestMessageType")));
+            MessageType responseMessageType = NodeMessagePolicy.resolveOut(functionType, MessageType.of(param.get("responseMessageType")));
 
             WorkflowNode workflowNode = WorkflowNode.builder()
                     .workflowId(savedWorkflow.getId())
@@ -148,8 +165,11 @@ public class WorkflowRestController {
                     .functionType(functionType)
                     .orderNum((Integer) param.get("orderNum"))
                     .isLogging((Boolean) param.get("isLogging"))
-                    .requestMessageId((String) param.get("requestMessageId"))
-                    .responseMessageId((String) param.get("responseMessageId"))
+                    // 메시지ID 는 메시지선택(SELECT)일 때만 쓴다. 없음/모든메시지면 비워 둔다
+                    .requestMessageId(MessageType.SELECT.equals(requestMessageType) ? blankToNull((String) param.get("requestMessageId")) : null)
+                    .responseMessageId(MessageType.SELECT.equals(responseMessageType) ? blankToNull((String) param.get("responseMessageId")) : null)
+                    .requestMessageType(requestMessageType)
+                    .responseMessageType(responseMessageType)
                     // 캔버스 배치는 빌더 화면에서만 쓰는 값이라 없으면 없는 대로 저장한다.
                     .positionX(DataTypeUtil.valueIntegerOf(param.get("positionX")))
                     .positionY(DataTypeUtil.valueIntegerOf(param.get("positionY")))
@@ -323,6 +343,56 @@ public class WorkflowRestController {
         return ResponseEntity.ok(Map.of("calls", calls));
     }
 
+    /**
+     * 노드 종류마다 쓸 수 있는 IN/OUT 메시지 유형만 받는다 (NodeMessagePolicy). 비어 있으면 기본값으로 저장한다.
+     */
+    private ResponseEntity<?> validateMessageTypes(List<Map<String,Object>> workflowNodeParams) {
+        for(Map<String,Object> param : (workflowNodeParams == null ? List.<Map<String,Object>>of() : workflowNodeParams)) {
+            FunctionType functionType;
+            MessageType in;
+            MessageType out;
+            try {
+                functionType = FunctionType.valueOf((String) param.get("functionType"));
+                in = MessageType.of(param.get("requestMessageType"));
+                out = MessageType.of(param.get("responseMessageType"));
+            }
+            catch (IllegalArgumentException | NullPointerException e) {
+                return badRequest("노드 설정 값이 올바르지 않습니다. [" + param.get("nodeId") + "] " + e.getMessage());
+            }
+            if(in != null && !NodeMessagePolicy.allowedIn(functionType).contains(in)) {
+                return badRequest("이 노드 종류(" + functionType + ")는 IN 메시지 유형 " + in + " 을(를) 쓸 수 없습니다. [" + param.get("nodeId") + "]");
+            }
+            if(out != null && !NodeMessagePolicy.allowedOut(functionType).contains(out)) {
+                return badRequest("이 노드 종류(" + functionType + ")는 OUT 메시지 유형 " + out + " 을(를) 쓸 수 없습니다. [" + param.get("nodeId") + "]");
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, String> nodeTypesOf(List<Map<String,Object>> workflowNodeParams) {
+        Map<String, String> nodeTypes = new LinkedHashMap<>();
+        for(Map<String,Object> param : (workflowNodeParams == null ? List.<Map<String,Object>>of() : workflowNodeParams)) {
+            Object nodeId = param.get("nodeId");
+            if(nodeId != null && !String.valueOf(nodeId).isBlank()) {
+                nodeTypes.put(String.valueOf(nodeId), String.valueOf(param.get("functionType")));
+            }
+        }
+        return nodeTypes;
+    }
+
+    private static List<LoopFlowRule.Edge> loopEdgesOf(List<Map<String,Object>> workflowEdgeParams) {
+        List<LoopFlowRule.Edge> edges = new ArrayList<>();
+        for(Map<String,Object> param : (workflowEdgeParams == null ? List.<Map<String,Object>>of() : workflowEdgeParams)) {
+            edges.add(new LoopFlowRule.Edge((String) param.get("sourceNodeId"), (String) param.get("targetNodeId"),
+                    param.get("branchType") == null ? "DEFAULT" : String.valueOf(param.get("branchType"))));
+        }
+        return edges;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
     private static String resolveNodeId(String nodeId, int nodeSeq) {
         return (nodeId == null || nodeId.isBlank()) ? "node-" + nodeSeq : nodeId;
     }
@@ -332,7 +402,8 @@ public class WorkflowRestController {
             return functionName;
         }
 
-        boolean isControlNode = FunctionType.CONDITION.equals(functionType) || FunctionType.ERROR_MESSAGE.equals(functionType);
+        boolean isControlNode = FunctionType.CONDITION.equals(functionType) || FunctionType.ERROR_MESSAGE.equals(functionType)
+                || FunctionType.LOOP.equals(functionType);
 
         return isControlNode ? nodeId : functionName;
     }

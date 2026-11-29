@@ -6,6 +6,8 @@ import com.prometis.appbuilder.app.view.log.ViewAccessResult;
 import com.prometis.appbuilder.app.workflow.code.WorkflowTrigger;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLog;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLog;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +31,38 @@ public class LogSearchService {
 
     private final WorkflowExecutionLogRepository workflowExecutionLogRepository;
     private final ViewAccessLogRepository viewAccessLogRepository;
+    private final WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
+
+    /**
+     * 워크플로우 빌더의 실행 기록: 코드가 정확히 같은 워크플로우의 실행 로그를 최근 것부터 준다.
+     */
+    @Transactional(readOnly = true)
+    public LogPage<WorkflowExecutionLog> workflowExecutions(String applicationId, String workflowCode, Integer page, Integer size) {
+        String code = blankToNull(workflowCode);
+        if(code == null) {
+            throw new LogSearchException("워크플로우 코드가 없습니다.");
+        }
+        Specification<WorkflowExecutionLog> spec = Specification.<WorkflowExecutionLog>where(equal("applicationId", applicationId))
+                .and(equal("workflowCode", code));
+
+        return LogPage.of(workflowExecutionLogRepository.findAll(spec, pageRequest(page, size, "executedAt")));
+    }
+
+    /**
+     * 실행 한 번의 노드 실행 로그 (실행된 순서대로). 다른 애플리케이션의 실행이면 비어 있다.
+     */
+    @Transactional(readOnly = true)
+    public ExecutionDetail execution(String applicationId, String executionId) {
+        WorkflowExecutionLog execution = workflowExecutionLogRepository.findFirstByApplicationIdAndExecutionId(applicationId, executionId).orElse(null);
+        List<WorkflowNodeExecutionLog> nodes = workflowNodeExecutionLogRepository.findByApplicationIdAndExecutionIdOrderBySeq(applicationId, executionId);
+        return new ExecutionDetail(execution, nodes);
+    }
+
+    /**
+     * @param execution 실행 로그 (실행 로그 저장이 아직 안 끝났거나 지워졌으면 null)
+     */
+    public record ExecutionDetail(WorkflowExecutionLog execution, List<WorkflowNodeExecutionLog> nodes) {
+    }
 
     /**
      * @param from       실행일 시작 (포함, 비우면 제한 없음)

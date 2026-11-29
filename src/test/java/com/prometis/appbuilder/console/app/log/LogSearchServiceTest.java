@@ -5,7 +5,10 @@ import com.prometis.appbuilder.app.view.log.ViewAccessLogRepository;
 import com.prometis.appbuilder.app.view.log.ViewAccessResult;
 import com.prometis.appbuilder.app.workflow.code.WorkflowTrigger;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLog;
+import com.prometis.appbuilder.app.workflow.log.NodeExecutionResult;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLog;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -31,6 +34,8 @@ class LogSearchServiceTest {
     private WorkflowExecutionLogRepository workflowExecutionLogRepository;
     @Autowired
     private ViewAccessLogRepository viewAccessLogRepository;
+    @Autowired
+    private WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
 
     private void run(String app, String code, LocalDateTime at, boolean success, WorkflowTrigger trigger, Long userId, String userName) {
         workflowExecutionLogRepository.save(WorkflowExecutionLog.builder()
@@ -95,5 +100,38 @@ class LogSearchServiceTest {
                 () -> logSearchService.viewLogs("ehr", null, null, null, null, null, "NOPE", null, null));
         assertThrows(LogSearchService.LogSearchException.class,
                 () -> logSearchService.workflowLogs("ehr", null, null, null, null, null, null, "NOPE", null, null));
+    }
+
+    @Test
+    void 빌더_실행기록은_코드가_같은_워크플로우만_주고_실행_하나의_노드로그를_순서대로_준다() {
+        run("ehr", "getEmployee", DAY.atTime(9, 0), true, WorkflowTrigger.WEB, 1L, "Kim");
+        run("ehr", "getEmployeeList", DAY.atTime(9, 5), true, WorkflowTrigger.WEB, 1L, "Kim");
+        workflowExecutionLogRepository.save(WorkflowExecutionLog.builder()
+                .applicationId("ehr").executionId("exec-1").workflowCode("getEmployee").resultType("ERROR")
+                .executedAt(DAY.atTime(10, 0)).executedDate(DAY).build());
+        node("ehr", "exec-1", 2, NodeExecutionResult.FAILURE, "[{\"id\":1}]", "boom");
+        node("ehr", "exec-1", 1, NodeExecutionResult.SUCCESS, "[]", null);
+        node("other", "exec-1", 1, NodeExecutionResult.SUCCESS, "[]", null);
+
+        assertEquals(2, logSearchService.workflowExecutions("ehr", "getEmployee", null, null).totalElements());
+        assertEquals(0, logSearchService.workflowExecutions("other", "getEmployee", null, null).totalElements());
+
+        LogSearchService.ExecutionDetail detail = logSearchService.execution("ehr", "exec-1");
+        assertEquals("ERROR", detail.execution().getResultType());
+        assertEquals(List.of(1, 2), detail.nodes().stream().map(WorkflowNodeExecutionLog::getSeq).toList());
+        assertEquals("boom", detail.nodes().get(1).getErrorMessage());
+        assertEquals("[{\"id\":1}]", detail.nodes().get(1).getRequestData());
+
+        // 다른 애플리케이션의 실행은 보이지 않는다
+        assertNull(logSearchService.execution("ehr2", "exec-1").execution());
+        assertTrue(logSearchService.execution("ehr2", "exec-1").nodes().isEmpty());
+    }
+
+    private void node(String app, String executionId, int seq, NodeExecutionResult result, String request, String error) {
+        workflowNodeExecutionLogRepository.save(WorkflowNodeExecutionLog.builder()
+                .applicationId(app).executionId(executionId).seq(seq).workflowCode("getEmployee").depth(1)
+                .nodeId("n" + seq).functionType("SQL").functionName("Q" + seq).resultType(result)
+                .requestData(request).errorMessage(error)
+                .startedAt(DAY.atTime(10, 0)).executedDate(DAY).build());
     }
 }

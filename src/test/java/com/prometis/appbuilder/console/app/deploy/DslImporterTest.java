@@ -18,6 +18,8 @@ import com.prometis.appbuilder.app.entity.EntityRepository;
 import com.prometis.appbuilder.app.entity.code.ColumnType;
 import com.prometis.appbuilder.app.executor.notification.NotificationType;
 import com.prometis.appbuilder.app.executor.rest.HttpMethod;
+import com.prometis.appbuilder.app.code.CodeFunction;
+import com.prometis.appbuilder.app.code.CodeFunctionRepository;
 import com.prometis.appbuilder.app.message.MessageProcessor;
 import com.prometis.appbuilder.app.message.MessageProcessorRepository;
 import com.prometis.appbuilder.app.message.code.ProcessorType;
@@ -127,6 +129,7 @@ class DslImporterTest {
     @Autowired private RestClientRepository restClientRepository;
     @Autowired private NotificationRepository notificationRepository;
     @Autowired private MessageProcessorRepository messageProcessorRepository;
+    @Autowired private CodeFunctionRepository codeFunctionRepository;
     @Autowired private WorkflowRepository workflowRepository;
     @Autowired private WorkflowNodeRepository workflowNodeRepository;
     @Autowired private WorkflowEdgeRepository workflowEdgeRepository;
@@ -390,6 +393,13 @@ class DslImporterTest {
         Workflow sub = workflowRepository.save(Workflow.builder().applicationId(DEV).workflowCode("W_SUB").displayName("하위").useAuthValidation(false).build());
         workflowNodeRepository.save(WorkflowNode.builder().workflowId(sub.getId()).nodeId("s1").functionName("P001").functionType(FunctionType.MESSAGE_PROCESSOR)
                 .orderNum(1).isLogging(false).requestMessageId("in").responseMessageId("out").build());
+        // 코드 노드는 등록된 코드(codeName)를 기능명으로 가리킨다
+        codeFunctionRepository.save(CodeFunction.builder()
+                .applicationId(DEV).codeName("C001").displayName("급여 계산").script("return params.map(function (r) {\n    return r;\n});\n").build());
+        workflowNodeRepository.save(WorkflowNode.builder().workflowId(sub.getId()).nodeId("s2").functionName("C001").functionType(FunctionType.CODE)
+                .orderNum(2).isLogging(false).requestMessageId("out").responseMessageId("out2").build());
+        workflowEdgeRepository.save(WorkflowEdge.builder().workflowId(sub.getId()).sourceNodeId("s1").targetNodeId("s2")
+                .branchType(BranchType.DEFAULT).orderNum(0).build());
 
         Workflow workflow = workflowRepository.save(Workflow.builder().applicationId(DEV).workflowCode("W001").displayName("워크플로우").note("노트").useAuthValidation(true).build());
         Long workflowId = workflow.getId();

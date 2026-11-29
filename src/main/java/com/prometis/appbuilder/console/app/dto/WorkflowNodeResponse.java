@@ -2,6 +2,7 @@ package com.prometis.appbuilder.console.app.dto;
 
 import com.prometis.appbuilder.app.node.code.ErrorResolveType;
 import com.prometis.appbuilder.app.node.code.FunctionType;
+import com.prometis.appbuilder.app.node.code.MessageType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,6 +20,8 @@ public class WorkflowNodeResponse {
     private Boolean isLogging;
     private String requestMessageId;
     private String responseMessageId;
+    private MessageType requestMessageType;
+    private MessageType responseMessageType;
     private Integer positionX;
     private Integer positionY;
 

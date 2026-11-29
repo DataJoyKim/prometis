@@ -35,6 +35,30 @@ public class LogRestController {
         return ResponseEntity.ok(logSearchService.workflowLogs(applicationId, from, to, workflow, object, user, resultType, trigger, page, size));
     }
 
+    /**
+     * 워크플로우 빌더 > 실행 패널의 실행 기록. workflowCode 가 정확히 같은 실행만 준다.
+     */
+    @GetMapping("/workflow/executions")
+    public ResponseEntity<LogSearchService.LogPage<WorkflowExecutionLog>> workflowExecutions(
+            @PathVariable("applicationId") String applicationId,
+            @RequestParam("workflowCode") String workflowCode,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size
+    ) {
+        return ResponseEntity.ok(logSearchService.workflowExecutions(applicationId, workflowCode, page, size));
+    }
+
+    /**
+     * 실행 한 번의 실행 로그 + 노드 실행 로그 (요청 파라미터, 응답/실패 메시지)
+     */
+    @GetMapping("/workflow/executions/{executionId}")
+    public ResponseEntity<LogSearchService.ExecutionDetail> workflowExecution(
+            @PathVariable("applicationId") String applicationId,
+            @PathVariable("executionId") String executionId
+    ) {
+        return ResponseEntity.ok(logSearchService.execution(applicationId, executionId));
+    }
+
     @GetMapping("/view")
     public ResponseEntity<LogSearchService.LogPage<ViewAccessLog>> viewLogs(
             @PathVariable("applicationId") String applicationId,

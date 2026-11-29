@@ -20,6 +20,7 @@ public enum WorkflowErrorMessage implements ErrorMessage {
     CIRCULAR_WORKFLOW_CALL(500, "E-WORKFLOW-015", "워크플로우 실행 노드가 순환 호출되었습니다. 관리자에게 문의해주세요."),
     EXCEED_MAX_CALL_DEPTH(500, "E-WORKFLOW-016", "워크플로우 실행 노드의 호출 단계가 너무 깊습니다. 관리자에게 문의해주세요."),
     NOT_FOUND_CALL_WORKFLOW(500, "E-WORKFLOW-017", "워크플로우 실행 노드가 가리키는 워크플로우가 존재하지않습니다. 관리자에게 문의해주세요."),
+    EXCEED_MAX_LOOP_COUNT(500, "E-WORKFLOW-018", "반복 노드가 반복할 행이 너무 많습니다. 관리자에게 문의해주세요."),
     ;
     private Integer status;
     private String errorCode;

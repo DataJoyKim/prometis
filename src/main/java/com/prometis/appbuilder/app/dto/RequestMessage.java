@@ -2,7 +2,10 @@ package com.prometis.appbuilder.app.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.prometis.appbuilder.app.workflow.code.WorkflowTrigger;
+import com.prometis.appbuilder.app.workflow.log.NodeExecutionTrace;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -31,5 +34,12 @@ public class RequestMessage {
         // 실행 경로(실행 로그용). Rest API/스케줄러가 서버에서 채우고, 비어 있으면 WEB 이다. 클라이언트가 바꾸지 못하게 JSON 으로는 받지 않는다.
         @JsonIgnore
         private WorkflowTrigger trigger;
+
+        // 노드 실행 로그를 모으는 곳. WorkflowService 가 바깥 실행에서 만들고, 워크플로우 실행 노드로 부른 하위 워크플로우에도 넘긴다.
+        // 노드 로그를 끄면 비어 있다
+        @JsonIgnore
+        @ToString.Exclude
+        @EqualsAndHashCode.Exclude
+        private NodeExecutionTrace trace;
     }
 }

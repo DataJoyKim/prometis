@@ -2,6 +2,8 @@ package com.prometis.appbuilder.app.node;
 
 import com.prometis.appbuilder.app.node.code.ErrorResolveType;
 import com.prometis.appbuilder.app.node.code.FunctionType;
+import com.prometis.appbuilder.app.node.code.MessageType;
+import com.prometis.appbuilder.app.node.code.NodeMessagePolicy;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -50,6 +52,16 @@ public class WorkflowNode {
     @Column(length = 100)
     private String responseMessageId;
 
+    // IN/OUT 메시지 유형. 비어 있으면(이 설정 이전에 저장된 노드) 노드 종류의 기본값으로 본다 (NodeMessagePolicy)
+    // 값을 추가해도 기존 DB 가 깨지지 않도록 허용값 제약 없는 문자열 컬럼으로 만든다 (WorkflowEdge.branchType 과 같은 이유)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, columnDefinition = "varchar(20)")
+    private MessageType requestMessageType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, columnDefinition = "varchar(20)")
+    private MessageType responseMessageType;
+
     // 빌더 캔버스에서의 노드 위치. 실행에는 쓰이지 않고, 화면을 다시 열었을 때 배치를 그대로 되살리는 용도다.
     @Column
     private Integer positionX;
@@ -70,6 +82,20 @@ public class WorkflowNode {
         return FunctionType.WORKFLOW.equals(functionType);
     }
 
+    // 실제로 쓰는 IN 메시지 유형. 저장된 값이 없거나 이 노드 종류에서 쓸 수 없는 값이면 기본값
+    public MessageType inMessageType() {
+        return NodeMessagePolicy.resolveIn(functionType, requestMessageType);
+    }
+
+    public MessageType outMessageType() {
+        return NodeMessagePolicy.resolveOut(functionType, responseMessageType);
+    }
+
+    // 반복 노드. IN 메시지의 행마다 EACH 연결선의 흐름을 실행하고, 다 돌면 DEFAULT 연결선으로 이어간다.
+    public boolean isLoop() {
+        return FunctionType.LOOP.equals(functionType);
+    }
+
     public boolean isFile() {
         return FunctionType.FILE.equals(functionType);
     }
@@ -83,6 +109,8 @@ public class WorkflowNode {
             Boolean isLogging,
             String requestMessageId,
             String responseMessageId,
+            MessageType requestMessageType,
+            MessageType responseMessageType,
             Integer positionX,
             Integer positionY
     ) {
@@ -94,6 +122,8 @@ public class WorkflowNode {
         this.isLogging = isLogging;
         this.requestMessageId = requestMessageId;
         this.responseMessageId = responseMessageId;
+        this.requestMessageType = requestMessageType;
+        this.responseMessageType = responseMessageType;
         this.positionX = positionX;
         this.positionY = positionY;
     }

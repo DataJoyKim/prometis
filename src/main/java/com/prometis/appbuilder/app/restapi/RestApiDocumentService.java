@@ -1,5 +1,6 @@
 package com.prometis.appbuilder.app.restapi;
 
+import com.prometis.appbuilder.app.node.code.MessageType;
 import com.prometis.appbuilder.app.node.WorkflowNode;
 import com.prometis.appbuilder.app.node.WorkflowNodeRepository;
 import com.prometis.appbuilder.app.workflow.Workflow;
@@ -101,11 +102,14 @@ public class RestApiDocumentService {
         }
 
         for(WorkflowNode node : nodes) {
-            if(node.isCondition() || node.isErrorMessage() || node.isWorkflowCall()) {
+            // 반복 노드의 OUT 은 반복마다의 지금 행이라 응답에 나오지 않는다
+            if(node.isCondition() || node.isErrorMessage() || node.isWorkflowCall() || node.isLoop()) {
                 continue;
             }
 
-            if(node.getResponseMessageId() != null && !node.getResponseMessageId().isBlank()) {
+            // 메시지선택(OUT)만 메시지ID 를 알 수 있다. 메시지없음은 담지 않고, 모든메시지는 스크립트가 정한다
+            if(MessageType.SELECT.equals(node.outMessageType())
+                    && node.getResponseMessageId() != null && !node.getResponseMessageId().isBlank()) {
                 responseMessageIds.add(node.getResponseMessageId());
             }
         }

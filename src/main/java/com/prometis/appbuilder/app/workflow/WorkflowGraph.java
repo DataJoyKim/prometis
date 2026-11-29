@@ -72,6 +72,25 @@ public class WorkflowGraph {
             nodeEdges.sort(Comparator.comparing(WorkflowEdge::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder())));
         }
 
+        // 반복 흐름의 마지막 노드에서 반복 노드로 되돌아가는 연결선은 "다음 행으로" 라는 뜻이라 시작 노드를 정할 때 빼고 센다
+        for(Map.Entry<String, WorkflowNode> loop : nodes.entrySet()) {
+            if(!loop.getValue().isLoop()) {
+                continue;
+            }
+            Set<String> body = loopBodyOf(loop.getKey(), outgoingEdges);
+            boolean hasForwardIncoming = false;
+            for(List<WorkflowEdge> nodeEdges : outgoingEdges.values()) {
+                for(WorkflowEdge edge : nodeEdges) {
+                    if(loop.getKey().equals(edge.getTargetNodeId()) && !body.contains(edge.getSourceNodeId())) {
+                        hasForwardIncoming = true;
+                    }
+                }
+            }
+            if(!hasForwardIncoming) {
+                targetNodeIds.remove(loop.getKey());
+            }
+        }
+
         return new WorkflowGraph(
                 nodes,
                 outgoingEdges,
@@ -138,7 +157,7 @@ public class WorkflowGraph {
         }
 
         // 분기값 없이 저장된 연결선이라도 나가는 길이 하나뿐이면 직선 흐름으로 본다.
-        if(BranchType.DEFAULT.equals(branchType) && candidates.size() == 1 && !isConditionBranch(candidates.get(0))) {
+        if(BranchType.DEFAULT.equals(branchType) && candidates.size() == 1 && !isBranchEdge(candidates.get(0))) {
             return nodes.get(candidates.get(0).getTargetNodeId());
         }
 
@@ -153,8 +172,33 @@ public class WorkflowGraph {
         return outgoingEdges.getOrDefault(node.getNodeId(), List.of());
     }
 
-    private static boolean isConditionBranch(WorkflowEdge edge) {
-        return BranchType.CASE.equals(edge.getBranchType()) || BranchType.ELSE.equals(edge.getBranchType());
+    // 조건분기의 가지, 반복 노드의 반복 흐름. 나가는 길이 하나뿐이어도 DEFAULT 로 보지 않는다
+    private static boolean isBranchEdge(WorkflowEdge edge) {
+        return BranchType.CASE.equals(edge.getBranchType()) || BranchType.ELSE.equals(edge.getBranchType())
+                || BranchType.EACH.equals(edge.getBranchType());
+    }
+
+    /**
+     * 반복 노드의 반복 흐름에 드는 노드들. 반복(EACH) 연결선의 노드부터 나가는 연결선을 따라가되, 반복 노드 자신으로는 들어가지 않는다.
+     */
+    static Set<String> loopBodyOf(String loopNodeId, Map<String, List<WorkflowEdge>> outgoingEdges) {
+        Set<String> body = new LinkedHashSet<>();
+        Deque<String> queue = new ArrayDeque<>();
+        for(WorkflowEdge edge : outgoingEdges.getOrDefault(loopNodeId, List.of())) {
+            if(BranchType.EACH.equals(edge.getBranchType())) {
+                queue.add(edge.getTargetNodeId());
+            }
+        }
+        while(!queue.isEmpty()) {
+            String nodeId = queue.poll();
+            if(nodeId.equals(loopNodeId) || !body.add(nodeId)) {
+                continue;
+            }
+            for(WorkflowEdge edge : outgoingEdges.getOrDefault(nodeId, List.of())) {
+                queue.add(edge.getTargetNodeId());
+            }
+        }
+        return body;
     }
 
     private static Map<String, List<WorkflowCondition>> resolveConditions(

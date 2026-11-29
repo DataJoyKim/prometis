@@ -18,7 +18,8 @@ import java.time.LocalDateTime;
 @Builder
 @Table(indexes = {
         @Index(name = "WF_EXEC_LOG_IX1", columnList = "applicationId,executedDate"),
-        @Index(name = "WF_EXEC_LOG_IX2", columnList = "applicationId,workflowCode")
+        @Index(name = "WF_EXEC_LOG_IX2", columnList = "applicationId,workflowCode"),
+        @Index(name = "WF_EXEC_LOG_IX3", columnList = "executionId")
 })
 @Entity
 public class WorkflowExecutionLog {
@@ -29,6 +30,9 @@ public class WorkflowExecutionLog {
     private Long id;
     @Column(nullable = false, length = 100)
     private String applicationId;
+    // 이 실행의 노드 실행 로그(WorkflowNodeExecutionLog)를 묶는 ID. 이 값이 생기기 전에 남은 로그는 비어 있다
+    @Column(length = 36)
+    private String executionId;
     @Column(length = 100)
     private String workflowCode;
     @Enumerated(EnumType.STRING)
@@ -55,6 +59,9 @@ public class WorkflowExecutionLog {
     private String message;
     @Column
     private Long durationMs;
+    // platform.log.node.max-nodes-per-execution 을 넘어 남기지 못한 노드 수. 다 남겼으면 비어 있다
+    @Column
+    private Integer nodeLogDropped;
     @Column(nullable = false)
     private LocalDateTime executedAt;
     @Column(nullable = false)

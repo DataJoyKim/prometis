@@ -409,6 +409,53 @@
         fill: #555555;
     }
 
+    /* 반복 흐름의 마지막 노드 -> 반복 노드 ("다음 행으로"). 반복 노드 오른쪽으로 들어가는 청록 점선 */
+    .wf-edge.is-loop-back .wf-edge-line {
+        stroke: #8cc9c0;
+        stroke-dasharray: 6 4;
+    }
+
+    .wf-edge.is-loop-back .wf-edge-arrow {
+        fill: #8cc9c0;
+    }
+
+    .wf-edge.is-loop-back:hover .wf-edge-line {
+        stroke: #2f7d74;
+    }
+
+    .wf-edge.is-loop-back:hover .wf-edge-arrow {
+        fill: #2f7d74;
+    }
+
+    .wf-edge-loop-label rect {
+        fill: #e3f3f1;
+    }
+
+    .wf-edge-loop-label text {
+        fill: #2f7d74;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    /* 반복 흐름 안에서 끝이 비어 있는 노드: 눌러서 반복 노드로 되돌아가는 연결을 만든다 */
+    .wf-loop-back-btn {
+        border: 1px dashed #8cc9c0;
+        background: #f4fbfa;
+        color: #2f7d74;
+        font-size: 10.5px;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 1px 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        align-self: center;
+    }
+
+    .wf-loop-back-btn:hover {
+        background: #e3f3f1;
+        border-style: solid;
+    }
+
     .wf-edge-temp {
         stroke: #555555;
         stroke-dasharray: 6 4;
@@ -444,6 +491,86 @@
 
     .wf-edge-remove:hover path {
         stroke: #dc2626;
+    }
+
+    /* 연결선 사이에 노드 끼워넣기 (+) */
+    .wf-edge-insert {
+        opacity: 0;
+        pointer-events: none;
+        cursor: pointer;
+    }
+
+    .wf-edge:hover .wf-edge-insert {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .wf-edge-insert circle {
+        fill: #ffffff;
+        stroke: #d9d9d9;
+        stroke-width: 1;
+    }
+
+    .wf-edge-insert path {
+        stroke: #6f6f6f;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+    }
+
+    .wf-edge-insert:hover circle {
+        stroke: #242323;
+    }
+
+    .wf-edge-insert:hover path {
+        stroke: #242323;
+    }
+
+    /* 반복 흐름 안의 연결선은 + 를 늘 보여준다 (반복 노드 안에 노드를 끼워 넣는 자리) */
+    .wf-edge.is-loop-lane .wf-edge-insert {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .wf-edge.is-loop-lane .wf-edge-insert circle {
+        stroke: #8cc9c0;
+    }
+
+    .wf-edge.is-loop-lane .wf-edge-insert path {
+        stroke: #2f7d74;
+    }
+
+    /* 아직 노드가 없는 반복 흐름: 반복 포트에서 반복 노드로 돌아오는 빈 고리 */
+    .wf-loop-empty .wf-edge-line {
+        fill: none;
+        stroke: #b9ddd7;
+        stroke-width: 2;
+        stroke-dasharray: 5 5;
+    }
+
+    .wf-loop-empty .wf-edge-arrow {
+        fill: #b9ddd7;
+    }
+
+    .wf-loop-empty-add {
+        cursor: pointer;
+    }
+
+    .wf-loop-empty-add rect {
+        fill: #f4fbfa;
+        stroke: #8cc9c0;
+        stroke-width: 1;
+        stroke-dasharray: 3 2;
+    }
+
+    .wf-loop-empty-add text {
+        fill: #2f7d74;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .wf-loop-empty-add:hover rect {
+        fill: #e3f3f1;
+        stroke-dasharray: none;
     }
 
     /* ============ Canvas tools ============ */
@@ -638,6 +765,27 @@
     .wf-port-out.is-else .wf-port-label {
         background: #f2f2f2;
         color: #6f6f6f;
+    }
+
+    /* 반복 노드: 반복 흐름(EACH) / 완료 흐름(DEFAULT) */
+    .wf-port-out.is-each .wf-port-label {
+        background: #e3f3f1;
+        color: #2f7d74;
+    }
+
+    .wf-port-out.is-done .wf-port-label {
+        background: #f2f2f2;
+        color: #6f6f6f;
+    }
+
+    .step-item-loop {
+        border-color: #bfe3dd;
+    }
+
+    .step-item-loop .loop-hint {
+        font-size: 11px;
+        color: #8a8a8a;
+        margin-top: 2px;
     }
 
     /* ============ Branch label (drawer / condition card) ============ */
@@ -1169,6 +1317,188 @@
         line-height: 1.5;
     }
 
+    /* ============ IN/OUT 메시지 설정 (drawer) ============ */
+    .wf-msg-block {
+        border: 1px solid #ebebeb;
+        border-radius: 8px;
+        padding: 10px 12px 12px;
+        background: #fcfcfc;
+    }
+
+    .wf-msg-block + .wf-msg-block {
+        margin-top: 10px;
+    }
+
+    .wf-msg-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .wf-msg-head .wf-msg-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #3d3d3d;
+    }
+
+    /* 유형 버튼은 제목 줄 아래에 폭을 꽉 채워 같은 너비로 둔다 */
+    .wf-msg-types {
+        display: flex;
+        width: 100%;
+        margin-bottom: 8px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .wf-msg-types button {
+        flex: 1 1 0;
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        padding: 6px 4px;
+        color: #6f6f6f;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color .12s ease, color .12s ease;
+    }
+
+    .wf-msg-types button + button {
+        border-left: 1px solid #ebebeb;
+    }
+
+    .wf-msg-types button:hover {
+        background: #f4f4f4;
+        color: #242323;
+    }
+
+    .wf-msg-types button.active {
+        background: #242323;
+        color: #fff;
+    }
+
+    .wf-msg-fixed {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: #6f6f6f;
+        background: #f2f2f2;
+        border-radius: 999px;
+        padding: 2px 9px;
+    }
+
+    .wf-msg-help {
+        font-size: 11.5px;
+        color: #999999;
+        line-height: 1.5;
+    }
+
+    .wf-msg-help.is-warning {
+        color: #b45309;
+    }
+
+    .wf-combo {
+        position: relative;
+    }
+
+    .wf-combo input {
+        padding-right: 28px;
+    }
+
+    .wf-combo-caret {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0a0a0;
+        font-size: 11px;
+        pointer-events: none;
+    }
+
+    .wf-combo-menu {
+        display: none;
+        position: absolute;
+        z-index: 30;
+        left: 0;
+        right: 0;
+        top: calc(100% + 4px);
+        max-height: 240px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #e3e3e3;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+        padding: 4px 0;
+    }
+
+    .wf-combo.open .wf-combo-menu {
+        display: block;
+    }
+
+    .wf-combo-group {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #a0a0a0;
+        padding: 6px 12px 2px;
+        letter-spacing: .02em;
+    }
+
+    .wf-combo-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        cursor: pointer;
+    }
+
+    .wf-combo-item:hover,
+    .wf-combo-item.active {
+        background: #f2f2f2;
+    }
+
+    .wf-combo-item .wf-combo-id {
+        font-weight: 600;
+        color: #242323;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wf-combo-item .wf-combo-source {
+        margin-left: auto;
+        font-size: 11px;
+        color: #999999;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 55%;
+    }
+
+    .wf-combo-item.is-current .wf-combo-id::after {
+        content: ' ✓';
+        color: #3f8a63;
+    }
+
+    .wf-combo-empty {
+        font-size: 12px;
+        color: #a0a0a0;
+        padding: 8px 12px;
+        line-height: 1.5;
+    }
+
+    /* 카드의 IN/OUT 표시: 메시지없음/모든메시지/미지정은 흐리게 */
+    .step-message-id.is-muted {
+        color: #a0a0a0;
+        font-weight: 400;
+    }
+
+    .step-message-id.is-missing {
+        color: #b45309;
+        font-weight: 400;
+    }
+
     /* ============ Condition editor (drawer) ============ */
     .wf-condition-row {
         border: 1px solid #e6e6e6;
@@ -1328,211 +1658,1061 @@
         flex: 1;
     }
 
-    /* ============ Execute drawer ============ */
-    /* 실행 패널은 위쪽 요청 편집, 아래쪽 로그 콘솔로 나눈다. 로그가 남은 높이를 모두 쓴다. */
-    .wf-execute-body {
-        padding: 0;
-        gap: 0;
-        overflow: hidden;
+    /* ============ 실행 패널 ============
+       위: 요청 메시지(폼 / JSON) · 가운데: 실행 바 · 아래: 결과(상태 카드 + 노드 실행 / 응답 / 실행 기록).
+       요청과 결과 사이의 손잡이로 높이를 나눈다. 콘솔 톤(회색, 강조 #242323)에 맞춘 밝은 화면이다. */
+    #executeDrawer {
+        width: 600px;
+        max-width: 100%;
+        transition: transform .18s ease, visibility 0s linear .18s, width .18s ease;
     }
 
-    .wf-execute-request {
-        padding: 14px 16px;
-        border-bottom: 1px solid #ebebeb;
-        max-height: 40%;
-        overflow-y: auto;
-        flex: 0 0 auto;
+    #executeDrawer.open {
+        transition: transform .18s ease, visibility 0s, width .18s ease;
     }
 
-    .wf-execute-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr 20px;
-        gap: 6px;
-        align-items: center;
-        margin-bottom: 6px;
+    #executeDrawer.wf-run-expanded {
+        width: min(1040px, 100%);
     }
 
-    .wf-execute-row-remove {
-        cursor: pointer;
-        color: #999999;
-        text-align: center;
-        font-size: 12px;
-    }
-
-    .wf-execute-row-remove:hover {
-        color: #dc2626;
-    }
-
-    .wf-execute-empty {
-        font-size: 12px;
-        color: #999999;
-        border: 1px dashed #e6e6e6;
-        border-radius: 8px;
-        padding: 10px 12px;
-        text-align: center;
-    }
-
-    .wf-execute-run {
+    .wf-run-header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 10px;
-        margin-top: 10px;
+        padding: 12px 14px 12px 16px;
+        border-bottom: 1px solid #ebebeb;
     }
 
-    .wf-execute-target {
+    .wf-run-header-title {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .wf-run-header-title strong {
+        font-size: 14px;
+        color: #242323;
+    }
+
+    .wf-run-target {
         font-family: "Consolas", "Menlo", "Monaco", monospace;
-        font-size: 11.5px;
-        color: #6f6f6f;
+        font-size: 11px;
+        color: #8a8a8a;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
-    .wf-log {
+    .wf-run-icon-btn {
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: #6b6b6b;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .wf-run-icon-btn:hover {
+        background: #f2f2f2;
+        border-color: #e6e6e6;
+        color: #242323;
+    }
+
+    .wf-run-body {
         flex: 1;
         min-height: 0;
         display: flex;
         flex-direction: column;
-        background: #111418;
+        background: #fafafa;
     }
 
-    .wf-log-toolbar {
+    /* ---- 요청 ---- */
+    .wf-run-request {
+        flex: 0 0 auto;
+        height: 38%;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+    }
+
+    .wf-run-request.is-collapsed {
+        height: auto !important;
+        min-height: 0;
+    }
+
+    .wf-run-request.is-collapsed .wf-run-request-body {
+        display: none;
+    }
+
+    .wf-run-request-head {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 7px 10px 7px 14px;
-        background: #181c21;
-        border-bottom: 1px solid #262b31;
-        color: #8b949e;
-        font-size: 11.5px;
+        gap: 8px;
+        padding: 10px 16px 8px;
     }
 
-    .wf-log-toolbar-title {
-        display: flex;
+    .wf-run-request-toggle {
+        display: inline-flex;
         align-items: center;
         gap: 7px;
-        font-weight: 600;
-        letter-spacing: .02em;
-    }
-
-    .wf-log-toolbar-actions {
-        display: flex;
-        gap: 2px;
-    }
-
-    .wf-log-toolbar-actions button {
         border: none;
         background: transparent;
-        color: #8b949e;
+        padding: 0;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #242323;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .wf-run-request-toggle i {
+        font-size: 10px;
+        color: #6b6b6b;
+        transition: transform .15s ease;
+    }
+
+    .wf-run-request.is-collapsed .wf-run-request-toggle i {
+        transform: rotate(-90deg);
+    }
+
+    .wf-run-count {
+        white-space: nowrap;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b6b6b;
+        background: #f2f2f2;
+        border-radius: 10px;
+        padding: 1px 8px;
+    }
+
+    .wf-segmented {
+        margin-left: auto;
+        display: inline-flex;
+        padding: 2px;
+        background: #f2f2f2;
+        border-radius: 7px;
+    }
+
+    .wf-segmented button {
+        border: none;
+        background: transparent;
         font-size: 11.5px;
-        padding: 3px 8px;
+        font-weight: 600;
+        color: #6b6b6b;
+        padding: 3px 12px;
         border-radius: 5px;
         cursor: pointer;
     }
 
-    .wf-log-toolbar-actions button:hover {
-        background: #262b31;
-        color: #e6edf3;
+    .wf-segmented button.is-active {
+        background: #ffffff;
+        color: #242323;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
     }
 
-    .wf-log-body {
+    .wf-run-request-body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
-        padding: 6px 0 10px 0;
-        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        padding: 2px 16px 12px;
+    }
+
+    .wf-run-json-wrap {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .wf-run-json-wrap .CodeMirror {
+        flex: 1;
+        min-height: 90px;
+        height: auto;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
         font-size: 12px;
-        line-height: 1.55;
-        color: #c9d1d9;
     }
 
-    .wf-log-empty {
-        color: #6e7681;
-        padding: 10px 14px;
+    .wf-run-json-wrap .CodeMirror-focused {
+        border-color: #a3a3a3;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
     }
 
-    /* 실행결과 요약줄. 성공/실패, status, code, message 를 한 줄에 보여주고 길면 줄바꿈한다. */
-    .wf-result-summary {
+    .wf-run-json-error {
+        font-size: 11.5px;
+        color: #b91c1c;
+    }
+
+    .wf-run-msg {
+        border: 1px solid #e6e6e6;
+        border-radius: 10px;
+        background: #ffffff;
+        margin-bottom: 8px;
+        overflow: hidden;
+    }
+
+    .wf-run-msg-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px 7px 10px;
+        background: #fafafa;
+        border-bottom: 1px solid #efefef;
+    }
+
+    .wf-run-msg-head i.fa-envelope {
+        color: #8a8a8a;
+        font-size: 12px;
+    }
+
+    .wf-run-msg-id {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 5px;
+        padding: 2px 6px;
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #242323;
+    }
+
+    .wf-run-msg-id:hover {
+        border-color: #e6e6e6;
+        background: #ffffff;
+    }
+
+    .wf-run-msg-id:focus {
+        outline: none;
+        border-color: #a3a3a3;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+    }
+
+    .wf-run-msg-id.is-empty::placeholder {
+        color: #c08a8a;
+    }
+
+    .wf-run-row {
+        padding: 8px 10px 6px;
+        border-bottom: 1px dashed #efefef;
+    }
+
+    .wf-run-row:last-of-type {
+        border-bottom: none;
+    }
+
+    .wf-run-row-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #8a8a8a;
+        letter-spacing: .03em;
+        margin-bottom: 5px;
+    }
+
+    .wf-run-field {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 24px;
+        gap: 6px;
+        margin-bottom: 5px;
+    }
+
+    .wf-run-field input {
+        height: 28px;
+        border: 1px solid #e6e6e6;
+        border-radius: 6px;
+        padding: 0 8px;
+        font-size: 12px;
+        background: #ffffff;
+        color: #242323;
+        min-width: 0;
+    }
+
+    .wf-run-field input:hover {
+        border-color: #c4c4c4;
+    }
+
+    .wf-run-field input:focus {
+        outline: none;
+        border-color: #a3a3a3;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+    }
+
+    .wf-run-field input.is-key {
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        color: #3a3939;
+    }
+
+    .wf-run-link {
+        border: none;
+        background: transparent;
+        color: #6b6b6b;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 4px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .wf-run-link:hover {
+        color: #242323;
+        background: #f2f2f2;
+    }
+
+    .wf-run-link.is-danger:hover {
+        color: #b91c1c;
+        background: #fef2f2;
+    }
+
+    .wf-run-msg-foot {
+        display: flex;
+        gap: 4px;
+        padding: 2px 6px 6px;
+    }
+
+    .wf-run-add-msg {
+        width: 100%;
+        border: 1px dashed #d4d4d4;
+        border-radius: 10px;
+        background: transparent;
+        color: #6b6b6b;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 8px;
+        cursor: pointer;
+    }
+
+    .wf-run-add-msg:hover {
+        border-color: #a3a3a3;
+        color: #242323;
+        background: #ffffff;
+    }
+
+    .wf-run-suggest {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px 10px;
-        padding: 10px 14px;
-        border-bottom: 1px solid #262b31;
-        background: #14181d;
+        gap: 6px;
+        margin: 2px 0 10px;
+        font-size: 11.5px;
+        color: #8a8a8a;
+    }
+
+    .wf-run-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #e6e6e6;
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 2px 10px;
         font-family: "Consolas", "Menlo", "Monaco", monospace;
-        font-size: 12px;
-        color: #c9d1d9;
+        font-size: 11.5px;
+        color: #3a3939;
+        cursor: pointer;
     }
 
-    .wf-result-status {
+    .wf-run-chip:hover {
+        border-color: #a3a3a3;
+        color: #242323;
+    }
+
+    .wf-run-chip i {
+        font-size: 9px;
+        color: #8a8a8a;
+    }
+
+    /* ---- 실행 바 ---- */
+    .wf-run-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        background: #ffffff;
+        border-top: 1px solid #efefef;
+    }
+
+    .wf-run-hint {
+        font-size: 11px;
+        color: #a3a3a3;
+        margin-right: auto;
+    }
+
+    .wf-run-hint kbd {
+        font-family: inherit;
+        font-size: 10.5px;
+        color: #6b6b6b;
+        background: #f2f2f2;
+        border: 1px solid #e6e6e6;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        box-shadow: none;
+    }
+
+    .wf-run-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        border-radius: 8px;
+        background: #242323;
+        color: #ffffff;
+        font-size: 13px;
         font-weight: 700;
-        color: #e6edf3;
+        padding: 8px 18px;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+        transition: background .12s ease, transform .06s ease;
     }
 
-    .wf-result-message {
-        color: #c9d1d9;
+    .wf-run-button:hover {
+        background: #3a3939;
+    }
+
+    .wf-run-button:active {
+        transform: translateY(1px);
+    }
+
+    .wf-run-button:disabled {
+        background: #8a8a8a;
+        cursor: progress;
+    }
+
+    /* ---- 요청 / 결과 높이 손잡이 ---- */
+    .wf-run-resizer {
+        flex: 0 0 auto;
+        height: 9px;
+        cursor: row-resize;
+        background: #ffffff;
+        border-top: 1px solid #ebebeb;
+        border-bottom: 1px solid #ebebeb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .wf-run-resizer::before {
+        content: "";
+        width: 36px;
+        height: 3px;
+        border-radius: 2px;
+        background: #d4d4d4;
+    }
+
+    .wf-run-resizer:hover::before,
+    .wf-run-resizer.is-dragging::before {
+        background: #8a8a8a;
+    }
+
+    .wf-run-request.is-collapsed + .wf-run-bar + .wf-run-resizer {
+        display: none;
+    }
+
+    /* ---- 결과 ---- */
+    .wf-run-result {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .wf-run-status {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 12px 16px 0;
+        padding: 12px 14px;
+        border: 1px solid #e6e6e6;
+        border-radius: 12px;
+        background: #ffffff;
+    }
+
+    .wf-run-status-icon {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        background: #f2f2f2;
+        color: #8a8a8a;
+    }
+
+    .wf-run-status.is-success .wf-run-status-icon { background: #dcfce7; color: #15803d; }
+    .wf-run-status.is-error .wf-run-status-icon { background: #fee2e2; color: #b91c1c; }
+    .wf-run-status.is-pending .wf-run-status-icon { background: #fef3c7; color: #b45309; }
+
+    .wf-run-status-text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .wf-run-status-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #242323;
+    }
+
+    .wf-run-status-code {
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #6b6b6b;
+        background: #f2f2f2;
+        border-radius: 5px;
+        padding: 0 6px;
+    }
+
+    .wf-run-status-message {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #6b6b6b;
         word-break: break-all;
     }
 
-    .wf-result-meta {
-        margin-left: auto;
-        color: #6e7681;
-        font-size: 11px;
-        white-space: nowrap;
+    .wf-run-status.is-error .wf-run-status-message {
+        color: #b91c1c;
     }
 
-    .wf-log-level {
-        flex: 0 0 auto;
-        font-weight: 700;
-        font-size: 10.5px;
+    .wf-run-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 6px;
+        margin-top: 7px;
+    }
+
+    .wf-run-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        color: #6b6b6b;
+        background: #f7f7f7;
+        border: 1px solid #efefef;
+        border-radius: 5px;
         padding: 0 6px;
+    }
+
+    .wf-run-meta i {
+        font-size: 9.5px;
+        color: #a3a3a3;
+    }
+
+    .wf-run-tabs {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin: 10px 16px 0;
+        border-bottom: 1px solid #e6e6e6;
+    }
+
+    .wf-run-tabs button {
+        position: relative;
+        border: none;
+        background: transparent;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #8a8a8a;
+        padding: 8px 10px 9px;
+        cursor: pointer;
+    }
+
+    .wf-run-tabs button:hover {
+        color: #242323;
+    }
+
+    .wf-run-tabs button.is-active {
+        color: #242323;
+    }
+
+    .wf-run-tabs button.is-active::after {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px;
+        background: #242323;
+    }
+
+    .wf-run-tab-count {
+        display: inline-block;
+        min-width: 18px;
+        margin-left: 4px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: #f2f2f2;
+        color: #6b6b6b;
+        font-size: 10.5px;
+        text-align: center;
+    }
+
+    .wf-run-tabs-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 2px;
+    }
+
+    .wf-run-content {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 12px 16px 16px;
+    }
+
+    .wf-run-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        padding: 36px 24px;
+        color: #8a8a8a;
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+
+    .wf-run-empty i {
+        font-size: 22px;
+        color: #c4c4c4;
+    }
+
+    .wf-run-empty b {
+        color: #3a3939;
+        font-size: 13px;
+    }
+
+    /* 코드 블록 (요청 파라미터, 응답) */
+    .wf-run-code {
+        margin: 0;
+        padding: 10px 12px;
+        background: #fbfbfb;
+        border: 1px solid #ececec;
+        border-radius: 8px;
+        white-space: pre;
+        overflow: auto;
+        max-height: 300px;
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: #242323;
+    }
+
+    .wf-run-code.is-full {
+        max-height: none;
+    }
+
+    .wf-run-code .json-key { color: #0b5cad; }
+    .wf-run-code .json-string { color: #0f7b4b; }
+    .wf-run-code .json-number { color: #b45309; }
+    .wf-run-code .json-boolean { color: #9333ea; }
+    .wf-run-code .json-null { color: #8a8a8a; }
+
+    /* 노드 실행: 세로 타임라인 */
+    .wf-trace-list {
+        position: relative;
+    }
+
+    .wf-trace-item {
+        position: relative;
+        padding-left: 26px;
+        padding-bottom: 8px;
+    }
+
+    .wf-trace-item::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: 20px;
+        bottom: -2px;
+        width: 2px;
+        background: #ececec;
+    }
+
+    .wf-trace-item:last-child::before {
+        display: none;
+    }
+
+    .wf-trace-dot {
+        position: absolute;
+        left: 0;
+        top: 7px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        background: #dcfce7;
+        color: #15803d;
+        box-shadow: 0 0 0 3px #fafafa;
+    }
+
+    .wf-trace-item.is-failure .wf-trace-dot { background: #fee2e2; color: #b91c1c; }
+    .wf-trace-item.is-stopped .wf-trace-dot { background: #fef3c7; color: #b45309; }
+
+    .wf-trace-card {
+        border: 1px solid #e6e6e6;
+        border-radius: 10px;
+        background: #ffffff;
+        transition: border-color .12s ease, box-shadow .12s ease;
+    }
+
+    .wf-trace-card:hover {
+        border-color: #c4c4c4;
+    }
+
+    .wf-trace-item.is-failure .wf-trace-card { border-color: #fecaca; }
+    .wf-trace-item.is-open .wf-trace-card { box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+
+    .wf-trace-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+        min-width: 0;
+    }
+
+    .wf-trace-head img {
+        flex: 0 0 auto;
         border-radius: 4px;
     }
 
-    .wf-log-level.is-success { color: #3fb950; background: rgba(46, 160, 67, .15); }
-    .wf-log-level.is-error { color: #f85149; background: rgba(248, 81, 73, .15); }
-    .wf-log-level.is-pending { color: #d29922; background: rgba(210, 153, 34, .15); }
-
-    .wf-log-muted {
-        color: #8b949e;
+    .wf-trace-title {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1 1 auto;
     }
 
-    .wf-log-code {
-        color: #d2a8ff;
+    .wf-trace-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #242323;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .wf-log-json {
-        margin: 4px 0 0 12px;
+    .wf-trace-sub {
+        font-size: 11px;
+        color: #8a8a8a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wf-trace-tag {
+        flex: 0 0 auto;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 1px 7px;
+        border-radius: 10px;
+    }
+
+    .wf-trace-tag.is-loop { color: #0f766e; background: #ccfbf1; }
+    .wf-trace-tag.is-callee { color: #7e22ce; background: #f3e8ff; }
+
+    .wf-trace-time {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b6b6b;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .wf-trace-bar {
+        width: 54px;
+        height: 3px;
+        border-radius: 2px;
+        background: #f2f2f2;
+        overflow: hidden;
+    }
+
+    .wf-trace-bar span {
+        display: block;
+        height: 100%;
+        min-width: 2px;
+        background: #a3a3a3;
+        border-radius: 2px;
+    }
+
+    .wf-trace-item.is-failure .wf-trace-bar span { background: #f87171; }
+
+    .wf-trace-locate,
+    .wf-trace-caret {
+        flex: 0 0 auto;
+        color: #a3a3a3;
+        font-size: 11px;
+        padding: 4px;
+        border-radius: 4px;
+    }
+
+    .wf-trace-locate:hover {
+        color: #242323;
+        background: #f2f2f2;
+    }
+
+    .wf-trace-caret {
+        transition: transform .15s ease;
+    }
+
+    .wf-trace-item.is-open .wf-trace-caret {
+        transform: rotate(180deg);
+    }
+
+    .wf-trace-detail {
+        display: none;
+        padding: 2px 12px 12px;
+        border-top: 1px solid #f2f2f2;
+    }
+
+    .wf-trace-item.is-open .wf-trace-detail {
+        display: block;
+    }
+
+    .wf-trace-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 6px;
+        padding: 8px 0 2px;
+    }
+
+    .wf-trace-meta span {
+        font-size: 11px;
+        color: #6b6b6b;
+        background: #f7f7f7;
+        border: 1px solid #efefef;
+        border-radius: 5px;
+        padding: 0 6px;
+    }
+
+    .wf-trace-error {
+        margin: 8px 0 2px;
         padding: 8px 10px;
-        background: #0b0d10;
-        border: 1px solid #1f242a;
-        border-radius: 6px;
-        white-space: pre;
-        overflow-x: auto;
-        max-height: 360px;
-        overflow-y: auto;
-        color: #c9d1d9;
-        font-size: 11.5px;
-    }
-
-    /* 실행결과 JSON 은 남은 영역을 통째로 쓴다. 스크롤은 바깥 .wf-log-body 가 맡는다. */
-    .wf-log-json.wf-result-json {
-        margin: 0;
-        padding: 12px 14px;
-        background: transparent;
-        border: none;
-        border-radius: 0;
-        max-height: none;
-        overflow: visible;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
         font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-all;
     }
 
-    .wf-log-json .json-key { color: #79c0ff; }
-    .wf-log-json .json-string { color: #a5d6ff; }
-    .wf-log-json .json-number { color: #ffa657; }
-    .wf-log-json .json-boolean { color: #ff7b72; }
-    .wf-log-json .json-null { color: #8b949e; }
+    .wf-trace-error.is-stopped {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    .wf-trace-error b {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        margin-bottom: 3px;
+    }
+
+    .wf-trace-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 10px 0 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6b6b6b;
+        letter-spacing: .02em;
+    }
+
+    .wf-trace-truncated {
+        font-style: normal;
+        font-weight: 600;
+        color: #b45309;
+        background: #fef3c7;
+        border-radius: 4px;
+        padding: 0 5px;
+        margin-left: 6px;
+    }
+
+    .wf-trace-none {
+        font-size: 11.5px;
+        color: #a3a3a3;
+    }
+
+    .wf-trace-filter,
+    .wf-trace-warning {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #3a3939;
+        background: #ffffff;
+        border: 1px solid #e6e6e6;
+    }
+
+    .wf-trace-warning {
+        color: #92400e;
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    /* 실행 기록 */
+    .wf-history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 11.5px;
+        color: #8a8a8a;
+    }
+
+    .wf-history-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        margin-bottom: 6px;
+        border: 1px solid #e6e6e6;
+        border-radius: 10px;
+        background: #ffffff;
+        cursor: pointer;
+        min-width: 0;
+        transition: border-color .12s ease;
+    }
+
+    .wf-history-item:hover {
+        border-color: #c4c4c4;
+    }
+
+    .wf-history-item.is-active {
+        border-color: #555555;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .06);
+    }
+
+    .wf-history-item.is-disabled {
+        cursor: default;
+        opacity: .6;
+    }
+
+    .wf-history-dot {
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+    }
+
+    .wf-history-item.is-error .wf-history-dot {
+        background: #ef4444;
+    }
+
+    .wf-history-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .wf-history-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #242323;
+        min-width: 0;
+    }
+
+    .wf-history-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wf-history-user { color: #6b6b6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wf-history-trigger { font-size: 10.5px; font-weight: 600; color: #6b6b6b; background: #f2f2f2; border-radius: 4px; padding: 0 5px; }
+
+    .wf-history-message {
+        font-size: 11.5px;
+        color: #8a8a8a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wf-history-item.is-error .wf-history-message { color: #b91c1c; }
+
+    .wf-history-duration {
+        flex: 0 0 auto;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6b6b6b;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes wf-spin { to { transform: rotate(360deg); } }
+    .wf-spin { animation: wf-spin .9s linear infinite; }
+
+    /* 캔버스 노드의 실행 결과 배지 (n8n 처럼 노드 오른쪽 위) */
+    .wf-run-badge {
+        position: absolute;
+        top: -10px;
+        right: 12px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+    }
+
+    .wf-run-badge.is-success { background: #dcfce7; color: #15803d; }
+    .wf-run-badge.is-failure { background: #fee2e2; color: #b91c1c; }
+    .wf-run-badge.is-stopped { background: #fef3c7; color: #b45309; }
+
+    .step-item.wf-run-failed {
+        border-color: #fca5a5;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, .15);
+    }
+
+    .step-item.wf-run-flash {
+        animation: wf-run-flash 1.6s ease;
+    }
+
+    @keyframes wf-run-flash {
+        0%, 100% { box-shadow: 0 1px 3px rgba(0, 0, 0, .07); }
+        25%, 75% { box-shadow: 0 0 0 4px rgba(36, 35, 35, .25); }
+    }
+
 </style>
 <script th:fragment="script">
     App.codes = {
@@ -1541,11 +2721,13 @@
             {code: "ENTITY", name: "Entity", icon: "/dist/img/func-entity.png", description: "등록된 엔티티 정의를 기준으로 데이터를 조회·등록·수정·삭제합니다."},
             {code: "REST_CLIENT", name: "Rest Client", icon: "/dist/img/func-restclient.png", description: "등록된 외부 REST 서버를 호출하여 연동합니다."},
             {code: "MESSAGE_PROCESSOR", name: "메시지처리", icon: "/dist/img/func-message.png", description: "스크립트로 요청/응답 메시지를 가공하고 변환합니다."},
+            {code: "CODE", name: "코드 (Code)", icon: "/dist/img/func-code.svg", description: "등록한 JavaScript 코드를 기능명으로 실행해 메시지를 가공합니다. 여러 노드에서 같은 코드를 다시 쓸 수 있습니다."},
             {code: "NOTIFICATION", name: "알림", icon: "/dist/img/func-notification.png", description: "이메일 등 채널로 알림을 발송합니다."},
             {code: "PLUGIN", name: "플러그인", icon: "/dist/img/func-plugin.svg", description: "등록한 플러그인(jar)의 pluginPath 를 실행합니다."},
             {code: "WORKFLOW", name: "워크플로우 실행", icon: "/dist/img/func-workflow.svg", description: "같은 애플리케이션의 다른 워크플로우를 이어서 실행합니다."},
             //{code: "FILE", name: "파일", icon: "/dist/img/func-file.svg", description: "등록된 파일저장소에서 파일을 조회·업로드·삭제합니다."},
             {code: "CONDITION", name: "조건분기 (IF)", icon: "/dist/img/func-condition.svg", description: "if / else if / else 로 흐름을 여러 갈래로 나눕니다."},
+            {code: "LOOP", name: "반복 (Loop)", icon: "/dist/img/func-loop.svg", description: "메시지의 행마다 '반복' 흐름을 실행하고, 다 돌면 '완료' 흐름으로 이어갑니다."},
             {code: "ERROR_MESSAGE", name: "에러메시지", icon: "/dist/img/func-error.svg", description: "흐름을 멈추고 지정한 status, code, message, contents 로 에러응답을 돌려줍니다."}
         ]
     };
@@ -1555,6 +2737,22 @@
     const ERROR_MESSAGE_TYPE = 'ERROR_MESSAGE';
     const PLUGIN_TYPE = 'PLUGIN';
     const WORKFLOW_CALL_TYPE = 'WORKFLOW';
+    const LOOP_TYPE = 'LOOP';
+    const CODE_TYPE = 'CODE';
+
+    // 노드 IN/OUT 메시지 유형. 노드 종류마다 쓸 수 있는 유형(첫 번째가 기본값)은 서버의 NodeMessagePolicy 와 같아야 한다
+    const MESSAGE_TYPE_ORDER = ['NONE', 'SELECT', 'ALL'];
+    const MESSAGE_TYPE_LABELS = {NONE: '메시지없음', SELECT: '메시지선택', ALL: '모든메시지'};
+    const MESSAGE_POLICY = {
+        DEFAULT: {in: ['SELECT'], out: ['SELECT']},
+        CONDITION: {in: ['SELECT'], out: ['NONE']},
+        ERROR_MESSAGE: {in: ['SELECT'], out: ['NONE']},
+        MESSAGE_PROCESSOR: {in: ['SELECT', 'NONE', 'ALL'], out: ['SELECT', 'NONE', 'ALL']},
+        CODE: {in: ['SELECT', 'NONE', 'ALL'], out: ['SELECT', 'NONE', 'ALL']},
+        WORKFLOW: {in: ['ALL'], out: ['ALL']}
+    };
+    // 실행할 워크플로우의 응답 메시지ID (워크플로우 실행 노드 뒤의 메시지 후보). {워크플로우코드: [메시지ID...]}
+    const calleeResponseIdCache = {};
     let workflowCalls = {};        // 저장된 워크플로우 실행 노드의 호출관계 {호출하는 워크플로우코드: [실행하는 워크플로우코드...]}
     let pluginPathList = [];       // 플러그인 노드에서 고르는 pluginPath 목록 [{pluginId, pluginPath, displayName, ...}]
     const DEFAULT_ERROR_STATUS = 400;
@@ -1562,6 +2760,7 @@
     const EDGE_DEFAULT = 'DEFAULT';
     const EDGE_CASE = 'CASE';
     const EDGE_ELSE = 'ELSE';
+    const EDGE_EACH = 'EACH';
     const NODE_WIDTH = 300;        // .wf-node 폭
     const NODE_HEIGHT = 150;       // 자동정렬/화면맞춤에서 쓰는 카드 높이 어림값
     const LAYOUT_GAP_X = 60;       // 자동정렬 시 좌우 간격
@@ -1579,9 +2778,18 @@
     let ipGroupsMaster = [];
     let currentIpGroupList = [];
     let currentDomainList = [];
-    let executeRows = [];
-    let executeRowSeq = 0;
+    // 실행 패널의 요청 메시지. 폼: [{uid, id, rows:[{uid, fields:[{uid, key, value}]}]}] / JSON: 편집기 내용
+    let executeMessages = [];
+    let executeUid = 0;
+    let executeMode = 'form';      // form | json
+    let executeJsonEditor = null;
     let executeResult = null;      // 가장 최근 실행 한 건. {pending, elapsed, finishedAt, httpStatus, response}
+    // 노드 실행 로그 (실행 패널의 노드 실행 탭 + 캔버스 노드 배지)
+    let runTrace = null;           // {executionId, execution, nodes:[...], fromHistory}
+    let runTab = 'nodes';          // nodes | response | history
+    let runHistory = null;         // 실행 기록 (이 워크플로우의 최근 실행 로그)
+    let runFocusNodeId = null;     // 캔버스 배지로 고른 노드. 노드 실행 탭을 이 노드로 거른다
+    const runOpenSeqs = new Set(); // 펼친 노드 로그 (seq)
 
     /* ================= Workflow graph model =================
        노드는 nodeId 로 식별하고, 흐름은 연결선 목록으로만 들고 있다.
@@ -1753,8 +2961,11 @@
                 functionType: node.functionType,
                 orderNum: index + 1,
                 isLogging: node.isLogging === true,
-                requestMessageId: node.requestMessageId || '',
-                responseMessageId: node.responseMessageId || '',
+                requestMessageType: messageTypeOf(node, 'in'),
+                responseMessageType: messageTypeOf(node, 'out'),
+                // 메시지ID 는 메시지선택일 때만 보낸다
+                requestMessageId: messageTypeOf(node, 'in') === 'SELECT' ? (node.requestMessageId || '').trim() : '',
+                responseMessageId: messageTypeOf(node, 'out') === 'SELECT' ? (node.responseMessageId || '').trim() : '',
                 positionX: Math.round(node.x),
                 positionY: Math.round(node.y)
             });
@@ -2392,7 +3603,7 @@
         const pluginPath = $("#drawerPluginPath").val() || '';
         const path = pluginPathList.find(item => item.pluginPath === pluginPath);
 
-        node.functionName = pluginPath;
+        setFunctionName(node, pluginPath);
         node.displayName = path ? (path.displayName || `${path.pluginId} : ${path.pluginPath}`) : defaultDisplayName(PLUGIN_TYPE);
         $("#drawerPluginMissing").hide();
         updateStepItemView(activeNodeId);
@@ -2461,68 +3672,393 @@
 
     /* ================= Execute ================= */
 
-    // 다른 워크플로우를 열면 요청 행과 실행결과를 비운다. 앞 워크플로우의 결과가 남아 보이면 안 된다.
+    const EXECUTE_STORAGE_PREFIX = 'wf-execute-body:';
+
+    // 실행 패널 어디서든 Ctrl(⌘)+Enter 로 실행한다 (JSON 편집기는 자기 단축키로 부른다)
+    $(document).on('keydown', '#executeDrawer', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$(e.target).closest('.CodeMirror').length) {
+            e.preventDefault();
+            execute();
+        }
+    });
+
+    // 다른 워크플로우를 열면 실행결과를 비우고, 이 워크플로우에서 마지막으로 실행한 요청을 되살린다.
     function initExecuteGrid() {
-        executeRows = [];
-        executeRowSeq = 0;
         executeResult = null;
-        renderExecuteRows();
+        runTrace = null;
+        runHistory = null;
+        runFocusNodeId = null;
+        runOpenSeqs.clear();
+        setExecuteBody(loadSavedExecuteBody() || {});
+        renderExecuteRequest();
         renderExecuteResult();
+        refreshRunBadges();
     }
 
-    function renderExecuteRows() {
-        const $rows = $("#executeRows");
-        $rows.empty();
+    function executeStorageKey() {
+        const code = $("#workflowCode").val();
+        return code ? EXECUTE_STORAGE_PREFIX + APPLICATION_ID + ':' + code : null;
+    }
 
-        if (executeRows.length === 0) {
-            $rows.append(`<div class="wf-execute-empty">요청 메시지가 없습니다. 행 추가로 메시지ID / 컬럼 / 값을 입력하세요.</div>`);
+    // 마지막 요청은 이 브라우저에만 편의로 남긴다. 저장소를 못 쓰면(사생활 보호 모드 등) 그냥 비운다
+    function loadSavedExecuteBody() {
+        const key = executeStorageKey();
+        if (!key) return null;
+        try {
+            const saved = localStorage.getItem(key);
+            return saved ? JSON.parse(saved) : null;
+        }
+        catch (e) {
+            return null;
+        }
+    }
+
+    function saveExecuteBody(body) {
+        const key = executeStorageKey();
+        if (!key) return;
+        try {
+            localStorage.setItem(key, JSON.stringify(body));
+        }
+        catch (e) {
+            // 저장소를 못 쓰면 다음에 다시 입력한다
+        }
+    }
+
+    /* ---- 요청 메시지 (폼 <-> JSON) ---- */
+
+    function nextExecuteUid() {
+        return ++executeUid;
+    }
+
+    // value 는 입력칸에 보이는 글자, typed 는 JSON 에서 온 원래 값(숫자, true/false, 배열 등).
+    // 입력칸을 고치기 전까지는 typed 를 그대로 보내서 폼 <-> JSON 을 오가도 값의 종류가 바뀌지 않는다
+    function newExecuteField(key, value) {
+        const field = {uid: nextExecuteUid(), key: key || '', value: ''};
+        if (value === undefined || value === '') return field;
+        if (typeof value === 'string') {
+            field.value = value;
+            return field;
+        }
+        field.typed = value;
+        field.value = value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value);
+        return field;
+    }
+
+    function newExecuteRow(fields) {
+        return {uid: nextExecuteUid(), fields: fields && fields.length ? fields : [newExecuteField()]};
+    }
+
+    // {메시지ID: [행...]} -> 폼 모델. 객체/배열 값은 JSON 글자로 보여준다
+    function setExecuteBody(body) {
+        executeMessages = [];
+        Object.keys(body || {}).forEach(function(messageId) {
+            const rows = Array.isArray(body[messageId]) ? body[messageId] : [body[messageId]];
+            executeMessages.push({
+                uid: nextExecuteUid(),
+                id: messageId,
+                rows: rows.map(function(row) {
+                    const fields = Object.keys(row || {}).map(key => newExecuteField(key, row[key]));
+                    return newExecuteRow(fields);
+                })
+            });
+        });
+    }
+
+    // 폼 모델 -> {메시지ID: [행...]}. 빈 메시지ID / 빈 컬럼은 건너뛴다
+    function executeBodyFromForm() {
+        const body = {};
+        executeMessages.forEach(function(message) {
+            const id = (message.id || '').trim();
+            if (!id) return;
+            body[id] = message.rows.map(function(row) {
+                const result = {};
+                row.fields.forEach(function(field) {
+                    const key = (field.key || '').trim();
+                    if (key) result[key] = Object.prototype.hasOwnProperty.call(field, 'typed') ? field.typed : field.value;
+                });
+                return result;
+            });
+        });
+        return body;
+    }
+
+    // 실행할 요청 본문. JSON 이 올바르지 않으면 null (오류는 화면에 보여준다)
+    function executeRequestBody() {
+        if (executeMode !== 'json') {
+            return executeBodyFromForm();
+        }
+        const parsed = parseExecuteJson();
+        if (!parsed.ok) {
+            $("#executeJsonError").text(parsed.error).show();
+            return null;
+        }
+        return parsed.body;
+    }
+
+    function parseExecuteJson() {
+        const text = executeJsonEditor ? executeJsonEditor.getValue().trim() : '';
+        if (!text) return {ok: true, body: {}};
+        try {
+            const body = JSON.parse(text);
+            if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+                return {ok: false, error: '{ "메시지ID": [ { "컬럼": "값" } ] } 모양의 객체여야 합니다.'};
+            }
+            return {ok: true, body: body};
+        }
+        catch (e) {
+            return {ok: false, error: 'JSON 형식이 올바르지 않습니다. ' + e.message};
+        }
+    }
+
+    function setExecuteMode(mode) {
+        if (mode === executeMode) return;
+
+        if (mode === 'json') {
+            executeMode = 'json';
+            renderExecuteRequest();
+            const editor = ensureExecuteJsonEditor();
+            editor.setValue(JSON.stringify(executeBodyFromForm(), null, 2));
+            setTimeout(function() { editor.refresh(); editor.focus(); }, 0);
+            return;
         }
 
-        for (const row of executeRows) {
-            const $row = $(`
-                <div class="wf-execute-row">
-                    <input type="text" class="form-control form-control-sm" placeholder="메시지ID">
-                    <input type="text" class="form-control form-control-sm" placeholder="컬럼">
-                    <input type="text" class="form-control form-control-sm" placeholder="값">
-                    <i class="fas fa-times wf-execute-row-remove"></i>
-                </div>
-            `);
+        // JSON -> 폼: 올바른 JSON 일 때만 넘어간다
+        const parsed = parseExecuteJson();
+        if (!parsed.ok) {
+            $("#executeJsonError").text(parsed.error + ' 고친 뒤 폼으로 바꿀 수 있습니다.').show();
+            return;
+        }
+        setExecuteBody(parsed.body);
+        executeMode = 'form';
+        renderExecuteRequest();
+    }
 
-            const $inputs = $row.find('input');
-            $inputs.eq(0).val(row.messageId).on('input', function(){ row.messageId = this.value; });
-            $inputs.eq(1).val(row.key).on('input', function(){ row.key = this.value; });
-            $inputs.eq(2).val(row.value).on('input', function(){ row.value = this.value; });
+    function ensureExecuteJsonEditor() {
+        if (executeJsonEditor) return executeJsonEditor;
+        executeJsonEditor = CodeMirror.fromTextArea(document.getElementById('executeJsonEditor'), {
+            mode: {name: 'javascript', json: true},
+            lineNumbers: true,
+            lineWrapping: true,
+            indentUnit: 2,
+            tabSize: 2,
+            extraKeys: {
+                'Ctrl-Enter': function() { execute(); },
+                'Cmd-Enter': function() { execute(); }
+            }
+        });
+        executeJsonEditor.on('change', function() {
+            $("#executeJsonError").hide();
+            updateExecuteCount();
+        });
+        return executeJsonEditor;
+    }
 
-            $row.find('.wf-execute-row-remove').on('click', function() {
-                executeRows = executeRows.filter(r => r.seq !== row.seq);
-                renderExecuteRows();
+    // 이 워크플로우가 요청으로 받는 메시지(어떤 노드도 만들지 않는데 읽는 메시지)
+    function workflowInputMessageIds() {
+        const produced = new Set();
+        nodeMap.forEach(function(node) {
+            if (messageTypeOf(node, 'out') === 'SELECT' && node.responseMessageId) produced.add(node.responseMessageId.trim());
+        });
+        const ids = [];
+        nodeMap.forEach(function(node) {
+            const id = (node.requestMessageId || '').trim();
+            if (messageTypeOf(node, 'in') === 'SELECT' && id && !produced.has(id) && !ids.includes(id)) ids.push(id);
+        });
+        return ids;
+    }
+
+    function updateExecuteCount() {
+        let count = 0;
+        if (executeMode === 'json') {
+            const parsed = parseExecuteJson();
+            count = parsed.ok ? Object.keys(parsed.body).length : 0;
+        }
+        else {
+            count = executeMessages.filter(m => (m.id || '').trim()).length;
+        }
+        $("#executeMessageCount").text(count ? `메시지 ${count}` : '비어 있음');
+    }
+
+    function renderExecuteRequest() {
+        $("#executeModeSwitch button").each(function() {
+            $(this).toggleClass('is-active', $(this).data('mode') === executeMode);
+        });
+        $("#executeJsonWrap").toggle(executeMode === 'json');
+        $("#executeForm").toggle(executeMode !== 'json');
+        updateExecuteCount();
+        if (executeMode === 'json') {
+            if (executeJsonEditor) setTimeout(function() { executeJsonEditor.refresh(); }, 0);
+            return;
+        }
+
+        const $form = $("#executeForm").empty();
+
+        // 아직 넣지 않은 입력 메시지를 추천한다
+        const used = new Set(executeMessages.map(m => (m.id || '').trim()));
+        const suggestions = workflowInputMessageIds().filter(id => !used.has(id));
+        if (suggestions.length) {
+            const $suggest = $('<div class="wf-run-suggest"><span>이 워크플로우가 받는 메시지</span></div>');
+            suggestions.forEach(function(id) {
+                $('<button type="button" class="wf-run-chip"><i class="fas fa-plus"></i></button>')
+                    .append(document.createTextNode(id))
+                    .on('click', function() { addExecuteMessage(id); })
+                    .appendTo($suggest);
+            });
+            $form.append($suggest);
+        }
+
+        if (executeMessages.length === 0 && !suggestions.length) {
+            $form.append(`<div class="wf-run-suggest"><span>요청 메시지 없이 실행합니다. 넘길 값이 있으면 메시지를 추가하세요.</span></div>`);
+        }
+
+        executeMessages.forEach(function(message) {
+            $form.append(renderExecuteMessage(message));
+        });
+
+        $('<button type="button" class="wf-run-add-msg"><i class="fas fa-plus"></i> 메시지 추가</button>')
+            .on('click', function() { addExecuteMessage(''); })
+            .appendTo($form);
+    }
+
+    function renderExecuteMessage(message) {
+        const $card = $('<div class="wf-run-msg"></div>');
+        const $head = $('<div class="wf-run-msg-head"><i class="fas fa-envelope"></i></div>');
+        const $id = $('<input type="text" class="wf-run-msg-id" placeholder="메시지ID 입력" spellcheck="false" autocomplete="off">')
+            .val(message.id)
+            .toggleClass('is-empty', !message.id)
+            .on('input', function() {
+                message.id = this.value;
+                $(this).toggleClass('is-empty', !this.value);
+                updateExecuteCount();
+            })
+            .on('change', function() { renderExecuteRequest(); });
+        $head.append($id);
+        $head.append($('<span class="wf-run-count"></span>').text(`${message.rows.length}행`));
+        $('<button type="button" class="wf-run-icon-btn" title="메시지 삭제"><i class="fas fa-trash-alt"></i></button>')
+            .on('click', function() {
+                executeMessages = executeMessages.filter(m => m.uid !== message.uid);
+                renderExecuteRequest();
+            })
+            .appendTo($head);
+        $card.append($head);
+
+        message.rows.forEach(function(row, rowIndex) {
+            const $row = $('<div class="wf-run-row"></div>');
+            const $rowHead = $('<div class="wf-run-row-head"></div>').append($('<span></span>').text(`행 ${rowIndex + 1}`));
+            if (message.rows.length > 1) {
+                $('<button type="button" class="wf-run-link is-danger">행 삭제</button>')
+                    .on('click', function() {
+                        message.rows = message.rows.filter(r => r.uid !== row.uid);
+                        renderExecuteRequest();
+                    })
+                    .appendTo($rowHead);
+            }
+            $row.append($rowHead);
+
+            row.fields.forEach(function(field) {
+                const $field = $('<div class="wf-run-field"></div>');
+                $('<input type="text" class="is-key" placeholder="컬럼" spellcheck="false" autocomplete="off">')
+                    .val(field.key).on('input', function() { field.key = this.value; }).appendTo($field);
+                $('<input type="text" placeholder="값" autocomplete="off">')
+                    .val(field.value).on('input', function() { field.value = this.value; delete field.typed; }).appendTo($field);
+                $('<button type="button" class="wf-run-icon-btn" title="컬럼 삭제"><i class="fas fa-times"></i></button>')
+                    .on('click', function() {
+                        row.fields = row.fields.filter(f => f.uid !== field.uid);
+                        if (row.fields.length === 0) row.fields.push(newExecuteField());
+                        renderExecuteRequest();
+                    })
+                    .appendTo($field);
+                $row.append($field);
             });
 
-            $rows.append($row);
-        }
+            $('<button type="button" class="wf-run-link"><i class="fas fa-plus"></i> 컬럼</button>')
+                .on('click', function() {
+                    row.fields.push(newExecuteField());
+                    renderExecuteRequest();
+                    focusLastExecuteField(message.uid, row.uid);
+                })
+                .appendTo($row);
+            $row.attr('data-row-uid', row.uid);
+            $card.append($row);
+        });
+
+        const $foot = $('<div class="wf-run-msg-foot"></div>');
+        $('<button type="button" class="wf-run-link"><i class="fas fa-plus"></i> 행 추가</button>')
+            .on('click', function() {
+                // 새 행은 앞 행의 컬럼 이름을 그대로 가져온다
+                const last = message.rows[message.rows.length - 1];
+                const fields = last ? last.fields.filter(f => (f.key || '').trim()).map(f => newExecuteField(f.key, '')) : [];
+                message.rows.push(newExecuteRow(fields));
+                renderExecuteRequest();
+            })
+            .appendTo($foot);
+        $card.append($foot);
+        $card.attr('data-msg-uid', message.uid);
+        return $card;
     }
 
-    function addExecuteRow() {
-        executeRows.push({seq:++executeRowSeq, messageId:'', key:'', value:''});
-        renderExecuteRows();
+    function focusLastExecuteField(messageUid, rowUid) {
+        const $inputs = $(`#executeForm [data-msg-uid="${messageUid}"] [data-row-uid="${rowUid}"] .wf-run-field input.is-key`);
+        $inputs.last().trigger('focus');
     }
+
+    function addExecuteMessage(id) {
+        if (executeMode === 'json') setExecuteMode('form');
+        executeMessages.push({uid: nextExecuteUid(), id: id || '', rows: [newExecuteRow()]});
+        renderExecuteRequest();
+        const $cards = $("#executeForm .wf-run-msg");
+        const $last = $cards.last();
+        (id ? $last.find('.wf-run-field input.is-key').first() : $last.find('.wf-run-msg-id')).trigger('focus');
+    }
+
+    function toggleExecuteRequest() {
+        $("#executeRequest").toggleClass('is-collapsed');
+        if (executeJsonEditor) setTimeout(function() { executeJsonEditor.refresh(); }, 0);
+    }
+
+    function toggleExecuteExpand() {
+        const expanded = !$("#executeDrawer").hasClass('wf-run-expanded');
+        $("#executeDrawer").toggleClass('wf-run-expanded', expanded);
+        $("#executeExpandButton").attr('title', expanded ? '좁게 보기' : '넓게 보기')
+            .find('i').toggleClass('fa-expand-alt', !expanded).toggleClass('fa-compress-alt', expanded);
+        if (executeJsonEditor) setTimeout(function() { executeJsonEditor.refresh(); }, 200);
+    }
+
+    // 요청 / 결과 사이 손잡이: 끌어서 요청 영역 높이를 바꾼다
+    function startExecuteResize(event) {
+        event.preventDefault();
+        const $request = $("#executeRequest");
+        const $body = $request.parent();
+        const startY = event.clientY;
+        const startHeight = $request.outerHeight();
+        const maxHeight = $body.height() - 160;
+        $("#executeResizer").addClass('is-dragging');
+
+        $(document).on('mousemove.wfRunResize', function(e) {
+            const height = Math.max(120, Math.min(maxHeight, startHeight + e.clientY - startY));
+            $request.css('height', height + 'px');
+        });
+        $(document).on('mouseup.wfRunResize', function() {
+            $(document).off('.wfRunResize');
+            $("#executeResizer").removeClass('is-dragging');
+            if (executeJsonEditor) executeJsonEditor.refresh();
+        });
+    }
+
+    /* ---- 실행 ---- */
 
     function execute() {
-        const body = executeRows.reduce((result, item) => {
-            if (!item.messageId) return result;
-
-            if (!result[item.messageId]) {
-                result[item.messageId] = [];
-            }
-            result[item.messageId].push({messageId:item.messageId, key:item.key, value:item.value});
-            return result;
-        }, {});
+        if (executeResult && executeResult.pending) return;
 
         const workflowCode = $("#workflowCode").val();
         if (!workflowCode) {
-            alert("워크플로우 코드를 입력해주세요.");
+            alert("워크플로우를 먼저 저장하세요.");
             return;
         }
+
+        const body = executeRequestBody();
+        if (body == null) return;
+        saveExecuteBody(body);
 
         const header = {workflowCode : workflowCode};
         const startedTime = performance.now();
@@ -2530,30 +4066,52 @@
         // 실행결과는 누적하지 않는다. 실행할 때마다 직전 결과를 이번 결과로 갈아끼운다.
         const result = {pending: true};
         executeResult = result;
+        runTab = runTab === 'history' ? 'nodes' : runTab;
 
+        setExecuteRunning(true);
         renderExecuteResult();
-        $("#executeButton").prop('disabled', true);
 
-        const finish = function(httpStatus, response) {
+        const finish = function(httpStatus, response, executionId) {
             result.pending = false;
             result.elapsed = Math.round(performance.now() - startedTime);
             result.finishedAt = new Date();
             result.httpStatus = httpStatus;
             result.response = response;
+            result.executionId = executionId;
 
-            $("#executeButton").prop('disabled', false);
-            renderExecuteResult();
+            setExecuteRunning(false);
+
+            // 서버가 응답 헤더로 알려준 이번 실행의 노드 실행 로그를 불러와 노드 실행 탭과 캔버스에 보여준다
+            runHistory = null;
+            if (executionId) {
+                loadRunExecution(executionId, false);
+            }
+            else {
+                renderExecuteResult();
+            }
         };
 
-        httpClient.post(`/${APPLICATION_ID}/workflow`,{},{body:body,header:header},
-            function(response){
-                finish(200, response);
+        // 응답 헤더(X-Workflow-Execution-Id)를 읽어야 해서 httpClient 대신 $.ajax 로 부른다
+        $.ajax({
+            type: 'POST',
+            url: `/${APPLICATION_ID}/workflow`,
+            dataType: 'json',
+            contentType: 'application/json; charset=utf8',
+            data: JSON.stringify({body:body, header:header}),
+            success: function(response, textStatus, xhr) {
+                finish(200, response, xhr.getResponseHeader('X-Workflow-Execution-Id'));
             },
-            function(error){
+            error: function(xhr) {
                 // 서버에 닿지도 못한 경우(status 0)는 응답 본문이 없다.
-                finish(error.status, error.responseJSON || {message: error.statusText || '요청에 실패하였습니다.'});
+                finish(xhr.status, xhr.responseJSON || {message: xhr.statusText || '요청에 실패하였습니다.'},
+                    xhr.getResponseHeader ? xhr.getResponseHeader('X-Workflow-Execution-Id') : null);
             }
-        );
+        });
+    }
+
+    function setExecuteRunning(running) {
+        $("#executeButton").prop('disabled', running)
+            .html(running ? '<i class="fas fa-circle-notch wf-spin"></i> 실행 중' : '<i class="fas fa-play"></i> 실행');
     }
 
     function toggleExecutePanel() {
@@ -2562,47 +4120,466 @@
             return;
         }
 
+        renderExecuteRequest();
         renderExecuteResult();
         openSidePanel('executeDrawer');
     }
 
-    // 가장 최근 실행 한 건의 결과만 보여준다. 위쪽 요약줄(성공여부/status/code/message/소요시간) + 아래 응답 JSON.
+    /* ---- 실행 결과 / 노드 실행 로그 ---- */
+
+    function setRunTab(tab) {
+        runTab = tab;
+        if (tab === 'history' && runHistory == null) {
+            loadRunHistory();
+        }
+        renderExecuteResult();
+    }
+
+    // 노드 실행 로그 한 건(실행 한 번)을 불러온다
+    function loadRunExecution(executionId, fromHistory) {
+        httpClient.get(`/${APPLICATION_ID}/console/api/log/workflow/executions/${encodeURIComponent(executionId)}`, {},
+            function(detail) {
+                runTrace = {
+                    executionId: executionId,
+                    execution: detail.execution,
+                    nodes: (detail.nodes || []),
+                    fromHistory: fromHistory
+                };
+                runFocusNodeId = null;
+                runOpenSeqs.clear();
+                // 실패한 노드는 펼쳐서 바로 보여준다
+                const firstProblem = runTrace.nodes.find(n => n.resultType !== 'SUCCESS');
+                if (firstProblem) runOpenSeqs.add(firstProblem.seq);
+
+                runTab = 'nodes';
+                renderExecuteResult();
+                refreshRunBadges();
+            },
+            function(error) {
+                runTrace = {executionId: executionId, execution: null, nodes: [], fromHistory: fromHistory, loadError: true};
+                renderExecuteResult();
+            }
+        );
+    }
+
+    function loadRunHistory() {
+        const workflowCode = $("#workflowCode").val();
+        if (!workflowCode) {
+            runHistory = [];
+            renderExecuteResult();
+            return;
+        }
+        runHistory = 'loading';
+        renderExecuteResult();
+
+        httpClient.get(`/${APPLICATION_ID}/console/api/log/workflow/executions`, {workflowCode: workflowCode, size: 50},
+            function(page) {
+                runHistory = page.content || [];
+                renderExecuteResult();
+            },
+            function(error) {
+                runHistory = [];
+                renderExecuteResult();
+            }
+        );
+    }
+
+    function clearRunTrace() {
+        runTrace = null;
+        executeResult = null;
+        runFocusNodeId = null;
+        runOpenSeqs.clear();
+        renderExecuteResult();
+        refreshRunBadges();
+    }
+
+    // 상태 카드 + 탭 + 본문
     function renderExecuteResult() {
         const workflowCode = $("#workflowCode").val();
-        $("#executeTarget").text(workflowCode ? `POST /workflow · ${workflowCode}` : '워크플로우 코드가 없습니다');
+        $("#executeTarget").text(workflowCode ? `POST /workflow · ${workflowCode}` : '저장하지 않은 워크플로우');
 
-        const $summary = $("#executeResultSummary");
-        const $json = $("#executeResultJson");
+        $("#runTabs button[data-tab]").each(function() {
+            $(this).toggleClass('is-active', $(this).data('tab') === runTab);
+        });
+        const nodeCount = runTrace ? runTrace.nodes.length : 0;
+        $("#runTabNodeCount").text(nodeCount ? nodeCount : '').toggle(nodeCount > 0);
+        $("#runClearButton").toggle(!!(runTrace || executeResult));
 
-        if (!executeResult) {
-            $summary.html(`<span class="wf-log-muted">아직 실행하지 않았습니다.</span>`);
-            $json.html(`<div class="wf-log-empty">실행 버튼을 누르면 실행결과가 여기에 표시됩니다.</div>`);
+        $("#executeResultSummary").html(statusCardHtml());
+
+        if (runTab === 'response') {
+            renderResponseTab();
+        }
+        else if (runTab === 'history') {
+            renderHistoryTab();
+        }
+        else {
+            renderNodesTab();
+        }
+    }
+
+    function runUserText(row) {
+        if (!row || !row.userName) return '익명';
+        return row.userName + (row.userId != null ? ' #' + row.userId : '');
+    }
+
+    function metaChip(icon, text) {
+        return `<span><i class="fas ${icon}"></i>${escapeHtml(text)}</span>`;
+    }
+
+    // 위쪽 상태 카드: 실행 중 / 이번 실행(또는 기록에서 고른 실행)의 결과 / 아직 실행 전
+    function statusCardHtml() {
+        if (executeResult && executeResult.pending) {
+            return `
+                <div class="wf-run-status is-pending">
+                    <span class="wf-run-status-icon"><i class="fas fa-circle-notch wf-spin"></i></span>
+                    <div class="wf-run-status-text">
+                        <div class="wf-run-status-title">실행 중</div>
+                        <div class="wf-run-status-message">워크플로우의 응답을 기다리고 있습니다.</div>
+                    </div>
+                </div>`;
+        }
+
+        const execution = runTrace && runTrace.execution;
+        const response = executeResult && executeResult.response;
+        // 기록에서 고른 실행이면 실행 로그를, 방금 실행했으면 응답(+ 실행 로그)을 보여준다
+        const source = execution || (response ? {
+            resultType: response.resultType,
+            status: response.status != null ? response.status : executeResult.httpStatus,
+            code: response.code,
+            message: response.message,
+            durationMs: executeResult.elapsed
+        } : null);
+
+        if (!source) {
+            return `
+                <div class="wf-run-status">
+                    <span class="wf-run-status-icon"><i class="fas fa-play"></i></span>
+                    <div class="wf-run-status-text">
+                        <div class="wf-run-status-title">아직 실행하지 않았습니다</div>
+                        <div class="wf-run-status-message">요청 메시지를 넣고 실행하면 결과와 노드별 로그가 여기에 표시됩니다.</div>
+                    </div>
+                </div>`;
+        }
+
+        const isSuccess = source.resultType === 'SUCCESS';
+        const meta = [];
+        if (source.durationMs != null) meta.push(metaChip('fa-stopwatch', source.durationMs + 'ms'));
+        if (execution) {
+            meta.push(metaChip('fa-clock', formatLogTime(execution.executedAt)));
+            meta.push(metaChip('fa-user', runUserText(execution)));
+            meta.push(metaChip('fa-route', execution.triggerType || 'WEB'));
+        }
+        else if (executeResult && executeResult.finishedAt) {
+            meta.push(metaChip('fa-clock', formatResultTime(executeResult.finishedAt)));
+        }
+        if (runTrace && runTrace.nodes.length) {
+            const failed = runTrace.nodes.filter(n => n.resultType === 'FAILURE').length;
+            meta.push(metaChip('fa-project-diagram', `노드 ${runTrace.nodes.length}` + (failed ? ` · 실패 ${failed}` : '')));
+        }
+        if (runTrace && runTrace.fromHistory) meta.push(metaChip('fa-history', '실행 기록'));
+
+        return `
+            <div class="wf-run-status ${isSuccess ? 'is-success' : 'is-error'}">
+                <span class="wf-run-status-icon"><i class="fas ${isSuccess ? 'fa-check' : 'fa-times'}"></i></span>
+                <div class="wf-run-status-text">
+                    <div class="wf-run-status-title">
+                        ${isSuccess ? '성공' : '실패'}
+                        ${source.status != null ? `<span class="wf-run-status-code">${escapeHtml(source.status)}</span>` : ''}
+                        ${source.code ? `<span class="wf-run-status-code">${escapeHtml(source.code)}</span>` : ''}
+                    </div>
+                    ${source.message ? `<div class="wf-run-status-message">${escapeHtml(source.message)}</div>` : ''}
+                    <div class="wf-run-meta">${meta.join('')}</div>
+                </div>
+            </div>`;
+    }
+
+    function emptyStateHtml(icon, title, text) {
+        return `<div class="wf-run-empty"><i class="fas ${icon}"></i><b>${title}</b><span>${text}</span></div>`;
+    }
+
+    // 가장 최근 실행 한 건의 응답 JSON
+    function renderResponseTab() {
+        const $body = $("#executeResultJson");
+
+        if (!executeResult || executeResult.pending) {
+            $body.html(emptyStateHtml('fa-reply', '응답이 없습니다',
+                '이 화면에서 실행한 응답만 볼 수 있습니다. 응답 본문은 저장하지 않으므로 실행 기록에서 고른 실행은 노드 실행 탭에서 확인하세요.'));
             return;
         }
 
-        if (executeResult.pending) {
-            $summary.html(`
-                <span class="wf-log-level is-pending">실행중</span>
-                <span class="wf-log-muted">응답을 기다리는 중입니다...</span>
-            `);
-            $json.html('');
+        $body.html(`<pre class="wf-run-code is-full">${highlightJson(JSON.stringify(executeResult.response || {}, null, 2))}</pre>`);
+        $body.scrollTop(0);
+    }
+
+    function renderNodesTab() {
+        const $body = $("#executeResultJson");
+
+        if (executeResult && executeResult.pending) {
+            $body.html('');
             return;
         }
 
-        const response = executeResult.response || {};
-        const isSuccess = response.resultType === 'SUCCESS';
-        const status = response.status != null ? response.status : executeResult.httpStatus;
+        if (!runTrace) {
+            $body.html(emptyStateHtml('fa-stream', '노드 실행 로그가 없습니다',
+                '실행하면 노드마다 들어온 요청 파라미터와 응답(실패면 실패 메시지)이 실행 순서대로 표시되고, 캔버스의 노드에도 결과가 표시됩니다.'));
+            return;
+        }
 
-        $summary.html(`
-            <span class="wf-log-level ${isSuccess ? 'is-success' : 'is-error'}">${isSuccess ? '성공' : '실패'}</span>
-            <span class="wf-result-status">${escapeHtml(status == null ? '-' : status)}</span>
-            <span class="wf-log-code">${escapeHtml(response.code || '')}</span>
-            <span class="wf-result-message">${escapeHtml(response.message || '')}</span>
-            <span class="wf-result-meta">${executeResult.elapsed}ms · ${formatResultTime(executeResult.finishedAt)}</span>
-        `);
+        if (runTrace.loadError) {
+            $body.html(emptyStateHtml('fa-exclamation-circle', '노드 실행 로그를 불러오지 못했습니다', '잠시 뒤 실행 기록 탭에서 다시 골라 보세요.'));
+            return;
+        }
 
-        $json.html(`<pre class="wf-log-json wf-result-json">${highlightJson(JSON.stringify(response, null, 2))}</pre>`);
-        $json.scrollTop(0);
+        const nodes = runFocusNodeId
+            ? runTrace.nodes.filter(n => n.workflowCode === $("#workflowCode").val() && n.nodeId === runFocusNodeId)
+            : runTrace.nodes;
+
+        let html = '';
+        if (runFocusNodeId) {
+            const node = getNode(runFocusNodeId);
+            html += `<div class="wf-trace-filter">
+                        <span><i class="fas fa-filter"></i> ${escapeHtml(node ? (node.displayName || node.functionName || runFocusNodeId) : runFocusNodeId)} 노드만 보는 중 · ${nodes.length}건</span>
+                        <button type="button" class="wf-run-link" onclick="setRunFocus(null)">전체 보기</button>
+                     </div>`;
+        }
+        if (runTrace.execution && runTrace.execution.nodeLogDropped) {
+            html += `<div class="wf-trace-warning"><span><i class="fas fa-exclamation-triangle"></i> 노드 수가 많아 ${runTrace.execution.nodeLogDropped}개 노드의 로그는 남기지 않았습니다.</span></div>`;
+        }
+        if (nodes.length === 0) {
+            html += runTrace.nodes.length === 0
+                ? emptyStateHtml('fa-shield-alt', '실행된 노드가 없습니다', '인증·권한·IP·도메인 검사에서 막혔거나 노드 실행 로그를 끈 경우입니다. 위 결과의 code / message 를 확인하세요.')
+                : emptyStateHtml('fa-minus-circle', '이번 실행에서 실행되지 않은 노드입니다', '조건분기에서 다른 가지로 갔거나, 앞 노드에서 흐름이 멈췄습니다.');
+        }
+
+        const maxDuration = Math.max(1, ...nodes.map(n => n.durationMs || 0));
+        html += '<div class="wf-trace-list">';
+        for (const entry of nodes) {
+            html += traceItemHtml(entry, maxDuration);
+        }
+        html += '</div>';
+        $body.html(html);
+
+        $body.find('.wf-trace-head').on('click', function() {
+            const seq = Number($(this).closest('.wf-trace-item').data('seq'));
+            if (runOpenSeqs.has(seq)) runOpenSeqs.delete(seq);
+            else runOpenSeqs.add(seq);
+            $(this).closest('.wf-trace-item').toggleClass('is-open', runOpenSeqs.has(seq));
+        });
+        $body.find('.wf-trace-locate').on('click', function(e) {
+            e.stopPropagation();
+            locateTraceNode($(this).data('node-id'));
+        });
+        $body.find('.wf-trace-copy').on('click', function(e) {
+            e.stopPropagation();
+            const entry = runTrace.nodes.find(n => n.seq === Number($(this).data('seq')));
+            if (entry) copyText(prettyJsonText($(this).data('field') === 'request' ? entry.requestData : entry.responseData).text);
+        });
+    }
+
+    const RUN_RESULT_VIEW = {
+        SUCCESS: {css: 'is-success', icon: 'fa-check', label: '성공'},
+        FAILURE: {css: 'is-failure', icon: 'fa-times', label: '실패'},
+        STOPPED: {css: 'is-stopped', icon: 'fa-stop', label: '멈춤'}
+    };
+
+    function traceItemHtml(entry, maxDuration) {
+        const view = RUN_RESULT_VIEW[entry.resultType] || RUN_RESULT_VIEW.FAILURE;
+        const currentCode = $("#workflowCode").val();
+        const inThisWorkflow = entry.workflowCode === currentCode;
+        const canvasNode = inThisWorkflow ? getNode(entry.nodeId) : null;
+        const info = getFunctionTypeInfo(entry.functionType) || {};
+        const name = canvasNode
+            ? (canvasNode.displayName && canvasNode.displayName !== '(기능생성필요)' ? canvasNode.displayName : (canvasNode.functionName || entry.nodeId))
+            : (entry.functionName || entry.nodeId);
+        const loopDepth = entry.loopPath ? entry.loopPath.split('/').length : 0;
+        const indent = ((entry.depth || 1) - 1 + loopDepth) * 16;
+        const isOpen = runOpenSeqs.has(entry.seq);
+        const isProblem = entry.resultType !== 'SUCCESS';
+        const durationRatio = entry.durationMs == null ? 0 : Math.round(entry.durationMs / maxDuration * 100);
+
+        return `
+            <div class="wf-trace-item ${view.css} ${isOpen ? 'is-open' : ''}" data-seq="${entry.seq}" style="margin-left:${indent}px;">
+                <span class="wf-trace-dot" title="${view.label}"><i class="fas ${view.icon}"></i></span>
+                <div class="wf-trace-card">
+                    <div class="wf-trace-head">
+                        ${info.icon ? `<img src="${info.icon}" width="22" height="22">` : ''}
+                        <span class="wf-trace-title">
+                            <span class="wf-trace-name">${escapeHtml(name)}</span>
+                            <span class="wf-trace-sub">#${entry.seq} · ${escapeHtml(info.name || entry.functionType || '')} · ${escapeHtml(entry.nodeId || '')}</span>
+                        </span>
+                        ${entry.loopPath ? `<span class="wf-trace-tag is-loop" title="반복 흐름에서 몇 번째 행인지">행 ${escapeHtml(entry.loopPath)}</span>` : ''}
+                        ${!inThisWorkflow ? `<span class="wf-trace-tag is-callee" title="워크플로우 실행 노드로 부른 워크플로우">↳ ${escapeHtml(entry.workflowCode || '')}</span>` : ''}
+                        <span class="wf-trace-time">
+                            ${entry.durationMs == null ? '-' : entry.durationMs + 'ms'}
+                            <span class="wf-trace-bar"><span style="width:${durationRatio}%;"></span></span>
+                        </span>
+                        ${canvasNode ? `<i class="fas fa-crosshairs wf-trace-locate" data-node-id="${escapeHtml(entry.nodeId)}" title="캔버스에서 이 노드 보기"></i>` : ''}
+                        <i class="fas fa-chevron-down wf-trace-caret"></i>
+                    </div>
+                    <div class="wf-trace-detail">
+                        <div class="wf-trace-meta">
+                            <span>시작 ${escapeHtml(formatLogTime(entry.startedAt, true))}</span>
+                            <span>${escapeHtml(runUserText(entry))}</span>
+                            <span>${view.label}</span>
+                        </div>
+                        ${isProblem && entry.errorMessage ? `<div class="wf-trace-error ${view.css}"><b><i class="fas ${entry.resultType === 'STOPPED' ? 'fa-hand-paper' : 'fa-exclamation-circle'}"></i>${entry.resultType === 'STOPPED' ? '멈춘 이유' : '실패 메시지'}</b>${escapeHtml(entry.errorMessage)}</div>` : ''}
+                        ${traceDataHtml(entry, 'request', '요청 파라미터', entry.requestData, entry.requestTruncated)}
+                        ${traceDataHtml(entry, 'response', isProblem ? '노드가 돌려준 값' : '응답 데이터', entry.responseData, entry.responseTruncated)}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function traceDataHtml(entry, field, title, data, truncated) {
+        if (data == null) {
+            if (field === 'response' && entry.resultType !== 'SUCCESS') return '';
+            return `<div class="wf-trace-section"><span>${title}</span></div><div class="wf-trace-none">없음</div>`;
+        }
+        const pretty = prettyJsonText(data);
+        return `
+            <div class="wf-trace-section">
+                <span>${title}${truncated ? '<em class="wf-trace-truncated">잘림</em>' : ''}</span>
+                <button type="button" class="wf-run-link wf-trace-copy" data-seq="${entry.seq}" data-field="${field}" title="복사"><i class="fas fa-copy"></i> 복사</button>
+            </div>
+            <pre class="wf-run-code">${pretty.parsed ? highlightJson(pretty.text) : escapeHtml(pretty.text)}</pre>
+        `;
+    }
+
+    // 저장된 JSON 문자열을 보기 좋게. 잘려서 JSON 이 아니면 그대로
+    function prettyJsonText(data) {
+        if (data == null) return {text: '', parsed: false};
+        try {
+            return {text: JSON.stringify(JSON.parse(data), null, 2), parsed: true};
+        }
+        catch (e) {
+            return {text: String(data), parsed: false};
+        }
+    }
+
+    function renderHistoryTab() {
+        const $body = $("#executeResultJson");
+
+        let html = `<div class="wf-history-head">
+                        <span>최근 실행 50건 · 화면, Rest API, 스케줄러 실행 모두</span>
+                        <button type="button" class="wf-run-link" onclick="loadRunHistory()"><i class="fas fa-sync-alt"></i> 새로고침</button>
+                    </div>`;
+
+        if (runHistory === 'loading' || runHistory == null) {
+            $body.html(html + emptyStateHtml('fa-circle-notch wf-spin', '불러오는 중', ''));
+            return;
+        }
+        if (runHistory.length === 0) {
+            $body.html(html + emptyStateHtml('fa-history', '실행 기록이 없습니다', '이 워크플로우가 실행되면 여기에 쌓입니다.'));
+            return;
+        }
+
+        for (const row of runHistory) {
+            const isSuccess = row.resultType === 'SUCCESS';
+            const active = runTrace && row.executionId && runTrace.executionId === row.executionId;
+            const message = isSuccess ? (row.code || '') : [row.status, row.code, row.message].filter(v => v != null && v !== '').join(' · ');
+            html += `
+                <div class="wf-history-item ${isSuccess ? '' : 'is-error'} ${active ? 'is-active' : ''} ${row.executionId ? '' : 'is-disabled'}" data-execution-id="${escapeHtml(row.executionId || '')}"
+                     title="${row.executionId ? '노드 실행 로그 보기' : '노드 실행 로그가 없는 실행입니다 (이 기능 이전의 실행)'}">
+                    <span class="wf-history-dot"></span>
+                    <span class="wf-history-main">
+                        <span class="wf-history-line">
+                            <span class="wf-history-time">${escapeHtml(formatLogTime(row.executedAt))}</span>
+                            <span class="wf-history-trigger">${escapeHtml(row.triggerType || 'WEB')}</span>
+                            <span class="wf-history-user">${escapeHtml(runUserText(row))}</span>
+                        </span>
+                        ${message ? `<span class="wf-history-message">${escapeHtml(message)}</span>` : ''}
+                    </span>
+                    <span class="wf-history-duration">${row.durationMs == null ? '-' : row.durationMs + 'ms'}</span>
+                </div>
+            `;
+        }
+        $body.html(html);
+        $body.find('.wf-history-item').on('click', function() {
+            const executionId = $(this).data('execution-id');
+            if (executionId) loadRunExecution(String(executionId), true);
+        });
+    }
+
+    // "2026-11-29T10:12:03.123" -> "11-29 10:12:03" (withMillis 면 ".123" 까지)
+    function formatLogTime(value, withMillis) {
+        if (!value) return '-';
+        const text = String(value).replace('T', ' ');
+        const matched = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2})(\.\d+)?/.exec(text);
+        if (!matched) return text;
+        const millis = withMillis && matched[5] ? matched[5].substring(0, 4) : '';
+        return `${matched[2]}-${matched[3]} ${matched[4]}${millis}`;
+    }
+
+    /* ---- 캔버스 노드 배지 (이 워크플로우의 노드만) ---- */
+
+    function runSummaryOf(nodeId) {
+        if (!runTrace) return null;
+        const currentCode = $("#workflowCode").val();
+        const entries = runTrace.nodes.filter(n => n.nodeId === nodeId && n.workflowCode === currentCode);
+        if (entries.length === 0) return null;
+        return {
+            count: entries.length,
+            failure: entries.filter(n => n.resultType === 'FAILURE').length,
+            stopped: entries.filter(n => n.resultType === 'STOPPED').length
+        };
+    }
+
+    function appendRunBadge($stepItem, nodeId) {
+        const summary = runSummaryOf(nodeId);
+        $stepItem.toggleClass('wf-run-failed', !!(summary && summary.failure));
+        if (!summary) return;
+
+        const css = summary.failure ? 'is-failure' : (summary.stopped ? 'is-stopped' : 'is-success');
+        const icon = summary.failure ? 'fa-times' : (summary.stopped ? 'fa-stop' : 'fa-check');
+        const title = `이번 실행에서 ${summary.count}번 실행` + (summary.failure ? `, ${summary.failure}번 실패` : '') + (summary.stopped ? `, 흐름을 멈춤` : '') + ' · 눌러서 로그 보기';
+        const $badge = $(`<span class="wf-run-badge ${css}" title="${title}"><i class="fas ${icon}"></i>${summary.count > 1 ? ' ' + summary.count : ''}</span>`);
+        $badge.on('click mousedown', function(e) {
+            e.stopPropagation();
+            if (e.type === 'click') openRunLogOf(nodeId);
+        });
+        $stepItem.append($badge);
+    }
+
+    function refreshRunBadges() {
+        $(".step-item").each(function() {
+            const $item = $(this);
+            $item.find('.wf-run-badge').remove();
+            const nodeId = ($item.attr('id') || '').substring(STEP_ITEM_ID_PREFIX.length);
+            appendRunBadge($item, nodeId);
+        });
+    }
+
+    // 노드 배지를 누르면 실행 패널의 노드 실행 탭을 그 노드로 걸러서 연다
+    function openRunLogOf(nodeId) {
+        runTab = 'nodes';
+        setRunFocus(nodeId, true);
+        if (!isSidePanelOpen('executeDrawer')) {
+            renderExecuteRequest();
+            openSidePanel('executeDrawer');
+        }
+    }
+
+    function setRunFocus(nodeId, openFirst) {
+        runFocusNodeId = nodeId;
+        if (nodeId && openFirst && runTrace) {
+            const currentCode = $("#workflowCode").val();
+            const entries = runTrace.nodes.filter(n => n.nodeId === nodeId && n.workflowCode === currentCode);
+            const target = entries.find(n => n.resultType !== 'SUCCESS') || entries[0];
+            if (target) runOpenSeqs.add(target.seq);
+        }
+        renderExecuteResult();
+    }
+
+    // 로그의 노드를 캔버스에서 잠깐 강조한다
+    function locateTraceNode(nodeId) {
+        const $item = $(`#${STEP_ITEM_ID_PREFIX}${nodeId}`);
+        if ($item.length === 0) return;
+        $item.removeClass('wf-run-flash');
+        void $item.get(0).offsetWidth;
+        $item.addClass('wf-run-flash');
+        setTimeout(() => $item.removeClass('wf-run-flash'), 1600);
     }
 
     function formatResultTime(date) {
@@ -2644,11 +4621,22 @@
         return html + escapeHtml(text.slice(lastIndex));
     }
 
+    // 지금 탭의 내용을 복사한다: 응답 탭은 응답 JSON, 노드 실행 탭은 노드 로그 전체
     function copyExecuteResult() {
-        if (!executeResult || executeResult.pending) return;
+        if (runTab === 'response') {
+            if (!executeResult || executeResult.pending) return;
+            copyText(JSON.stringify(executeResult.response, null, 2));
+            return;
+        }
+        if (runTab === 'nodes' && runTrace) {
+            copyText(JSON.stringify(runTrace.nodes.map(n => Object.assign({}, n, {
+                requestData: prettyJsonText(n.requestData).parsed ? JSON.parse(n.requestData) : n.requestData,
+                responseData: prettyJsonText(n.responseData).parsed ? JSON.parse(n.responseData) : n.responseData
+            })), null, 2));
+        }
+    }
 
-        const text = JSON.stringify(executeResult.response, null, 2);
-
+    function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text);
             return;
@@ -2674,15 +4662,32 @@
         return !!node && node.functionType === ERROR_MESSAGE_TYPE;
     }
 
+    function isCodeNode(node) {
+        return !!node && node.functionType === CODE_TYPE;
+    }
+
     function createNodeId() {
         return 'node-' + (++nodeIdSeq);
     }
 
     // 노드에서 나가는 포트. 일반 노드는 하나(DEFAULT), 조건분기 노드는 조건 개수(CASE) + else(ELSE).
     // 에러메시지 노드는 흐름을 끝내는 노드라 나가는 포트가 없다.
+    function isLoopNode(node) {
+        return !!node && node.functionType === LOOP_TYPE;
+    }
+
     function outPorts(node) {
         if (isErrorMessageNode(node)) {
             return [];
+        }
+
+        // 반복 노드: 행마다 실행하는 흐름과, 다 돈 뒤의 흐름
+        if (isLoopNode(node)) {
+            // 완료는 왼쪽, 반복은 오른쪽. 반복 흐름이 오른쪽에 놓이고, 되돌아가는 선(다음 행 ↺)도 오른쪽으로 돈다
+            return [
+                {branchType:EDGE_DEFAULT, branchId:null, label:'완료'},
+                {branchType:EDGE_EACH, branchId:null, label:'반복'}
+            ];
         }
 
         if (!isConditionNode(node)) {
@@ -2725,6 +4730,92 @@
         return edgeList.filter(edge => edge.sourceNodeId === nodeId);
     }
 
+    /* ---- 반복(LOOP) 흐름 ----
+       반복 노드의 '반복' 포트에서 시작해 이어진 노드들이 반복 흐름이다. 반복 흐름의 마지막 노드에서 반복 노드로 다시 이은 연결선은
+       "다음 행으로" 돌아가는 선(되돌아가는 선)이라, 시작 노드/자동정렬/앞 노드 계산에서는 빼고 본다. 서버의 WorkflowGraph.loopBodyOf 와 같다. */
+    function loopBodyNodeIds(loopNodeId, edges) {
+        const list = edges || edgeList;
+        const body = new Set();
+        const queue = list.filter(edge => edge.sourceNodeId === loopNodeId && edge.branchType === EDGE_EACH)
+            .map(edge => edge.targetNodeId);
+        while (queue.length) {
+            const nodeId = queue.shift();
+            if (nodeId === loopNodeId || body.has(nodeId)) continue;
+            body.add(nodeId);
+            list.filter(edge => edge.sourceNodeId === nodeId).forEach(edge => queue.push(edge.targetNodeId));
+        }
+        return body;
+    }
+
+    /**
+     * 반복 흐름의 노드는 반복 노드 안에서만 연결할 수 있다 (서버의 LoopFlowRule 과 같다).
+     * 반복 흐름의 노드로 들어오는 연결선은 반복 흐름 안의 노드에서 오거나 반복 노드의 반복(EACH) 포트여야 한다.
+     * @return 어긴 내용. 없으면 null
+     */
+    function loopRuleViolation(edges) {
+        for (const loop of nodeMap.values()) {
+            if (!isLoopNode(loop)) continue;
+            const body = loopBodyNodeIds(loop.nodeId, edges);
+            for (const edge of edges) {
+                if (!body.has(edge.targetNodeId)) continue;
+                const fromBody = body.has(edge.sourceNodeId);
+                const fromLoopEach = edge.sourceNodeId === loop.nodeId && edge.branchType === EDGE_EACH;
+                if (!fromBody && !fromLoopEach) {
+                    return `반복 흐름 안의 노드는 반복 노드 안에서만 연결할 수 있습니다.\n`
+                        + `(반복 흐름의 노드를 밖의 노드로 잇거나, 밖에서 반복 흐름 안으로 이을 수 없습니다. 반복 흐름의 끝은 반복 노드로 되돌려 주세요.)`;
+                }
+            }
+        }
+        return null;
+    }
+
+    // 이 포트를 target 으로 이었을 때 규칙을 어기는지. 어기면 안내 문구
+    function connectViolation(sourceNodeId, port, targetNodeId) {
+        const key = portKey(sourceNodeId, port.branchType, port.branchId);
+        const simulated = edgeList.filter(edge => edgeKeyOf(edge) !== key);
+        simulated.push({sourceNodeId: sourceNodeId, targetNodeId: targetNodeId, branchType: port.branchType, branchId: port.branchId || null});
+        return loopRuleViolation(simulated);
+    }
+
+    // 이 포트에서 새 노드를 만들면 새 노드의 끝을 이을 반복 노드 (반복 포트이거나 반복 흐름 안이면). 아니면 null
+    function loopReturnTargetFor(sourceNode, port) {
+        if (isLoopNode(sourceNode) && port.branchType === EDGE_EACH) return sourceNode;
+        return enclosingLoopOf(sourceNode.nodeId);
+    }
+
+    // 사이에 끼워 넣은 노드가 뒤 노드로 이어질 포트. 일반 노드는 다음, 조건분기는 else, 반복은 완료. 에러메시지는 없다
+    function passThroughPortOf(node) {
+        const ports = outPorts(node);
+        if (isConditionNode(node)) return ports.find(port => port.branchType === EDGE_ELSE) || null;
+        return ports.find(port => port.branchType === EDGE_DEFAULT) || null;
+    }
+
+    function isLoopBackEdge(edge) {
+        const target = getNode(edge.targetNodeId);
+        return isLoopNode(target) && loopBodyNodeIds(target.nodeId).has(edge.sourceNodeId);
+    }
+
+    // 되돌아가는 선을 뺀 들어오는 연결
+    function forwardIncomingEdges(nodeId) {
+        return incomingEdges(nodeId).filter(edge => !isLoopBackEdge(edge));
+    }
+
+    // 이 노드를 반복 흐름에 품은 가장 가까운 반복 노드. 없으면 null
+    function enclosingLoopOf(nodeId) {
+        let found = null;
+        let foundSize = Infinity;
+        nodeMap.forEach(function(candidate) {
+            if (!isLoopNode(candidate) || candidate.nodeId === nodeId) return;
+            const body = loopBodyNodeIds(candidate.nodeId);
+            // 반복이 겹쳐 있으면 가장 안쪽(반복 흐름이 가장 작은) 반복 노드
+            if (body.has(nodeId) && body.size < foundSize) {
+                found = candidate;
+                foundSize = body.size;
+            }
+        });
+        return found;
+    }
+
     // 한 포트에서 나가는 길은 하나뿐이라, 이미 이어둔 곳이 있으면 갈아끼운다.
     function connectNodes(sourceNodeId, port, targetNodeId) {
         const key = portKey(sourceNodeId, port.branchType, port.branchId);
@@ -2758,7 +4849,7 @@
         const all = Array.from(nodeMap.keys());
         const visited = new Set();
         const order = [];
-        const queue = all.filter(nodeId => incomingEdges(nodeId).length === 0);
+        const queue = all.filter(nodeId => forwardIncomingEdges(nodeId).length === 0);
 
         while (queue.length > 0) {
             const nodeId = queue.shift();
@@ -2768,7 +4859,7 @@
             order.push(nodeId);
 
             for (const edge of outgoingEdges(nodeId)) {
-                if (!visited.has(edge.targetNodeId)) {
+                if (!visited.has(edge.targetNodeId) && !isLoopBackEdge(edge)) {
                     queue.push(edge.targetNodeId);
                 }
             }
@@ -2788,12 +4879,12 @@
     function startNodeId() {
         const order = orderedNodeIds();
 
-        return order.find(nodeId => incomingEdges(nodeId).length === 0) || order[0] || null;
+        return order.find(nodeId => forwardIncomingEdges(nodeId).length === 0) || order[0] || null;
     }
 
     // 시작 노드는 초록 배지, 어디에도 이어지지 않아 실행되지 않는 노드는 주황 배지로 알려준다.
     function nodeRole(nodeId) {
-        if (incomingEdges(nodeId).length > 0) return '';
+        if (forwardIncomingEdges(nodeId).length > 0) return '';
 
         return nodeId === startNodeId() ? 'start' : 'orphan';
     }
@@ -2826,6 +4917,8 @@
             isLogging: false,
             requestMessageId: '',
             responseMessageId: '',
+            requestMessageType: '',
+            responseMessageType: '',
             conditions: [],
             errorResponse: null,
             x: CANVAS_PADDING,
@@ -2847,6 +4940,7 @@
         if (functionType === CONDITION_TYPE) return '조건분기';
         if (functionType === ERROR_MESSAGE_TYPE) return '에러메시지';
         if (functionType === WORKFLOW_CALL_TYPE) return '(워크플로우 선택필요)';
+        if (functionType === LOOP_TYPE) return '반복';
         return '(기능생성필요)';
     }
 
@@ -2913,6 +5007,8 @@
             node.isLogging = f.isLogging === true;
             node.requestMessageId = f.requestMessageId || '';
             node.responseMessageId = f.responseMessageId || '';
+            node.requestMessageType = f.requestMessageType || '';
+            node.responseMessageType = f.responseMessageType || '';
             node.conditions = [];
 
             // 캔버스가 없던 시절에 저장된 노드는 좌표가 없다. 그런 워크플로우는 자동정렬로 배치를 잡아준다.
@@ -3006,6 +5102,7 @@
             let changed = false;
 
             for (const edge of validEdges()) {
+                if (isLoopBackEdge(edge)) continue;
                 const next = layer.get(edge.sourceNodeId) + 1;
 
                 if (next < order.length && next > layer.get(edge.targetNodeId)) {
@@ -3265,11 +5362,13 @@
                 .attr('data-port-key', portKey(node.nodeId, port.branchType, port.branchId))
                 .toggleClass('is-empty', !connected)
                 .toggleClass('is-else', port.branchType === EDGE_ELSE)
+                .toggleClass('is-each', port.branchType === EDGE_EACH)
+                .toggleClass('is-done', isLoopNode(node) && port.branchType === EDGE_DEFAULT)
                 .attr('title', connected
                     ? '끌어서 연결을 다른 노드로 옮깁니다'
                     : '끌어서 노드에 연결하거나, 눌러서 다음 노드를 만듭니다');
 
-            if (isConditionNode(node)) {
+            if (isConditionNode(node) || isLoopNode(node)) {
                 $port.append(`<span class="wf-port-label">${escapeHtml(port.label)}</span>`);
             }
 
@@ -3278,6 +5377,21 @@
             bindPortInteraction($port, node, port);
 
             $ports.append($port);
+
+            // 반복 흐름 안에서 끝이 비어 있으면, 눌러서 반복 노드로 되돌아가는 연결(다음 행으로)을 만든다
+            if (!connected && port.branchType === EDGE_DEFAULT && !isLoopNode(node)) {
+                const loop = enclosingLoopOf(node.nodeId);
+                if (loop) {
+                    const $back = $(`<button type="button" class="wf-loop-back-btn" title="이 노드에서 한 행의 반복을 끝내고 반복 노드로 돌아가 다음 행을 실행합니다">↺ 반복으로</button>`);
+                    $back.on('mousedown', e => e.stopPropagation());
+                    $back.on('click', function(e) {
+                        e.stopPropagation();
+                        connectNodes(node.nodeId, port, loop.nodeId);
+                        renderWorkflow();
+                    });
+                    $ports.append($back);
+                }
+            }
         }
 
         return $ports;
@@ -3296,9 +5410,15 @@
         else if (isErrorMessageNode(node)) {
             stepItemEl = renderErrorMessageStepItem(nodeId, node);
         }
+        else if (isLoopNode(node)) {
+            stepItemEl = renderLoopStepItem(nodeId, node);
+        }
         else {
             stepItemEl = renderFunctionStepItem(nodeId, node);
         }
+
+        // 노드 실행 로그를 불러왔으면 이 노드의 결과 배지를 단다
+        appendRunBadge(stepItemEl, nodeId);
 
         stepItemEl.find('.step-tool-detail').on('click', function(e) {
             e.stopPropagation();
@@ -3358,7 +5478,7 @@
                 <div class="step-body">
                     <div class="step-message">
                         <span class="step-message-type message-in">IN</span>
-                        <span class="step-message-id" name="view-requestMessageId">${escapeHtml(stepMessageText(node, 'in'))}</span>
+                        ${stepMessageHtml(node, 'in')}
                     </div>
                     <div class="step-function">
                         <span class="step-function-img">
@@ -3371,11 +5491,44 @@
                     </div>
                     <div class="step-message">
                         <span class="step-message-type message-out">OUT</span>
-                        <span class="step-message-id" name="view-responseMessageId">${escapeHtml(stepMessageText(node, 'out'))}</span>
+                        ${stepMessageHtml(node, 'out')}
                     </div>
                 </div>
                 <span class="step-tools">
                     <i class="step-tool step-tool-detail fas fa-sliders-h" title="상세 설정"></i>
+                    <i class="step-tool step-tool-delete fas fa-trash" title="삭제"></i>
+                </span>
+            </div>
+        `);
+    }
+
+    // 반복 노드는 실행할 기능이 없어 상세설정 버튼이 없다. IN 은 반복할 메시지, OUT 은 반복마다의 지금 행이다.
+    function renderLoopStepItem(nodeId, node) {
+        return $(`
+            <div class="step-item step-item-loop" id="${STEP_ITEM_ID_PREFIX}${nodeId}">
+                ${renderNodeBadge(nodeId)}
+                <span class="wf-port-in" data-node-id="${nodeId}"></span>
+                <div class="step-drag-handle" title="드래그하여 위치 이동"><i class="fas fa-grip-vertical"></i></div>
+                <div class="step-body">
+                    <div class="step-message">
+                        <span class="step-message-type message-in">IN</span>
+                        ${stepMessageHtml(node, 'in')}
+                    </div>
+                    <div class="step-function">
+                        <span class="step-function-img">
+                            <img name="view-functionType" src="${getFunctionIconPath(node.functionType)}" width="30" height="30" style="display:block;">
+                        </span>
+                        <span class="step-function-name">
+                            <font class="function-display-name">반복</font>
+                            <font class="loop-hint">행마다 '반복' 흐름 실행 → '완료'</font>
+                        </span>
+                    </div>
+                    <div class="step-message">
+                        <span class="step-message-type message-out">지금 행</span>
+                        ${stepMessageHtml(node, 'out')}
+                    </div>
+                </div>
+                <span class="step-tools">
                     <i class="step-tool step-tool-delete fas fa-trash" title="삭제"></i>
                 </span>
             </div>
@@ -3393,7 +5546,7 @@
                 <div class="step-body">
                     <div class="step-message">
                         <span class="step-message-type message-in">IN</span>
-                        <span class="step-message-id" name="view-requestMessageId">${escapeHtml(node.requestMessageId)}</span>
+                        ${stepMessageHtml(node, 'in')}
                     </div>
                     <div class="step-function">
                         <span class="step-function-img">
@@ -3420,6 +5573,10 @@
                 <span class="wf-port-in" data-node-id="${nodeId}"></span>
                 <div class="step-drag-handle" title="드래그하여 위치 이동"><i class="fas fa-grip-vertical"></i></div>
                 <div class="step-body">
+                    <div class="step-message">
+                        <span class="step-message-type message-in">IN</span>
+                        ${stepMessageHtml(node, 'in')}
+                    </div>
                     <div class="step-function">
                         <span class="step-function-img">
                             <img name="view-functionType" src="${getFunctionIconPath(node.functionType)}" width="30" height="30" style="display:block;">
@@ -3486,8 +5643,8 @@
 
         const $item = $(`#${STEP_ITEM_ID_PREFIX}${nodeId}`);
 
-        $item.find(`[name="view-requestMessageId"]`).text(stepMessageText(node, 'in'));
-        $item.find(`[name="view-responseMessageId"]`).text(stepMessageText(node, 'out'));
+        $item.find(`[name="view-requestMessageId"]`).replaceWith(stepMessageHtml(node, 'in'));
+        $item.find(`[name="view-responseMessageId"]`).replaceWith(stepMessageHtml(node, 'out'));
         $item.find(`[name="view-functionName"]`).text(node.functionName || '');
         $item.find(`[name="view-displayName"]`).text(node.displayName || '');
         $item.find(`[name="view-functionType"]`).attr('src', getFunctionIconPath(node.functionType));
@@ -3504,12 +5661,289 @@
         }
     }
 
-    // 워크플로우 실행 노드는 메시지ID 를 따로 두지 않고 메시지 저장소를 통째로 넘기고 받는다.
+    // 카드의 IN/OUT 표시. 메시지선택이면 메시지ID, 아니면 유형을 흐리게 보여준다
     function stepMessageText(node, direction) {
+        const type = messageTypeOf(node, direction);
         if (node.functionType === WORKFLOW_CALL_TYPE) {
-            return direction === 'in' ? '전체 메시지' : '실행한 워크플로우의 응답';
+            return direction === 'in' ? '모든 메시지' : '실행한 워크플로우의 응답';
         }
-        return (direction === 'in' ? node.requestMessageId : node.responseMessageId) || '';
+        if (type === 'NONE') return '없음';
+        if (type === 'ALL') return '모든 메시지';
+        return (direction === 'in' ? node.requestMessageId : node.responseMessageId) || '미지정';
+    }
+
+    function stepMessageHtml(node, direction) {
+        const type = messageTypeOf(node, direction);
+        const id = direction === 'in' ? node.requestMessageId : node.responseMessageId;
+        const css = type !== 'SELECT' ? 'is-muted' : (id ? '' : 'is-missing');
+        const name = direction === 'in' ? 'view-requestMessageId' : 'view-responseMessageId';
+        return `<span class="step-message-id ${css}" name="${name}">${escapeHtml(stepMessageText(node, direction))}</span>`;
+    }
+
+    /* ================= IN/OUT 메시지 유형 ================= */
+
+    function messagePolicyOf(functionType) {
+        return MESSAGE_POLICY[functionType] || MESSAGE_POLICY.DEFAULT;
+    }
+
+    // 실제로 쓰는 유형. 저장된 값이 없거나 이 노드 종류에서 쓸 수 없으면 기본값(목록의 첫 번째)
+    function messageTypeOf(node, direction) {
+        const allowed = messagePolicyOf(node.functionType)[direction];
+        const stored = direction === 'in' ? node.requestMessageType : node.responseMessageType;
+        return allowed.includes(stored) ? stored : allowed[0];
+    }
+
+    // 이 노드보다 앞에서 실행될 수 있는 노드들 (들어오는 연결을 거슬러 올라간다). 가까운 노드부터
+    function upstreamNodes(nodeId) {
+        const result = [];
+        const visited = new Set([nodeId]);
+        const queue = [nodeId];
+        while (queue.length) {
+            const current = queue.shift();
+            for (const edge of forwardIncomingEdges(current)) {
+                if (visited.has(edge.sourceNodeId)) continue;
+                visited.add(edge.sourceNodeId);
+                const source = getNode(edge.sourceNodeId);
+                if (source) {
+                    result.push(source);
+                    queue.push(source.nodeId);
+                }
+            }
+        }
+        return result;
+    }
+
+    function nodeLabelOf(node) {
+        return node.displayName || node.functionName || node.nodeId;
+    }
+
+    /**
+     * 메시지 고르기 목록. IN 은 앞 노드들이 만든 메시지와 요청으로 받는 메시지, OUT 은 추천 이름과 이 워크플로우에서 쓰는 메시지.
+     * [{group, id, source}]
+     */
+    function messageCandidates(node, direction) {
+        const items = [];
+        const seen = new Set();
+        const add = function(group, id, source) {
+            if (!id || seen.has(id)) return;
+            seen.add(id);
+            items.push({group: group, id: id, source: source});
+        };
+
+        // 이 워크플로우의 노드가 만드는 메시지 (OUT 메시지선택)
+        const produced = new Set();
+        nodeMap.forEach(function(other) {
+            if (messageTypeOf(other, 'out') === 'SELECT' && other.responseMessageId) produced.add(other.responseMessageId.trim());
+        });
+
+        if (direction === 'in') {
+            for (const upstream of upstreamNodes(node.nodeId)) {
+                const outType = messageTypeOf(upstream, 'out');
+                if (upstream.functionType === WORKFLOW_CALL_TYPE) {
+                    const ids = calleeResponseIdCache[upstream.functionName];
+                    if (ids === undefined && upstream.functionName) {
+                        loadCalleeResponseIds(upstream.functionName);
+                    }
+                    (ids || []).forEach(id => add('이전 노드가 만든 메시지', id, '↳ ' + nodeLabelOf(upstream)));
+                }
+                else if (isLoopNode(upstream) && upstream.responseMessageId) {
+                    add('이전 노드가 만든 메시지', upstream.responseMessageId.trim(), '반복의 지금 행');
+                }
+                else if (outType === 'SELECT' && upstream.responseMessageId) {
+                    add('이전 노드가 만든 메시지', upstream.responseMessageId.trim(), nodeLabelOf(upstream));
+                }
+            }
+
+            // 어떤 노드도 만들지 않는데 읽는 메시지 = 워크플로우를 부를 때 넘겨받는 메시지
+            nodeMap.forEach(function(other) {
+                const id = (other.requestMessageId || '').trim();
+                if (other !== node && messageTypeOf(other, 'in') === 'SELECT' && id && !produced.has(id)) {
+                    add('요청으로 받는 메시지', id, nodeLabelOf(other) + ' 에서 사용');
+                }
+            });
+        }
+        else {
+            if (isLoopNode(node) && node.requestMessageId) {
+                add('추천', suggestedLoopItemId(node.requestMessageId), '반복할 메시지로 만든 이름');
+            }
+            else if (node.functionName && !isLoopNode(node)) {
+                add('추천', suggestedMessageId(node.functionName, 'out'), '기능명으로 만든 이름');
+            }
+            produced.forEach(function(id) {
+                if (id !== (node.responseMessageId || '').trim()) add('이 워크플로우의 메시지 (덮어쓰기)', id, '');
+            });
+        }
+        return items;
+    }
+
+    function loadCalleeResponseIds(workflowCode) {
+        calleeResponseIdCache[workflowCode] = null;
+        httpClient.get(`/${APPLICATION_ID}/console/api/rest-api/workflow-response-message-ids`, {workflowCode: workflowCode},
+            function(response) {
+                calleeResponseIdCache[workflowCode] = Array.isArray(response) ? response : [];
+                ['in', 'out'].forEach(function(direction) {
+                    if ($(`#drawerMessage-${direction} .wf-combo`).hasClass('open')) renderMessageMenu(direction);
+                });
+            },
+            function() {
+                calleeResponseIdCache[workflowCode] = [];
+            }
+        );
+    }
+
+    // 상세창의 IN/OUT 영역을 노드 종류와 유형에 맞게 다시 그린다
+    function renderDrawerMessage(node, direction) {
+        const $block = $(`#drawerMessage-${direction}`);
+        const allowed = messagePolicyOf(node.functionType)[direction];
+        const type = messageTypeOf(node, direction);
+
+        // 메시지없음만 쓸 수 있으면(조건분기/에러메시지의 OUT) 보여줄 것이 없다
+        $block.toggle(!(allowed.length === 1 && allowed[0] === 'NONE'));
+
+        const $types = $block.find('.wf-msg-types').empty();
+        const $fixed = $block.find('.wf-msg-fixed');
+        if (allowed.length > 1) {
+            MESSAGE_TYPE_ORDER.filter(item => allowed.includes(item)).forEach(function(item) {
+                $('<button type="button"></button>')
+                    .text(MESSAGE_TYPE_LABELS[item])
+                    .toggleClass('active', item === type)
+                    .on('click', () => onDrawerMessageTypeChange(direction, item))
+                    .appendTo($types);
+            });
+            $types.show();
+            $fixed.hide();
+        }
+        else {
+            $types.hide();
+            $fixed.text(MESSAGE_TYPE_LABELS[type]).attr('title', '이 노드는 ' + MESSAGE_TYPE_LABELS[type] + '만 쓸 수 있습니다.').show();
+        }
+
+        const $combo = $block.find('.wf-combo');
+        $combo.toggle(type === 'SELECT').removeClass('open');
+        $block.find('input').val((direction === 'in' ? node.requestMessageId : node.responseMessageId) || '');
+
+        $block.find('.wf-msg-help').removeClass('is-warning').html(messageHelpOf(node, direction, type));
+    }
+
+    function messageHelpOf(node, direction, type) {
+        if (node.functionType === WORKFLOW_CALL_TYPE) {
+            return direction === 'in'
+                ? '지금까지의 메시지를 모두 넘겨 워크플로우를 실행합니다.'
+                : '실행한 워크플로우의 응답 메시지를 같은 메시지ID 로 받아 다음 노드로 이어갑니다.';
+        }
+        if (type === 'NONE') {
+            return direction === 'in' ? '빈 메시지(행 없음)로 실행합니다.' : '결과를 저장하지 않습니다. 다음 노드와 응답에 나오지 않습니다.';
+        }
+        if (type === 'ALL') {
+            return direction === 'in'
+                ? '스크립트의 <code>params</code> 로 모든 메시지 <code>{메시지ID: [...]}</code> 를 받습니다.'
+                : '스크립트가 <code>{메시지ID: [...]}</code> 객체를 돌려주면 키마다 그 메시지ID 로 저장합니다.';
+        }
+        if (node.functionType === ERROR_MESSAGE_TYPE) {
+            return '고른 메시지를 에러응답에 담아 돌려줍니다. (contents 의 메시지와 함께)';
+        }
+        if (node.functionType === LOOP_TYPE) {
+            return direction === 'in'
+                ? "이 메시지의 행마다 '반복' 포트에 이은 흐름을 실행하고, 다 돌면 '완료' 포트로 이어갑니다. 반복 흐름의 마지막 노드는 반복 노드로 다시 이어 주세요(노드 아래 '↺ 반복으로'). 반복 흐름에서 만든 메시지는 모든 반복의 결과가 모여 '완료' 쪽으로 넘어갑니다."
+                : "반복마다 지금 행 하나가 이 메시지에 담깁니다. '반복' 흐름의 노드에서 IN 으로 이 메시지를 고르세요.";
+        }
+        return direction === 'in' ? '목록에서 고르거나 직접 입력하세요.' : '결과를 담을 메시지ID 입니다. 다음 노드에서 이 메시지를 고를 수 있습니다.';
+    }
+
+    function onDrawerMessageTypeChange(direction, type) {
+        const node = activeNodeId && getNode(activeNodeId);
+        if (!node) return;
+
+        node[direction === 'in' ? 'requestMessageType' : 'responseMessageType'] = type;
+        renderDrawerMessage(node, direction);
+        updateStepItemView(node.nodeId);
+        if (type === 'SELECT') {
+            setTimeout(() => $(`#drawerMessage-${direction} input`).trigger('focus'), 0);
+        }
+    }
+
+    // ---- 메시지 고르기 (입력 + 목록) ----
+
+    function openMessageMenu(direction) {
+        $(`#drawerMessage-${direction} .wf-combo`).addClass('open');
+        renderMessageMenu(direction);
+    }
+
+    function closeMessageMenu(direction) {
+        $(`#drawerMessage-${direction} .wf-combo`).removeClass('open');
+    }
+
+    function renderMessageMenu(direction) {
+        const node = activeNodeId && getNode(activeNodeId);
+        const $menu = $(`#drawerMessage-${direction} .wf-combo-menu`).empty();
+        if (!node) return;
+
+        const current = ((direction === 'in' ? node.requestMessageId : node.responseMessageId) || '').trim();
+        const keyword = current.toLowerCase();
+        const all = messageCandidates(node, direction);
+        // 입력한 글자로 거르되, 이미 목록의 값 그대로면 전부 보여준다 (다른 메시지로 바꾸기 쉽게)
+        const exact = all.some(item => item.id === current);
+        const items = (!keyword || exact) ? all : all.filter(item => item.id.toLowerCase().includes(keyword) || (item.source || '').toLowerCase().includes(keyword));
+
+        if (items.length === 0) {
+            $menu.append($('<div class="wf-combo-empty"></div>').text(all.length
+                ? '맞는 메시지가 없습니다. 입력한 이름 그대로 씁니다.'
+                : (direction === 'in' ? '앞 노드가 만든 메시지가 없습니다. 메시지ID 를 직접 입력하세요.' : '메시지ID 를 입력하세요.')));
+            return;
+        }
+
+        let group = null;
+        items.forEach(function(item, index) {
+            if (item.group !== group) {
+                group = item.group;
+                $menu.append($('<div class="wf-combo-group"></div>').text(group));
+            }
+            const $item = $('<div class="wf-combo-item"><span class="wf-combo-id"></span><span class="wf-combo-source"></span></div>')
+                .attr('data-value', item.id)
+                .toggleClass('is-current', item.id === current)
+                .toggleClass('active', index === 0 && !exact && !!keyword);
+            $item.find('.wf-combo-id').text(item.id);
+            $item.find('.wf-combo-source').text(item.source || '');
+            // blur 보다 먼저 고르도록 mousedown 에서 처리한다
+            $item.on('mousedown', function(e) {
+                e.preventDefault();
+                pickMessage(direction, item.id);
+            });
+            $menu.append($item);
+        });
+    }
+
+    function pickMessage(direction, id) {
+        $(`#drawerMessage-${direction} input`).val(id);
+        onDrawerFieldChange(direction === 'in' ? 'requestMessageId' : 'responseMessageId', id);
+        closeMessageMenu(direction);
+    }
+
+    function onMessageInputKeydown(direction, e) {
+        const $menu = $(`#drawerMessage-${direction} .wf-combo-menu`);
+        const $items = $menu.find('.wf-combo-item');
+        const $active = $items.filter('.active');
+        let index = $items.index($active);
+
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!$(`#drawerMessage-${direction} .wf-combo`).hasClass('open')) {
+                openMessageMenu(direction);
+                return;
+            }
+            index = e.key === 'ArrowDown' ? Math.min($items.length - 1, index + 1) : Math.max(0, index - 1);
+            $items.removeClass('active').eq(index).addClass('active');
+            const el = $items.get(index);
+            if (el) el.scrollIntoView({block: 'nearest'});
+        }
+        else if (e.key === 'Enter') {
+            e.preventDefault();
+            if ($active.length) pickMessage(direction, $active.attr('data-value'));
+            else closeMessageMenu(direction);
+        }
+        else if (e.key === 'Escape') {
+            closeMessageMenu(direction);
+        }
     }
 
     function getFunctionTypeInfo(functionType) {
@@ -3647,6 +6081,12 @@
             if (targetNodeId) {
                 if (targetNodeId === node.nodeId) return;
 
+                const violation = connectViolation(node.nodeId, port, targetNodeId);
+                if (violation) {
+                    alert(violation);
+                    return;
+                }
+
                 connectNodes(node.nodeId, port, targetNodeId);
                 renderWorkflow();
                 return;
@@ -3685,10 +6125,25 @@
             const target = getNode(edge.targetNodeId);
 
             const from = portPoint(source, edgeKeyOf(edge));
+
+            if (isLoopBackEdge(edge)) {
+                svg.appendChild(createLoopBackEdgeElement(edge, from, target));
+                continue;
+            }
+
             const to = inPortPoint(target);
 
             svg.appendChild(createEdgeElement(edge, from, arrowTipPoint(target, to)));
         }
+
+        // 반복 포트가 비어 있는 반복 노드는 빈 고리를 그려 노드를 넣을 자리를 보여준다
+        nodeMap.forEach(function(node) {
+            if (!isLoopNode(node)) return;
+            const eachPort = {branchType: EDGE_EACH, branchId: null};
+            if (findEdgeByPort(node.nodeId, eachPort)) return;
+            const from = portPoint(node, portKey(node.nodeId, EDGE_EACH, null));
+            svg.appendChild(createEmptyLoopLaneElement(node, from));
+        });
     }
 
     // 화살표 크기와, 화살표 끝과 입력포트 원 사이의 여백.
@@ -3775,9 +6230,148 @@
         group.appendChild(createSvgPath('wf-edge-line', d));
         group.appendChild(createSvgPath('wf-edge-arrow',
             `M ${tip.x} ${tip.y} L ${tip.x - ARROW_HALF_WIDTH} ${tip.y - ARROW_LENGTH} L ${tip.x + ARROW_HALF_WIDTH} ${tip.y - ARROW_LENGTH} Z`));
-        group.appendChild(createEdgeRemoveButton(edge, edgeMidPoint(from, to)));
+
+        // 반복 흐름 안의 연결선이면 + 를 늘 보여준다
+        const loop = enclosingLoopOf(edge.targetNodeId);
+        if (loop && (loopBodyNodeIds(loop.nodeId).has(edge.sourceNodeId) || edge.sourceNodeId === loop.nodeId)) {
+            group.classList.add('is-loop-lane');
+        }
+
+        const mid = edgeMidPoint(from, to);
+        group.appendChild(createEdgeInsertButton(edge, {x: mid.x - 12, y: mid.y}));
+        group.appendChild(createEdgeRemoveButton(edge, {x: mid.x + 12, y: mid.y}));
 
         return group;
+    }
+
+    /**
+     * 되돌아가는 선: 마지막 노드의 포트에서 아래로 조금 내려간 뒤, 반복 노드 오른쪽 바깥으로 돌아 올라가 반복 노드 오른쪽 가운데로 들어간다.
+     * 다른 노드를 가로지르지 않도록 노드들 오른쪽으로 크게 돈다.
+     */
+    // 반복 노드로 되돌아오는 고리의 모양 (되돌아가는 선, 빈 반복 흐름 자리 공통)
+    function loopLaneGeometry(from, loop) {
+        const loopEl = document.querySelector(`.wf-node[data-node-id="${loop.nodeId}"]`);
+        const loopHeight = loopEl ? loopEl.getBoundingClientRect().height / viewScale : NODE_HEIGHT;
+        const tip = {x: loop.x + NODE_WIDTH + 2, y: loop.y + Math.min(loopHeight / 2, 70)};
+
+        // 반복 흐름 노드들의 오른쪽 끝보다 더 오른쪽으로 돈다
+        let right = Math.max(loop.x + NODE_WIDTH, from.x);
+        loopBodyNodeIds(loop.nodeId).forEach(function(nodeId) {
+            const bodyNode = getNode(nodeId);
+            if (bodyNode) right = Math.max(right, bodyNode.x + NODE_WIDTH);
+        });
+        right += 36;
+
+        const r = 12;
+        const down = from.y + 26;
+        const shaftEnd = tip.x + ARROW_LENGTH - 1;
+        const d = [
+            `M ${from.x} ${from.y}`,
+            `L ${from.x} ${down - r}`,
+            `Q ${from.x} ${down} ${from.x + r} ${down}`,
+            `L ${right - r} ${down}`,
+            `Q ${right} ${down} ${right} ${down - r}`,
+            `L ${right} ${tip.y + r}`,
+            `Q ${right} ${tip.y} ${right - r} ${tip.y}`,
+            `L ${shaftEnd} ${tip.y}`
+        ].join(' ');
+        const arrow = `M ${tip.x} ${tip.y} L ${tip.x + ARROW_LENGTH} ${tip.y - ARROW_HALF_WIDTH} L ${tip.x + ARROW_LENGTH} ${tip.y + ARROW_HALF_WIDTH} Z`;
+
+        return {d, arrow, tip, right, down, shaftEnd};
+    }
+
+    // 아직 노드가 없는 반복 흐름: 반복 포트에서 반복 노드로 돌아오는 빈 고리와 "+ 노드 추가"
+    function createEmptyLoopLaneElement(loop, from) {
+        const lane = loopLaneGeometry(from, loop);
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('class', 'wf-loop-empty');
+        group.appendChild(createSvgPath('wf-edge-line', lane.d));
+        group.appendChild(createSvgPath('wf-edge-arrow', lane.arrow));
+
+        const add = document.createElementNS(SVG_NS, 'g');
+        add.setAttribute('class', 'wf-loop-empty-add');
+        add.setAttribute('transform', `translate(${(from.x + lane.right) / 2}, ${lane.down})`);
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', '-44');
+        rect.setAttribute('y', '-11');
+        rect.setAttribute('width', '88');
+        rect.setAttribute('height', '22');
+        rect.setAttribute('rx', '11');
+        const text = document.createElementNS(SVG_NS, 'text');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dy', '4');
+        text.textContent = '+ 반복할 노드';
+        add.appendChild(rect);
+        add.appendChild(text);
+        add.addEventListener('mousedown', e => e.stopPropagation());
+        add.addEventListener('click', function(e) {
+            e.stopPropagation();
+            addNodeFromPort(loop, {branchType: EDGE_EACH, branchId: null}, null);
+        });
+        group.appendChild(add);
+        return group;
+    }
+
+    function createLoopBackEdgeElement(edge, from, loop) {
+        const lane = loopLaneGeometry(from, loop);
+        const {tip, right, down, shaftEnd, d} = lane;
+
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('class', 'wf-edge is-loop-back');
+        group.appendChild(createSvgPath('wf-edge-hit', d));
+        group.appendChild(createSvgPath('wf-edge-line', d));
+        group.appendChild(createSvgPath('wf-edge-arrow', lane.arrow));
+
+        // 오른쪽 세로선 가운데에 "다음 행 ↺" 표시
+        const labelY = (down + tip.y) / 2;
+        const label = document.createElementNS(SVG_NS, 'g');
+        label.setAttribute('class', 'wf-edge-loop-label');
+        label.setAttribute('transform', `translate(${right}, ${labelY})`);
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', '-30');
+        rect.setAttribute('y', '-9');
+        rect.setAttribute('width', '60');
+        rect.setAttribute('height', '18');
+        rect.setAttribute('rx', '9');
+        const text = document.createElementNS(SVG_NS, 'text');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dy', '3.5');
+        text.textContent = '다음 행 ↺';
+        label.appendChild(rect);
+        label.appendChild(text);
+        group.appendChild(label);
+
+        group.classList.add('is-loop-lane');
+        // 마지막 노드와 반복 노드 사이에 노드를 끼워 넣는 + 는 아래쪽 가로선 가운데에 둔다
+        group.appendChild(createEdgeInsertButton(edge, {x: (from.x + right) / 2, y: down}));
+        group.appendChild(createEdgeRemoveButton(edge, {x: (right + shaftEnd) / 2, y: tip.y}));
+        return group;
+    }
+
+    function createEdgeInsertButton(edge, point) {
+        const button = document.createElementNS(SVG_NS, 'g');
+        button.setAttribute('class', 'wf-edge-insert');
+        button.setAttribute('transform', `translate(${point.x}, ${point.y})`);
+
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = '사이에 노드 추가';
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('r', '9');
+        const plus = document.createElementNS(SVG_NS, 'path');
+        plus.setAttribute('d', 'M -4 0 L 4 0 M 0 -4 L 0 4');
+        plus.setAttribute('fill', 'none');
+
+        button.appendChild(title);
+        button.appendChild(circle);
+        button.appendChild(plus);
+
+        button.addEventListener('mousedown', e => e.stopPropagation());
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            insertNodeOnEdge(edge);
+        });
+
+        return button;
     }
 
     function createEdgeRemoveButton(edge, point) {
@@ -3828,12 +6422,32 @@
             ? {x:Math.round(dropPoint.x - NODE_WIDTH / 2), y:Math.round(dropPoint.y)}
             : emptyPositionBelow(sourceNode);
 
+        // 반복 포트나 반복 흐름 안에서 만들면, 새 노드의 끝을 반복 노드로 이어 반복 흐름이 닫힌 채로 둔다
+        const loop = loopReturnTargetFor(sourceNode, port);
+
         openFunctionTypeModal(null, function(selectedCode) {
-            createAndOpenNode(selectedCode, position, sourceNode.nodeId, port);
+            createAndOpenNode(selectedCode, position, sourceNode.nodeId, port, loop ? loop.nodeId : null);
         });
     }
 
-    function createAndOpenNode(functionType, position, sourceNodeId, port) {
+    // 연결선 사이에 노드를 끼워 넣는다: 앞 노드 -> 새 노드 -> 뒤 노드
+    function insertNodeOnEdge(edge) {
+        const source = getNode(edge.sourceNodeId);
+        if (!source) return;
+
+        const port = {branchType: edge.branchType, branchId: edge.branchId || null};
+        const position = emptyPositionBelow(source);
+
+        openFunctionTypeModal(null, function(selectedCode) {
+            disconnectEdge(edge);
+            createAndOpenNode(selectedCode, position, source.nodeId, port, edge.targetNodeId);
+        });
+    }
+
+    /**
+     * @param thenTargetId 있으면 새 노드의 다음(조건분기는 else, 반복은 완료) 포트를 이 노드로 잇는다 (사이에 끼워 넣기, 반복 흐름 닫기)
+     */
+    function createAndOpenNode(functionType, position, sourceNodeId, port, thenTargetId) {
         const nodeId = createNodeId();
         const node = createNode(nodeId, functionType);
 
@@ -3847,6 +6461,13 @@
 
         if (sourceNodeId && port) {
             connectNodes(sourceNodeId, port, nodeId);
+        }
+
+        if (thenTargetId && nodeMap.has(thenTargetId)) {
+            const nextPort = passThroughPortOf(node);
+            if (nextPort) {
+                connectNodes(nodeId, nextPort, thenTargetId);
+            }
         }
 
         renderWorkflow();
@@ -3955,18 +6576,20 @@
         const isPlugin = node.functionType === PLUGIN_TYPE;
         const isWorkflowCall = node.functionType === WORKFLOW_CALL_TYPE;
 
-        $("#drawerTitle").text(isCondition ? '조건분기 설정' : (isErrorMessage ? '에러메시지 설정' : '노드 설정'));
+        const isLoop = node.functionType === LOOP_TYPE;
+        $("#drawerTitle").text(isCondition ? '조건분기 설정' : (isErrorMessage ? '에러메시지 설정' : (isLoop ? '반복 설정' : '노드 설정')));
+        // 반복 노드는 IN/OUT 의 뜻이 달라 제목도 바꾼다
+        $("#drawerMessage-in .wf-msg-title").text(isLoop ? '반복할 메시지' : '받는 메시지');
+        $("#drawerMessage-out .wf-msg-title").text(isLoop ? '지금 행을 담을 메시지' : '내보내는 메시지');
         $("#drawerTypeChip img").attr('src', info.icon || '');
         $("#drawerTypeChip span[name='chip-name']").text(info.name || '유형 선택');
         $("#drawerFunctionName").val(node.functionName || '');
-        $("#drawerRequestMessageId").val(node.requestMessageId || '');
-        $("#drawerResponseMessageId").val(node.responseMessageId || '');
 
         // 조건분기는 실행할 기능도, 내보낼 메시지도 없다.
         // 에러메시지는 거기에 더해 읽을 요청메시지도 없다. 응답 내용은 contents 에 적은 메시지ID로 고른다.
         // 플러그인 노드는 기능코드(=pluginPath)를 직접 치지 않고 플러그인과 pluginPath 를 골라서 정한다.
         // 워크플로우 실행 노드는 실행할 워크플로우를 목록에서 고르고, 메시지 저장소를 통째로 주고받아 메시지ID 가 없다.
-        $("#drawerFunctionNameField").toggle(!isCondition && !isErrorMessage && !isPlugin && !isWorkflowCall);
+        $("#drawerFunctionNameField").toggle(!isCondition && !isErrorMessage && !isPlugin && !isWorkflowCall && !isLoop);
         $("#drawerPluginField").toggle(isPlugin);
         if (isPlugin) {
             renderDrawerPluginFields(node);
@@ -3975,9 +6598,12 @@
         if (isWorkflowCall) {
             renderDrawerWorkflowFields(node);
         }
-        $("#drawerMessageFields").toggle(!isErrorMessage && !isWorkflowCall);
-        $("#drawerResponseMessageField").toggle(!isCondition);
-        $("#drawerFunctionSettingButton").toggle(!isCondition && !isErrorMessage && !isWorkflowCall);
+        // IN/OUT 메시지: 노드 종류마다 쓸 수 있는 유형만 보여준다 (MESSAGE_POLICY)
+        if (node.functionType) {
+            renderDrawerMessage(node, 'in');
+            renderDrawerMessage(node, 'out');
+        }
+        $("#drawerFunctionSettingButton").toggle(!isCondition && !isErrorMessage && !isWorkflowCall && !isLoop);
         $("#drawerConditionField").toggle(isCondition);
         $("#drawerErrorResponseField").toggle(isErrorMessage);
 
@@ -4103,8 +6729,99 @@
         const node = getNode(activeNodeId);
         if (!node) return;
 
-        node[field] = value;
+        if (field === 'functionName') {
+            setFunctionName(node, value);
+        }
+        else if (field === 'requestMessageId' && isLoopNode(node)) {
+            // 반복할 메시지를 고르면, 지금 행 메시지ID 가 비어 있거나 자동으로 채운 값일 때 따라서 채운다
+            const previousItemId = suggestedLoopItemId(node.requestMessageId);
+            node.requestMessageId = value;
+            const currentItemId = (node.responseMessageId || '').trim();
+            if (!currentItemId || currentItemId === previousItemId) {
+                node.responseMessageId = suggestedLoopItemId(value);
+                $("#drawerResponseMessageId").val(node.responseMessageId);
+            }
+        }
+        else {
+            node[field] = value;
+        }
         updateStepItemView(activeNodeId);
+    }
+
+    /**
+     * 기능명에서 메시지ID 를 만든다. 스네이크(EMP_LIST, emp_list, Q001)면 _PARAM / _RESULT (소문자 이름이면 _param / _result),
+     * 카멜(empList, EmpList)이면 Param / Result 를 붙인다. 카멜 이름이 동사로 시작하면(selectEmployee) 동사는 떼고 붙인다(employeeParam).
+     */
+    function suggestedMessageId(functionName, direction) {
+        const name = (functionName || '').trim();
+        if (!name) return '';
+
+        const hasLower = /[a-z]/.test(name);
+        const hasUpper = /[A-Z]/.test(name);
+        const isSnake = name.includes('_') || !hasLower || (hasLower && !hasUpper && /\d/.test(name));
+        const suffix = direction === 'in' ? 'Param' : 'Result';
+
+        if (isSnake) {
+            const snakeSuffix = '_' + suffix.toUpperCase();
+            return name + (hasLower && !hasUpper ? snakeSuffix.toLowerCase() : snakeSuffix);
+        }
+        return stripLeadingVerb(name) + suffix;
+    }
+
+    // 카멜 기능명 앞의 동사. 이 목록에 있는 단어로 시작하고 뒤에 대문자로 시작하는 단어가 이어질 때만 뗀다 (employeeList 는 그대로)
+    const CAMEL_VERBS = ['select', 'get', 'find', 'search', 'list', 'fetch', 'load', 'read', 'query', 'retrieve', 'inquire', 'view',
+        'insert', 'add', 'create', 'save', 'register', 'regist', 'reg', 'upsert', 'merge',
+        'update', 'modify', 'mod', 'edit', 'change', 'set', 'put', 'patch',
+        'delete', 'del', 'remove',
+        'send', 'notify', 'check', 'validate', 'verify', 'process', 'proc', 'call', 'execute', 'exec', 'run', 'do', 'make',
+        'upload', 'download', 'count', 'calc', 'calculate', 'approve', 'reject', 'cancel', 'confirm', 'convert', 'transform',
+        'import', 'export', 'sync', 'post'];
+
+    function stripLeadingVerb(name) {
+        const matched = /^([a-z]+)([A-Z].*)$/.exec(name);
+        if (!matched || !CAMEL_VERBS.includes(matched[1])) return name;
+        const rest = matched[2];
+        return rest.charAt(0).toLowerCase() + rest.slice(1);
+    }
+
+    /**
+     * 기능명을 바꾸면서, 메시지선택인 IN/OUT 메시지ID 가 비어 있거나 이전 기능명으로 자동으로 채운 값이면 새 기능명으로 다시 채운다.
+     * 사용자가 직접 입력한 메시지ID 는 건드리지 않는다.
+     */
+    function setFunctionName(node, functionName) {
+        const previous = node.functionName;
+        node.functionName = functionName;
+
+        // 주의: 대괄호 두 개를 붙여 쓰면 Thymeleaf 가 인라인 표현식으로 해석해 화면 렌더링이 깨진다
+        const targets = [
+            {direction: 'in', field: 'requestMessageId', inputId: '#drawerRequestMessageId'},
+            {direction: 'out', field: 'responseMessageId', inputId: '#drawerResponseMessageId'}
+        ];
+        targets.forEach(function({direction, field, inputId}) {
+            if (messageTypeOf(node, direction) !== 'SELECT') return;
+
+            const current = (node[field] || '').trim();
+            if (current && current !== suggestedMessageId(previous, direction)) return;
+
+            node[field] = suggestedMessageId(functionName, direction);
+            if (activeNodeId === node.nodeId) {
+                $(inputId).val(node[field]);
+            }
+        });
+    }
+
+    /**
+     * 반복 노드의 지금 행 메시지ID. 반복할 메시지ID 에서 끝의 Result/Param(_RESULT/_PARAM) 을 떼고 Item(_ITEM) 을 붙인다.
+     */
+    function suggestedLoopItemId(messageId) {
+        const name = (messageId || '').trim();
+        if (!name) return '';
+        if (name.includes('_') || !/[a-z]/.test(name) || (/[a-z]/.test(name) && !/[A-Z]/.test(name) && /\d/.test(name))) {
+            const base = name.replace(/_(RESULT|PARAM|LIST|result|param|list)$/, '');
+            const lower = /[a-z]/.test(base) && !/[A-Z]/.test(base);
+            return base + (lower ? '_item' : '_ITEM');
+        }
+        return name.replace(/(Result|Param|List)$/, '') + 'Item';
     }
 
     function changeActiveNodeFunctionType() {
@@ -4132,6 +6849,9 @@
             node.functionType = selectedCode;
             node.conditions = [];
             node.errorResponse = null;
+            // 새 종류에서 쓸 수 없는 메시지 유형이면 그 종류의 기본값으로 돌아간다
+            node.requestMessageType = messageTypeOf(node, 'in');
+            node.responseMessageType = messageTypeOf(node, 'out');
 
             if (selectedCode === CONDITION_TYPE) {
                 resetConditions(node);
@@ -4208,6 +6928,9 @@
         }
         else if(type === 'REST_CLIENT') {
             App.modalPopup.open(`/${APPLICATION_ID}/console/workflow-restclient`,{title:'Rest Client 설정',size:"modal-fullscreen-md",height:"92vh",messageId:'FUNC_REQUEST'},{functionName:functionName});
+        }
+        else if(type === CODE_TYPE) {
+            App.modalPopup.open(`/${APPLICATION_ID}/console/workflow-code`,{title:'코드 설정',size:"modal-fullscreen-md",height:"92vh",messageId:'FUNC_REQUEST'},{functionName:functionName});
         }
         else if(type === 'MESSAGE_PROCESSOR') {
             App.modalPopup.open(`/${APPLICATION_ID}/console/workflow-message`,{title:'메시지 처리 설정',size:"modal-fullscreen-md",height:"92vh",messageId:'FUNC_REQUEST'},{functionName:functionName});
@@ -4299,8 +7022,8 @@
                             </button>
                         </div>
                         <div class="wf-field" id="drawerFunctionNameField">
-                            <label>기능코드</label>
-                            <input type="text" id="drawerFunctionName" class="form-control form-control-sm" placeholder="기능코드 입력" autocomplete="off" oninput="onDrawerFieldChange('functionName', this.value)">
+                            <label>기능명</label>
+                            <input type="text" id="drawerFunctionName" class="form-control form-control-sm" placeholder="기능명 입력" autocomplete="off" oninput="onDrawerFieldChange('functionName', this.value)">
                         </div>
                         <div class="wf-field" id="drawerPluginField" style="display:none;">
                             <label>플러그인<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">요청메시지(IN) 행 전체를 플러그인에 넘기고, 플러그인이 돌려준 행을 응답메시지(OUT)에 담습니다. 플러그인과 pluginPath 는 [상세 설정 열기] 의 플러그인 관리에서 등록합니다.</span></span></label>
@@ -4314,14 +7037,39 @@
                             <select id="drawerWorkflowCode" class="form-control form-control-sm" onchange="onDrawerWorkflowChange()"></select>
                             <div class="wf-field-help" id="drawerWorkflowNote" style="display:none;color:#dc2626;"></div>
                         </div>
-                        <div class="wf-field-row" id="drawerMessageFields">
-                            <div class="wf-field">
-                                <label>요청메시지ID (IN)</label>
-                                <input type="text" id="drawerRequestMessageId" class="form-control form-control-sm" placeholder="요청메시지ID" autocomplete="off" oninput="onDrawerFieldChange('requestMessageId', this.value)">
+                        <div class="wf-field" id="drawerMessageFields">
+                            <label>메시지<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content"><b>메시지없음</b>: IN 은 빈 메시지로 실행하고, OUT 은 결과를 저장하지 않습니다.<br><b>메시지선택</b>: 메시지ID 하나를 읽고 씁니다. 입력칸을 누르면 앞 노드가 만든 메시지를 고를 수 있습니다.<br><b>모든메시지</b>: 메시지 저장소 전체를 넘기거나, 돌려준 객체의 키마다 저장합니다.<br>노드 종류마다 쓸 수 있는 유형이 정해져 있습니다.</span></span></label>
+                            <div class="wf-msg-block" id="drawerMessage-in">
+                                <div class="wf-msg-head">
+                                    <span class="step-message-type message-in">IN</span>
+                                    <span class="wf-msg-title">받는 메시지</span>
+                                    <span class="wf-msg-fixed"></span>
+                                </div>
+                                <div class="wf-msg-types"></div>
+                                <div class="wf-combo" style="margin-bottom:6px;">
+                                    <input type="text" id="drawerRequestMessageId" class="form-control form-control-sm" placeholder="메시지 고르기 또는 입력" autocomplete="off" spellcheck="false"
+                                           onfocus="openMessageMenu('in')" onblur="closeMessageMenu('in')" onkeydown="onMessageInputKeydown('in', event)"
+                                           oninput="onDrawerFieldChange('requestMessageId', this.value); openMessageMenu('in')">
+                                    <i class="fas fa-chevron-down wf-combo-caret"></i>
+                                    <div class="wf-combo-menu"></div>
+                                </div>
+                                <div class="wf-msg-help"></div>
                             </div>
-                            <div class="wf-field" id="drawerResponseMessageField">
-                                <label>응답메시지ID (OUT)</label>
-                                <input type="text" id="drawerResponseMessageId" class="form-control form-control-sm" placeholder="응답메시지ID" autocomplete="off" oninput="onDrawerFieldChange('responseMessageId', this.value)">
+                            <div class="wf-msg-block" id="drawerMessage-out">
+                                <div class="wf-msg-head">
+                                    <span class="step-message-type message-out">OUT</span>
+                                    <span class="wf-msg-title">내보내는 메시지</span>
+                                    <span class="wf-msg-fixed"></span>
+                                </div>
+                                <div class="wf-msg-types"></div>
+                                <div class="wf-combo" style="margin-bottom:6px;">
+                                    <input type="text" id="drawerResponseMessageId" class="form-control form-control-sm" placeholder="결과를 담을 메시지ID" autocomplete="off" spellcheck="false"
+                                           onfocus="openMessageMenu('out')" onblur="closeMessageMenu('out')" onkeydown="onMessageInputKeydown('out', event)"
+                                           oninput="onDrawerFieldChange('responseMessageId', this.value); openMessageMenu('out')">
+                                    <i class="fas fa-chevron-down wf-combo-caret"></i>
+                                    <div class="wf-combo-menu"></div>
+                                </div>
+                                <div class="wf-msg-help"></div>
                             </div>
                         </div>
                         <div class="wf-field" id="drawerConditionField" style="display:none;">
@@ -4414,36 +7162,53 @@
                 </aside>
 
                 <!-- Execute -->
-                <aside class="wf-node-drawer wf-drawer-wide" id="executeDrawer">
-                    <div class="wf-drawer-header">
-                        <span class="wf-drawer-title"><i class="fas fa-play"></i> 워크플로우 실행</span>
-                        <button type="button" class="wf-drawer-close" onclick="closeSidePanels()">&times;</button>
-                    </div>
-                    <div class="wf-drawer-body wf-execute-body">
-                        <div class="wf-execute-request">
-                            <div class="wf-section-label">
-                                요청 메시지
-                                <button type="button" class="btn btn-default btn-sm" onclick="addExecuteRow()">
-                                    <i class="fas fa-plus"></i> 행 추가
-                                </button>
-                            </div>
-                            <div id="executeRows"></div>
-                            <div class="wf-execute-run">
-                                <span class="wf-execute-target" id="executeTarget"></span>
-                                <button type="button" class="btn btn-success btn-sm" id="executeButton" onclick="execute()">
-                                    <i class="fas fa-play"></i> 실행
-                                </button>
-                            </div>
+                <aside class="wf-node-drawer" id="executeDrawer">
+                    <div class="wf-run-header">
+                        <div class="wf-run-header-title">
+                            <strong>워크플로우 실행</strong>
+                            <span class="wf-run-target" id="executeTarget"></span>
                         </div>
-                        <div class="wf-log">
-                            <div class="wf-log-toolbar">
-                                <span class="wf-log-toolbar-title"><i class="fas fa-terminal"></i> 실행 결과</span>
-                                <span class="wf-log-toolbar-actions">
-                                    <button type="button" onclick="copyExecuteResult()" title="응답 JSON 복사"><i class="fas fa-copy"></i> 복사</button>
+                        <button type="button" class="wf-run-icon-btn" id="executeExpandButton" onclick="toggleExecuteExpand()" title="넓게 보기"><i class="fas fa-expand-alt"></i></button>
+                        <button type="button" class="wf-run-icon-btn" onclick="closeSidePanels()" title="닫기"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="wf-run-body">
+                        <div class="wf-run-request" id="executeRequest">
+                            <div class="wf-run-request-head">
+                                <button type="button" class="wf-run-request-toggle" onclick="toggleExecuteRequest()">
+                                    <i class="fas fa-chevron-down"></i> 요청 메시지
+                                </button>
+                                <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">워크플로우에 넘길 메시지입니다. <code>{ 메시지ID: [ { 컬럼: 값 } ] }</code> 모양으로 보내며, 노드가 IN 으로 고른 메시지ID 와 같아야 그 노드가 읽습니다.<br>폼에서는 값이 모두 글자로 가고, 숫자·true/false·중첩 값은 JSON 에서 넣으세요. 마지막으로 실행한 요청은 이 브라우저에 기억됩니다.</span></span>
+                                <span class="wf-run-count" id="executeMessageCount"></span>
+                                <span class="wf-segmented" id="executeModeSwitch">
+                                    <button type="button" data-mode="form" onclick="setExecuteMode('form')">폼</button>
+                                    <button type="button" data-mode="json" onclick="setExecuteMode('json')">JSON</button>
                                 </span>
                             </div>
-                            <div class="wf-result-summary" id="executeResultSummary"></div>
-                            <div class="wf-log-body" id="executeResultJson"></div>
+                            <div class="wf-run-request-body">
+                                <div id="executeForm"></div>
+                                <div class="wf-run-json-wrap" id="executeJsonWrap" style="display:none;">
+                                    <textarea id="executeJsonEditor"></textarea>
+                                    <div class="wf-run-json-error" id="executeJsonError" style="display:none;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wf-run-bar">
+                            <span class="wf-run-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 로 실행</span>
+                            <button type="button" class="wf-run-button" id="executeButton" onclick="execute()"><i class="fas fa-play"></i> 실행</button>
+                        </div>
+                        <div class="wf-run-resizer" id="executeResizer" onmousedown="startExecuteResize(event)" title="끌어서 높이 조절"></div>
+                        <div class="wf-run-result">
+                            <div id="executeResultSummary"></div>
+                            <div class="wf-run-tabs" id="runTabs">
+                                <button type="button" data-tab="nodes" onclick="setRunTab('nodes')">노드 실행<span class="wf-run-tab-count" id="runTabNodeCount"></span></button>
+                                <button type="button" data-tab="response" onclick="setRunTab('response')">응답</button>
+                                <button type="button" data-tab="history" onclick="setRunTab('history')">실행 기록</button>
+                                <span class="wf-run-tabs-actions">
+                                    <button type="button" class="wf-run-icon-btn" id="runClearButton" onclick="clearRunTrace()" title="결과와 캔버스 표시 지우기" style="display:none;"><i class="fas fa-eraser"></i></button>
+                                    <button type="button" class="wf-run-icon-btn" onclick="copyExecuteResult()" title="지금 탭의 내용을 JSON 으로 복사"><i class="fas fa-copy"></i></button>
+                                </span>
+                            </div>
+                            <div class="wf-run-content" id="executeResultJson"></div>
                         </div>
                     </div>
                 </aside>

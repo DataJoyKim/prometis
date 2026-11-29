@@ -4,7 +4,10 @@ import com.prometis.appbuilder.app.view.log.ViewAccessLog;
 import com.prometis.appbuilder.app.view.log.ViewAccessLogRepository;
 import com.prometis.appbuilder.app.view.log.ViewAccessResult;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLog;
+import com.prometis.appbuilder.app.workflow.log.NodeExecutionResult;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLog;
+import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -25,9 +28,11 @@ class LogCleanupServiceTest {
     private WorkflowExecutionLogRepository workflowExecutionLogRepository;
     @Autowired
     private ViewAccessLogRepository viewAccessLogRepository;
+    @Autowired
+    private WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
 
     private LogCleanupService service(Integer retentionDays) {
-        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, new LogProperties(retentionDays));
+        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, workflowNodeExecutionLogRepository, new LogProperties(retentionDays));
     }
 
     private void logsOn(LocalDate date) {
@@ -38,6 +43,10 @@ class LogCleanupServiceTest {
         viewAccessLogRepository.save(ViewAccessLog.builder()
                 .applicationId("ehr").objectCode("emp").accessResult(ViewAccessResult.ALLOWED)
                 .accessedAt(date.atTime(12, 0)).accessedDate(date)
+                .build());
+        workflowNodeExecutionLogRepository.save(WorkflowNodeExecutionLog.builder()
+                .applicationId("ehr").executionId("exec-" + date).seq(1).nodeId("n1").resultType(NodeExecutionResult.SUCCESS)
+                .startedAt(date.atTime(12, 0)).executedDate(date)
                 .build());
     }
 
@@ -53,6 +62,8 @@ class LogCleanupServiceTest {
         assertEquals(TODAY.minusDays(2), result.keepFrom());
         assertEquals(2, result.workflowLogs());
         assertEquals(2, result.viewLogs());
+        assertEquals(2, result.nodeLogs());
+        assertEquals(2, workflowNodeExecutionLogRepository.count());
 
         List<LocalDate> left = workflowExecutionLogRepository.findAll().stream().map(WorkflowExecutionLog::getExecutedDate).sorted().toList();
         assertEquals(List.of(TODAY.minusDays(2), TODAY), left);
@@ -68,6 +79,7 @@ class LogCleanupServiceTest {
         assertNull(result.keepFrom());
         assertEquals(1, workflowExecutionLogRepository.count());
         assertEquals(1, viewAccessLogRepository.count());
+        assertEquals(1, workflowNodeExecutionLogRepository.count());
     }
 
     @Test

@@ -9,12 +9,15 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface WorkflowExecutionLogRepository extends JpaRepository<WorkflowExecutionLog, Long>, JpaSpecificationExecutor<WorkflowExecutionLog> {
     // 보관 기간 정리(LogCleanupService). 한 문장으로 지우므로 엔티티를 읽어 오지 않는다
     @Modifying
     @Query("delete from WorkflowExecutionLog l where l.executedDate < :before")
     int deleteByDateBefore(@Param("before") LocalDate before);
+
+    Optional<WorkflowExecutionLog> findFirstByApplicationIdAndExecutionId(String applicationId, String executionId);
 
     // [executedDate, resultType, count]
     @Query("select l.executedDate, l.resultType, count(l) from WorkflowExecutionLog l " +

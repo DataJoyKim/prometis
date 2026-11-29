@@ -105,7 +105,7 @@
 </style>
 </th:block>
 <script th:fragment="script">
-    // 미리보기/배포는 GitHub 를 여러 번 부르므로 기본 10초로는 모자랄 수 있다
+    // 비교/배포는 GitHub 를 여러 번 부르므로 기본 10초로는 모자랄 수 있다
     httpClient.timeout = 180000;
 
     const DEPLOY_API = `/${APPLICATION_ID}/console/api/deploy`;
@@ -121,7 +121,7 @@
     let SELECTED_FILE_KEY = null;
     // 접은 메타데이터 묶음 (kind/id)
     const COLLAPSED_GROUPS = new Set();
-    // 배포할 메타데이터 (kind/id). 미리보기할 때마다 전부 고른 상태로 시작한다
+    // 배포할 메타데이터 (kind/id). 비교할 때마다 전부 고른 상태로 시작한다
     const CHECKED_KEYS = new Set();
 
     $(document).ready(function() {
@@ -177,7 +177,7 @@
         updateImportButton();
     }
 
-    // ---- 미리보기 ----
+    // ---- 저장소와 비교 ----
 
     function requestBody() {
         return {
@@ -209,9 +209,9 @@
         const $list = $('#changeList').empty();
 
         if(!PREVIEW) {
-            $summary.append($('<span class="dp-help"></span>').text('[미리보기] 로 저장소의 DSL 과 이 애플리케이션의 메타데이터를 비교합니다.'));
+            $summary.append($('<span class="dp-help"></span>').text('[저장소와 비교] 로 저장소의 DSL 과 이 애플리케이션의 메타데이터를 비교합니다.'));
             renderIssues('#previewIssues', '#previewIssueCount', [], () => {});
-            $list.append(emptyBox('미리보기를 실행하세요.'));
+            $list.append(emptyBox('저장소와 비교를 실행하세요.'));
             renderEmptyViewer('#diffViewer', '#diffViewerPath', '왼쪽에서 파일을 선택하세요.');
             updateImportButton();
             return;
@@ -583,7 +583,7 @@
                     <datalist id="sourceApplications"></datalist>
                 </div>
                 <div class="dp-import-actions">
-                    <button type="button" class="dp-btn" id="btnPreview" onclick="preview()" disabled><i class="fas fa-search"></i>미리보기</button>
+                    <button type="button" class="dp-btn" id="btnPreview" onclick="preview()" disabled><i class="fas fa-exchange-alt"></i>저장소와 비교</button>
                     <button type="button" class="dp-btn dp-btn-primary" id="btnImport" onclick="importDsl()" disabled><i class="fas fa-rocket"></i><span>배포</span></button>
                 </div>
             </div>

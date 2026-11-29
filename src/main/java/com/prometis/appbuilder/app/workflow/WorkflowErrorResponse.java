@@ -46,7 +46,19 @@ public class WorkflowErrorResponse {
     private String contents;
 
     public ResponseMessage toResponseMessage(Map<String, List<Map<String, Object>>> messageStorage) {
-        return ResponseMessage.createErrorMessage(resolveStatus(status), code, message, resolveContents(messageStorage));
+        return toResponseMessage(messageStorage, null);
+    }
+
+    /**
+     * @param inMessageId 에러메시지 노드의 IN 메시지(메시지선택). 있으면 contents 의 메시지들보다 앞에 함께 담는다
+     */
+    public ResponseMessage toResponseMessage(Map<String, List<Map<String, Object>>> messageStorage, String inMessageId) {
+        Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
+        if(inMessageId != null && !inMessageId.isBlank()) {
+            result.put(inMessageId.trim(), messageStorage.getOrDefault(inMessageId.trim(), List.of()));
+        }
+        resolveContents(messageStorage).forEach(result::putIfAbsent);
+        return ResponseMessage.createErrorMessage(resolveStatus(status), code, message, result);
     }
 
     // 응답 HTTP 상태로 그대로 쓰이므로 에러 상태(4xx, 5xx)가 아니거나 알 수 없는 값이면 400 으로 보낸다.

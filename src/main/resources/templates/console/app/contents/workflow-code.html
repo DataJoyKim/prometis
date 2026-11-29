@@ -1,0 +1,741 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<style th:fragment="style">
+    /* 코드(CODE) 노드 상세 설정. 워크플로우 빌더의 [상세 설정 열기] 팝업으로 뜬다 (기능명 = 코드명) */
+    #wfcode-app {
+        height: 100vh;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        background: #f7f7f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #242323;
+    }
+
+    #wfcode-app .cf-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1px solid #e6e6e6;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* ---- 머리말: 코드명 / 화면노출명 / 저장 ---- */
+    #wfcode-app .cf-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #ebebeb;
+    }
+
+    #wfcode-app .cf-head img {
+        flex: 0 0 auto;
+        border-radius: 7px;
+    }
+
+    #wfcode-app .cf-field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    #wfcode-app .cf-field label {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        color: #8a8a8a;
+    }
+
+    #wfcode-app .cf-name {
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #242323;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 260px;
+        line-height: 30px;
+    }
+
+    #wfcode-app .cf-display {
+        width: 280px;
+        height: 30px;
+        border: 1px solid #e6e6e6;
+        border-radius: 7px;
+        padding: 0 10px;
+        font-size: 13px;
+        color: #242323;
+    }
+
+    #wfcode-app .cf-display:hover {
+        border-color: #c4c4c4;
+    }
+
+    #wfcode-app .cf-display:focus {
+        outline: none;
+        border-color: #a3a3a3;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+    }
+
+    #wfcode-app .cf-badges {
+        display: flex;
+        gap: 6px;
+        align-self: flex-end;
+        margin-bottom: 6px;
+    }
+
+    #wfcode-app .cf-badge {
+        display: none;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 1px 8px;
+        white-space: nowrap;
+    }
+
+    #wfcode-app .cf-badge.is-new { background: #e0f2fe; color: #0369a1; }
+    #wfcode-app .cf-badge.is-dirty { background: #fef3c7; color: #b45309; }
+    #wfcode-app .cf-badge.is-saved { background: #dcfce7; color: #15803d; }
+
+    #wfcode-app.is-new .cf-badge.is-new,
+    #wfcode-app.is-dirty .cf-badge.is-dirty,
+    #wfcode-app.is-saved .cf-badge.is-saved {
+        display: inline-block;
+    }
+
+    #wfcode-app .cf-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    #wfcode-app .cf-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #3a3939;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 7px 14px;
+        cursor: pointer;
+    }
+
+    #wfcode-app .cf-btn:hover {
+        border-color: #c4c4c4;
+        background: #f7f7f7;
+    }
+
+    #wfcode-app .cf-btn.is-danger:hover {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    #wfcode-app .cf-btn.is-primary {
+        border-color: #242323;
+        background: #242323;
+        color: #ffffff;
+    }
+
+    #wfcode-app .cf-btn.is-primary:hover {
+        background: #3a3939;
+    }
+
+    #wfcode-app .cf-btn:disabled {
+        opacity: .6;
+        cursor: progress;
+    }
+
+    /* ---- 본문: 왼쪽 편집기, 오른쪽 테스트 ---- */
+    #wfcode-app .cf-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+    }
+
+    #wfcode-app .cf-main {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #2b2b2b;
+    }
+
+    #wfcode-app .cf-main-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        background: #313335;
+        border-bottom: 1px solid #3c3f41;
+        font-size: 11.5px;
+        color: #a9b7c6;
+    }
+
+    #wfcode-app .cf-main-bar code {
+        color: #ffc66d;
+        background: transparent;
+        padding: 0;
+    }
+
+    #wfcode-app .cf-main-bar .help-icon {
+        background: #3c3f41;
+        color: #a9b7c6;
+        border-color: #4e5254;
+    }
+
+    #wfcode-app .cf-cursor {
+        margin-left: auto;
+        color: #808080;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #wfcode-app .cf-main .CodeMirror {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    #wfcode-app .cf-side {
+        flex: 0 0 380px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-left: 1px solid #ebebeb;
+        background: #fafafa;
+    }
+
+    #wfcode-app .cf-side-section {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 12px 14px;
+    }
+
+    #wfcode-app .cf-side-section + .cf-side-section {
+        border-top: 1px solid #ebebeb;
+    }
+
+    #wfcode-app .cf-side-section.is-result {
+        flex: 1 1 auto;
+    }
+
+    #wfcode-app .cf-side-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #242323;
+    }
+
+    #wfcode-app .cf-side-title .cf-btn {
+        margin-left: auto;
+        padding: 5px 12px;
+        font-size: 12px;
+    }
+
+    #wfcode-app .cf-side .CodeMirror {
+        height: 180px;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    #wfcode-app .cf-side .CodeMirror-focused {
+        border-color: #a3a3a3;
+        box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+    }
+
+    #wfcode-app .cf-side-help {
+        margin-top: 5px;
+        font-size: 11px;
+        color: #8a8a8a;
+        line-height: 1.5;
+    }
+
+    #wfcode-app .cf-side-help code {
+        font-size: 11px;
+        color: #3a3939;
+        background: #f2f2f2;
+        border-radius: 4px;
+        padding: 0 4px;
+    }
+
+    #wfcode-app .cf-result {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    #wfcode-app .cf-result-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    #wfcode-app .cf-result-status.is-success { color: #15803d; }
+    #wfcode-app .cf-result-status.is-error { color: #b91c1c; }
+    #wfcode-app .cf-result-status.is-pending { color: #b45309; }
+
+    #wfcode-app .cf-result-time {
+        margin-left: auto;
+        font-weight: 600;
+        color: #8a8a8a;
+    }
+
+    #wfcode-app .cf-result-error {
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    #wfcode-app .cf-code {
+        margin: 0;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid #ececec;
+        border-radius: 8px;
+        white-space: pre;
+        overflow: auto;
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: #242323;
+    }
+
+    #wfcode-app .cf-code .json-key { color: #0b5cad; }
+    #wfcode-app .cf-code .json-string { color: #0f7b4b; }
+    #wfcode-app .cf-code .json-number { color: #b45309; }
+    #wfcode-app .cf-code .json-boolean { color: #9333ea; }
+    #wfcode-app .cf-code .json-null { color: #8a8a8a; }
+
+    #wfcode-app .cf-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        padding: 32px 18px;
+        color: #8a8a8a;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    #wfcode-app .cf-empty i {
+        font-size: 22px;
+        color: #c4c4c4;
+    }
+
+    #wfcode-app .cf-empty b {
+        color: #3a3939;
+        font-size: 13px;
+    }
+
+    /* ---- 꼬리말: 단축키 / 사용 안내 ---- */
+    #wfcode-app .cf-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+        padding: 8px 16px;
+        border-top: 1px solid #ebebeb;
+        font-size: 11px;
+        color: #a3a3a3;
+    }
+
+    #wfcode-app .cf-foot kbd {
+        font-family: inherit;
+        font-size: 10.5px;
+        color: #6b6b6b;
+        background: #f2f2f2;
+        border: 1px solid #e6e6e6;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        box-shadow: none;
+    }
+
+    #wfcode-app .cf-message {
+        margin-left: auto;
+        font-weight: 600;
+        color: #b91c1c;
+    }
+
+    @keyframes cf-spin { to { transform: rotate(360deg); } }
+    #wfcode-app .cf-spin { animation: cf-spin .9s linear infinite; }
+
+    @media (max-width: 991.98px) {
+        #wfcode-app { padding: 0; }
+        #wfcode-app .cf-card { border-radius: 0; }
+        #wfcode-app .cf-head { flex-wrap: wrap; }
+        #wfcode-app .cf-display { width: 200px; }
+        #wfcode-app .cf-body { flex-direction: column; }
+        #wfcode-app .cf-side { flex: 0 0 auto; max-height: 45%; border-left: none; border-top: 1px solid #ebebeb; }
+    }
+</style>
+<script th:fragment="script">
+    // 새 코드의 처음 스크립트
+    const CF_DEFAULT_SCRIPT = [
+        '// params : IN 메시지의 행 배열입니다. (노드의 IN 이 모든메시지면 { 메시지ID: 행 배열 } 객체)',
+        '// return 한 값(배열 또는 객체 하나)이 노드의 OUT 메시지에 담깁니다.',
+        'return params.map(function (row) {',
+        '    return row;',
+        '});',
+        ''
+    ].join('\n');
+    const CF_DEFAULT_PARAMS = '[\n    { "id": 1, "name": "sample" }\n]';
+    const CF_PARAMS_STORAGE_PREFIX = 'wf-code-params:';
+
+    let cfEditor = null;         // 코드 편집기
+    let cfParamsEditor = null;   // 테스트 params 편집기
+    let cfCodeName = null;       // 기능명 = 코드명
+    let cfSaved = null;          // 마지막으로 불러오거나 저장한 값 {id, displayName, script}. 새 코드면 id 가 비어 있다
+    let cfTestSeq = 0;           // 늦게 온 테스트 응답이 새 결과를 덮지 않도록
+
+    $(document).ready(function() {
+        cfEditor = CodeMirror.fromTextArea(document.getElementById('cf-script'), {
+            lineNumbers: true,
+            lineWrapping: false,
+            theme: 'darcula',
+            mode: 'javascript',
+            indentUnit: 4,
+            tabSize: 4,
+            extraKeys: {
+                Tab: function(cm) {
+                    if (cm.somethingSelected()) cm.indentSelection('add');
+                    else cm.replaceSelection('    ', 'end');
+                },
+                'Shift-Tab': function(cm) { cm.indentSelection('subtract'); },
+                'Ctrl-Enter': function() { cfTest(); },
+                'Cmd-Enter': function() { cfTest(); },
+                'Ctrl-S': function() { cfSave(); },
+                'Cmd-S': function() { cfSave(); }
+            }
+        });
+        cfEditor.on('change', cfUpdateState);
+        cfEditor.on('cursorActivity', function(cm) {
+            const cursor = cm.getCursor();
+            $('#cf-cursor').text(`${cursor.line + 1}행 ${cursor.ch + 1}열 · ${cm.lineCount()}줄`);
+        });
+
+        cfParamsEditor = CodeMirror.fromTextArea(document.getElementById('cf-params'), {
+            lineNumbers: false,
+            lineWrapping: true,
+            mode: {name: 'javascript', json: true},
+            indentUnit: 4,
+            tabSize: 4,
+            extraKeys: {
+                'Ctrl-Enter': function() { cfTest(); },
+                'Cmd-Enter': function() { cfTest(); },
+                'Ctrl-S': function() { cfSave(); },
+                'Cmd-S': function() { cfSave(); }
+            }
+        });
+        cfParamsEditor.on('change', function(cm) { cfStoreParams(cm.getValue()); });
+
+        $('#cf-displayName').on('input', cfUpdateState);
+
+        // 편집기 밖(입력칸 등)에서 누른 단축키
+        $(document).on('keydown', function(e) {
+            if ($(e.target).closest('.CodeMirror').length) return;
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                cfSave();
+            }
+            else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                cfTest();
+            }
+        });
+
+        cfRenderResult(null);
+
+        App.modalPopup.receiveParam('FUNC_REQUEST', function(data) {
+            if (!data || !data.functionName) {
+                alert('기능코드가 존재하지않습니다.');
+                return;
+            }
+            cfCodeName = data.functionName;
+            cfLoad();
+        });
+    });
+
+    function cfLoad() {
+        $('#cf-codeName').text(cfCodeName).attr('title', cfCodeName);
+        cfParamsEditor.setValue(cfLoadParams() || CF_DEFAULT_PARAMS);
+
+        httpClient.get(`/${APPLICATION_ID}/console/api/code-function`, {codeName: cfCodeName},
+            function(data) {
+                if (data && data.id) {
+                    cfSetContent({id: data.id, displayName: data.displayName || '', script: data.script || ''});
+                }
+                else {
+                    // 아직 없는 코드: 기능명으로 새로 만든다 (저장해야 생긴다)
+                    cfSetContent({id: null, displayName: cfCodeName, script: CF_DEFAULT_SCRIPT});
+                }
+            },
+            function(error) {
+                cfShowMessage('코드를 불러오지 못했습니다.');
+            }
+        );
+    }
+
+    function cfSetContent(data) {
+        cfSaved = {id: data.id, displayName: data.displayName, script: data.script};
+        $('#cf-displayName').val(data.displayName);
+        cfEditor.setValue(data.script);
+        cfEditor.clearHistory();
+        $('#cf-delete').toggle(!!data.id);
+        $('#wfcode-app').removeClass('is-saved');
+        cfUpdateState();
+        setTimeout(function() {
+            cfEditor.refresh();
+            cfParamsEditor.refresh();
+            cfEditor.focus();
+        }, 20);
+    }
+
+    function cfIsDirty() {
+        if (!cfSaved) return false;
+        return !cfSaved.id
+            || cfEditor.getValue() !== cfSaved.script
+            || $('#cf-displayName').val() !== cfSaved.displayName;
+    }
+
+    function cfUpdateState() {
+        const $app = $('#wfcode-app');
+        $app.toggleClass('is-new', !!cfSaved && !cfSaved.id);
+        $app.toggleClass('is-dirty', !!cfSaved && !!cfSaved.id && cfIsDirty());
+        if (cfIsDirty()) $app.removeClass('is-saved');
+    }
+
+    function cfSave() {
+        if (!cfCodeName || !cfSaved) return;
+
+        const displayName = ($('#cf-displayName').val() || '').trim();
+        if (!displayName) {
+            cfShowMessage('화면노출명을 입력하세요.');
+            $('#cf-displayName').trigger('focus');
+            return;
+        }
+
+        $('#cf-save').prop('disabled', true);
+        httpClient.post(`/${APPLICATION_ID}/console/api/code-function/save`, {},
+            {id: cfSaved.id, codeName: cfCodeName, displayName: displayName, script: cfEditor.getValue()},
+            function(data) {
+                $('#cf-save').prop('disabled', false);
+                cfShowMessage('');
+                cfSaved = {id: data.id, displayName: data.displayName || '', script: data.script || ''};
+                $('#cf-delete').show();
+                $('#wfcode-app').addClass('is-saved');
+                cfUpdateState();
+            },
+            function(error) {
+                $('#cf-save').prop('disabled', false);
+                cfShowMessage((error && error.responseJSON && error.responseJSON.message) || '저장하지 못했습니다.');
+            }
+        );
+    }
+
+    function cfDelete() {
+        if (!cfSaved || !cfSaved.id) return;
+        if (!confirm(`코드 [${cfCodeName}] 를 삭제할까요?\n이 코드를 기능명으로 쓰는 코드 노드는 실행하면 실패합니다.`)) return;
+
+        httpClient.delete(`/${APPLICATION_ID}/console/api/code-function/${cfSaved.id}`, {},
+            function() {
+                cfShowMessage('');
+                cfSetContent({id: null, displayName: cfCodeName, script: CF_DEFAULT_SCRIPT});
+            },
+            function(error) {
+                cfShowMessage('삭제하지 못했습니다.');
+            }
+        );
+    }
+
+    function cfShowMessage(message) {
+        $('#cf-message').text(message || '');
+    }
+
+    // 테스트 params 는 저장하지 않고 이 브라우저에 코드별로 기억한다
+    function cfParamsKey() {
+        return CF_PARAMS_STORAGE_PREFIX + APPLICATION_ID + ':' + cfCodeName;
+    }
+
+    function cfLoadParams() {
+        try {
+            return localStorage.getItem(cfParamsKey());
+        }
+        catch (e) {
+            return null;
+        }
+    }
+
+    function cfStoreParams(value) {
+        if (!cfCodeName) return;
+        try {
+            localStorage.setItem(cfParamsKey(), value);
+        }
+        catch (e) {
+            // 저장소를 못 쓰면 다음에 다시 입력한다
+        }
+    }
+
+    // 저장하지 않은 지금 코드를 예시 params 로 서버에서 실행해 돌려준 값을 보여준다
+    function cfTest() {
+        let params;
+        try {
+            const text = cfParamsEditor.getValue().trim();
+            params = text ? JSON.parse(text) : [];
+        }
+        catch (e) {
+            cfRenderResult({error: 'params 가 올바른 JSON 이 아닙니다.\n' + e.message});
+            return;
+        }
+
+        const seq = ++cfTestSeq;
+        const startedAt = performance.now();
+        cfRenderResult({pending: true});
+        $('#cf-test').prop('disabled', true);
+
+        httpClient.post(`/${APPLICATION_ID}/console/api/code-function/test`, {}, {script: cfEditor.getValue(), params: params},
+            function(response) {
+                $('#cf-test').prop('disabled', false);
+                if (seq !== cfTestSeq) return;
+                const elapsed = Math.round(performance.now() - startedAt);
+                cfRenderResult(response.success
+                    ? {result: response.result, elapsed: elapsed}
+                    : {error: response.error || '실행에 실패했습니다.', elapsed: elapsed});
+            },
+            function(error) {
+                $('#cf-test').prop('disabled', false);
+                if (seq !== cfTestSeq) return;
+                cfRenderResult({error: '실행 요청에 실패했습니다.'});
+            }
+        );
+    }
+
+    function cfRenderResult(state) {
+        const $box = $('#cf-result');
+        if (!state) {
+            $box.html(`<div class="cf-empty"><i class="fas fa-flask"></i><b>테스트 결과</b><span>위 params 로 지금 코드를 서버에서 실행해 돌려준 값을 보여줍니다. 저장하지 않아도 되고, 워크플로우는 실행하지 않습니다.</span></div>`);
+            return;
+        }
+        if (state.pending) {
+            $box.html(`<div class="cf-result-status is-pending"><i class="fas fa-circle-notch cf-spin"></i> 실행 중</div>`);
+            return;
+        }
+        const time = state.elapsed != null ? `<span class="cf-result-time">${state.elapsed}ms</span>` : '';
+        if (state.error) {
+            $box.html(`<div class="cf-result-status is-error"><i class="fas fa-times-circle"></i> 실행 실패${time}</div>`)
+                .append($('<div class="cf-result-error"></div>').text(state.error));
+            return;
+        }
+        const json = JSON.stringify(state.result === undefined ? null : state.result, null, 2);
+        $box.html(`<div class="cf-result-status is-success"><i class="fas fa-check-circle"></i> 성공 · 돌려준 값${time}</div>
+                   <pre class="cf-code">${cfHighlightJson(json)}</pre>`);
+    }
+
+    function cfEscape(text) {
+        return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // 키/문자열/숫자/불리언/null 에 색을 입힌다. 토큰을 먼저 나누고 조각마다 이스케이프한다
+    function cfHighlightJson(json) {
+        const text = json == null ? '' : String(json);
+        const tokenPattern = /("(?:\\.|[^"\\])*")(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+        let html = '';
+        let lastIndex = 0;
+        let matched;
+        while ((matched = tokenPattern.exec(text)) !== null) {
+            html += cfEscape(text.slice(lastIndex, matched.index));
+            const token = matched[0];
+            if (matched[1]) {
+                html += `<span class="${matched[2] ? 'json-key' : 'json-string'}">${cfEscape(matched[1])}</span>${matched[2] || ''}`;
+            }
+            else {
+                const css = token === 'true' || token === 'false' ? 'json-boolean' : (token === 'null' ? 'json-null' : 'json-number');
+                html += `<span class="${css}">${cfEscape(token)}</span>`;
+            }
+            lastIndex = tokenPattern.lastIndex;
+        }
+        return html + cfEscape(text.slice(lastIndex));
+    }
+</script>
+<div id="wfcode-app" th:fragment="view">
+    <div class="cf-card">
+        <div class="cf-head">
+            <img src="/dist/img/func-code.svg" width="34" height="34" alt="">
+            <div class="cf-field">
+                <label>코드명 (기능명)<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">코드 노드의 기능명이 이 코드명을 가리킵니다. 같은 기능명을 쓰는 노드는 모두 이 코드를 실행합니다.<br>배포 파일 <code>workflow/code/{코드명}/</code> 의 폴더명이 되므로 영문으로 시작하고 영문, 숫자, _, - 만 쓸 수 있으며 만든 뒤에는 바꿀 수 없습니다.</span></span></label>
+                <span class="cf-name" id="cf-codeName"></span>
+            </div>
+            <div class="cf-field">
+                <label for="cf-displayName">화면노출명</label>
+                <input type="text" class="cf-display" id="cf-displayName" autocomplete="off" placeholder="노드 카드에 보일 이름">
+            </div>
+            <div class="cf-badges">
+                <span class="cf-badge is-new">새 코드 · 저장해야 만들어집니다</span>
+                <span class="cf-badge is-dirty">저장 안 됨</span>
+                <span class="cf-badge is-saved"><i class="fas fa-check"></i> 저장됨</span>
+            </div>
+            <div class="cf-actions">
+                <button type="button" class="cf-btn is-danger" id="cf-delete" onclick="cfDelete()" style="display:none;"><i class="fas fa-trash-alt"></i> 삭제</button>
+                <button type="button" class="cf-btn is-primary" id="cf-save" onclick="cfSave()"><i class="fas fa-save"></i> 저장</button>
+            </div>
+        </div>
+        <div class="cf-body">
+            <div class="cf-main">
+                <div class="cf-main-bar">
+                    <span><code>params</code> 로 IN 메시지를 받고 <code>return</code> 한 값이 OUT 메시지가 됩니다</span>
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content"><b>IN 메시지선택</b>: <code>params</code> = 행 배열 / <b>모든메시지</b>: <code>{메시지ID: 행 배열}</code> / <b>메시지없음</b>: 빈 배열<br><b>OUT 메시지선택</b>: 배열(또는 객체 하나)을 돌려주세요 / <b>모든메시지</b>: <code>{메시지ID: 행 배열}</code> 객체를 돌려주세요.<br>IN/OUT 유형은 노드마다 정합니다. 서버의 샌드박스에서 실행되며 Java·파일·네트워크에 접근할 수 없습니다. 에러가 나거나 시간 제한(platform.script.timeout)을 넘기면 노드가 실패합니다.</span></span>
+                    <span class="cf-cursor" id="cf-cursor"></span>
+                </div>
+                <textarea id="cf-script"></textarea>
+            </div>
+            <div class="cf-side">
+                <div class="cf-side-section">
+                    <div class="cf-side-title">
+                        테스트 params
+                        <button type="button" class="cf-btn is-primary" id="cf-test" onclick="cfTest()"><i class="fas fa-play"></i> 테스트</button>
+                    </div>
+                    <textarea id="cf-params"></textarea>
+                    <div class="cf-side-help">저장되지 않는 예시 값입니다. 노드의 IN 이 모든메시지면 <code>{ "메시지ID": [ ... ] }</code> 모양으로 넣으세요.</div>
+                </div>
+                <div class="cf-side-section is-result">
+                    <div class="cf-result" id="cf-result"></div>
+                </div>
+            </div>
+        </div>
+        <div class="cf-foot">
+            <span><kbd>Ctrl</kbd> + <kbd>S</kbd> 저장</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 테스트</span>
+            <span>저장하면 이 코드를 쓰는 모든 노드에 바로 반영됩니다</span>
+            <span class="cf-message" id="cf-message"></span>
+        </div>
+    </div>
+</div>
+</html>

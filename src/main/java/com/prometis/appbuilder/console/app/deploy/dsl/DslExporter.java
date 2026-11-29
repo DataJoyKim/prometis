@@ -16,6 +16,8 @@ import com.prometis.appbuilder.app.entity.EntityColumn;
 import com.prometis.appbuilder.app.entity.EntityRepository;
 import com.prometis.appbuilder.app.message.MessageProcessor;
 import com.prometis.appbuilder.app.message.MessageProcessorRepository;
+import com.prometis.appbuilder.app.code.CodeFunction;
+import com.prometis.appbuilder.app.code.CodeFunctionRepository;
 import com.prometis.appbuilder.app.node.WorkflowNode;
 import com.prometis.appbuilder.app.node.WorkflowNodeRepository;
 import com.prometis.appbuilder.app.notification.Notification;
@@ -105,6 +107,7 @@ public class DslExporter {
     private final RestClientRepository restClientRepository;
     private final NotificationRepository notificationRepository;
     private final MessageProcessorRepository messageProcessorRepository;
+    private final CodeFunctionRepository codeFunctionRepository;
 
     private final RestApiRepository restApiRepository;
     private final RestApiParameterRepository restApiParameterRepository;
@@ -155,6 +158,11 @@ public class DslExporter {
                 .forEach(processor -> {
                     files.add(file(applicationId, DslFolder.MESSAGE_PROCESSOR, processor.getProcessorName(), messageProcessor(processor)));
                     files.add(scriptFile(applicationId, DslFolder.MESSAGE_PROCESSOR, processor.getProcessorName(), processor.getScript()));
+                });
+        codeFunctionRepository.findByApplicationId(applicationId)
+                .forEach(code -> {
+                    files.add(file(applicationId, DslFolder.CODE, code.getCodeName(), codeFunction(code)));
+                    files.add(scriptFile(applicationId, DslFolder.CODE, code.getCodeName(), code.getScript()));
                 });
 
         restApiRepository.findByApplicationId(applicationId)
@@ -317,6 +325,9 @@ public class DslExporter {
                     n.put("isLogging", node.getIsLogging());
                     n.put("requestMessageId", node.getRequestMessageId());
                     n.put("responseMessageId", node.getResponseMessageId());
+                    // 저장된 값이 없는 예전 노드도 실제로 쓰는 유형(기본값)으로 쓴다. 빌더에서 다시 저장해도 DSL 이 바뀌지 않게 한다
+                    n.put("requestMessageType", node.inMessageType());
+                    n.put("responseMessageType", node.outMessageType());
                     n.put("positionX", node.getPositionX());
                     n.put("positionY", node.getPositionY());
                     return n;
@@ -477,6 +488,14 @@ public class DslExporter {
         d.put("toAlias", notification.getToAlias());
         d.put("subject", notification.getSubject());
         d.put("content", notification.getContent());
+        return d;
+    }
+
+    // 스크립트(script)는 같은 폴더의 script.js 에 있다
+    private Map<String, Object> codeFunction(CodeFunction code) {
+        Map<String, Object> d = DslJson.document(DslFolder.CODE);
+        d.put("codeName", code.getCodeName());
+        d.put("displayName", code.getDisplayName());
         return d;
     }
 

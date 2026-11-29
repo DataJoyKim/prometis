@@ -1,5 +1,9 @@
 package com.prometis.appbuilder.console.app.deploy.dsl;
 
+import com.prometis.appbuilder.app.workflow.LoopFlowRule;
+import com.prometis.appbuilder.app.node.code.NodeMessagePolicy;
+import com.prometis.appbuilder.app.node.code.FunctionType;
+import com.prometis.appbuilder.app.node.code.MessageType;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.prometis.appbuilder.app.workflow.WorkflowCallGraph;
@@ -30,6 +34,7 @@ public class DslValidator {
             "SQL", DslFolder.QUERY,
             "REST_CLIENT", DslFolder.REST_CLIENT,
             "MESSAGE_PROCESSOR", DslFolder.MESSAGE_PROCESSOR,
+            "CODE", DslFolder.CODE,
             "NOTIFICATION", DslFolder.NOTIFICATION,
             "WORKFLOW", DslFolder.WORKFLOW
     );
@@ -343,6 +348,33 @@ public class DslValidator {
         }
     }
 
+    // 노드 종류마다 쓸 수 있는 IN/OUT 메시지 유형만 받는다 (NodeMessagePolicy). 없으면(예전 DSL) 기본값으로 본다
+    private static void checkMessageTypes(Document document, String nodeId, String functionType, JsonNode workflowNode, Context context) {
+        FunctionType type;
+        try {
+            type = FunctionType.valueOf(functionType);
+        }
+        catch (IllegalArgumentException | NullPointerException e) {
+            context.error(document.path, "노드 [" + nodeId + "] 의 functionType 이 올바르지 않습니다. [" + functionType + "]");
+            return;
+        }
+
+        for(String field : List.of("requestMessageType", "responseMessageType")) {
+            MessageType messageType;
+            try {
+                messageType = MessageType.of(text(workflowNode, field));
+            }
+            catch (IllegalArgumentException e) {
+                context.error(document.path, "노드 [" + nodeId + "] 의 " + field + " 값이 올바르지 않습니다. [" + text(workflowNode, field) + "]");
+                continue;
+            }
+            List<MessageType> allowed = "requestMessageType".equals(field) ? NodeMessagePolicy.allowedIn(type) : NodeMessagePolicy.allowedOut(type);
+            if(messageType != null && !allowed.contains(messageType)) {
+                context.error(document.path, "노드 [" + nodeId + "] (" + type + ") 는 " + field + " " + messageType + " 을(를) 쓸 수 없습니다. 쓸 수 있는 값: " + allowed);
+            }
+        }
+    }
+
     private void checkWorkflow(Document document, Context context) {
         JsonNode node = document.node;
 
@@ -361,6 +393,7 @@ public class DslValidator {
                 continue;
             }
             nodeTypes.put(nodeId, functionType);
+            checkMessageTypes(document, nodeId, functionType, workflowNode, context);
 
             DslFolder target = FUNCTION_TARGETS.get(functionType);
             if(target != null) {
@@ -396,6 +429,9 @@ public class DslValidator {
             }
             targets.add(target);
 
+            if("EACH".equals(text(edge, "branchType")) && !"LOOP".equals(nodeTypes.get(source))) {
+                context.error(document.path, "반복 흐름 연결선 [" + source + " -> " + target + "] 은 반복(LOOP) 노드에서만 나갈 수 있습니다.");
+            }
             if("CASE".equals(text(edge, "branchType")) && !conditionBranches.contains(source + "\n" + text(edge, "branchId"))) {
                 context.error(document.path, "조건분기 연결선 [" + source + " -> " + target + "] 의 조건(branchId: " + text(edge, "branchId") + ")이 없습니다.");
             }
@@ -413,6 +449,51 @@ public class DslValidator {
         nodeTypes.forEach((nodeId, functionType) -> {
             if("ERROR_MESSAGE".equals(functionType) && !errorNodes.contains(nodeId)) {
                 context.warning(document.path, "에러메시지 노드 [" + nodeId + "] 에 에러응답 설정이 없습니다.");
+            }
+        });
+
+        // 반복 흐름의 노드는 반복 노드 안에서만 연결할 수 있다
+        List<LoopFlowRule.Edge> loopEdges = new ArrayList<>();
+        for(JsonNode edge : array(node, "edges")) {
+            loopEdges.add(new LoopFlowRule.Edge(text(edge, "sourceNodeId"), text(edge, "targetNodeId"),
+                    isBlank(text(edge, "branchType")) ? "DEFAULT" : text(edge, "branchType")));
+        }
+        String loopViolation = LoopFlowRule.violation(nodeTypes, loopEdges);
+        if(loopViolation != null) {
+            context.error(document.path, loopViolation);
+        }
+
+        // 반복 흐름의 마지막 노드에서 반복 노드로 되돌아가는 연결선("다음 행으로")은 시작 노드를 정할 때 빼고 센다
+        Map<String, List<String>> outgoing = new HashMap<>();
+        for(JsonNode edge : array(node, "edges")) {
+            outgoing.computeIfAbsent(text(edge, "sourceNodeId"), key -> new ArrayList<>()).add(text(edge, "targetNodeId"));
+        }
+        nodeTypes.forEach((loopId, functionType) -> {
+            if(!"LOOP".equals(functionType)) {
+                return;
+            }
+            Set<String> body = new HashSet<>();
+            Deque<String> queue = new ArrayDeque<>();
+            for(JsonNode edge : array(node, "edges")) {
+                if(loopId.equals(text(edge, "sourceNodeId")) && "EACH".equals(text(edge, "branchType"))) {
+                    queue.add(text(edge, "targetNodeId"));
+                }
+            }
+            while(!queue.isEmpty()) {
+                String nodeId = queue.poll();
+                if(nodeId == null || nodeId.equals(loopId) || !body.add(nodeId)) {
+                    continue;
+                }
+                queue.addAll(outgoing.getOrDefault(nodeId, List.of()));
+            }
+            boolean hasForwardIncoming = false;
+            for(JsonNode edge : array(node, "edges")) {
+                if(loopId.equals(text(edge, "targetNodeId")) && !body.contains(text(edge, "sourceNodeId"))) {
+                    hasForwardIncoming = true;
+                }
+            }
+            if(!hasForwardIncoming) {
+                targets.remove(loopId);
             }
         });
 

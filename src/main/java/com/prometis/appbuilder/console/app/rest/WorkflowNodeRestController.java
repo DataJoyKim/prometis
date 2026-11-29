@@ -10,6 +10,9 @@ import com.prometis.appbuilder.app.file.FileHandlerRepository;
 import com.prometis.appbuilder.app.node.WorkflowNode;
 import com.prometis.appbuilder.app.node.WorkflowNodeRepository;
 import com.prometis.appbuilder.app.node.code.FunctionType;
+import com.prometis.appbuilder.app.node.code.MessageType;
+import com.prometis.appbuilder.app.code.CodeFunction;
+import com.prometis.appbuilder.app.code.CodeFunctionRepository;
 import com.prometis.appbuilder.app.notification.Notification;
 import com.prometis.appbuilder.app.plugin.PluginPath;
 import com.prometis.appbuilder.app.plugin.PluginPathRepository;
@@ -38,6 +41,7 @@ import java.util.UUID;
 public class WorkflowNodeRestController {
     private static final String CONDITION_DISPLAY_NAME = "조건분기";
     private static final String ERROR_MESSAGE_DISPLAY_NAME = "에러메시지";
+    private static final String LOOP_DISPLAY_NAME = "반복";
 
     @Autowired
     private WorkflowNodeRepository repository;
@@ -59,6 +63,8 @@ public class WorkflowNodeRestController {
     private WorkflowRepository workflowRepository;
     @Autowired
     private AppConsoleWorkflowScope appConsoleWorkflowScope;
+    @Autowired
+    private CodeFunctionRepository codeFunctionRepository;
 
     @PostMapping("/save")
     public ResponseEntity<?> save(@PathVariable("applicationId") String applicationId, @RequestBody List<Map<String,Object>> params) {
@@ -106,6 +112,8 @@ public class WorkflowNodeRestController {
                 .isLogging((Boolean) params.get("isLogging"))
                 .requestMessageId((String) params.get("requestMessageId"))
                 .responseMessageId((String) params.get("responseMessageId"))
+                .requestMessageType(MessageType.of(params.get("requestMessageType")))
+                .responseMessageType(MessageType.of(params.get("responseMessageType")))
                 .positionX(DataTypeUtil.valueIntegerOf(params.get("positionX")))
                 .positionY(DataTypeUtil.valueIntegerOf(params.get("positionY")))
                 .build();
@@ -121,6 +129,8 @@ public class WorkflowNodeRestController {
                 (Boolean) params.get("isLogging"),
                 (String) params.get("requestMessageId"),
                 (String) params.get("responseMessageId"),
+                MessageType.of(params.get("requestMessageType")),
+                MessageType.of(params.get("responseMessageType")),
                 DataTypeUtil.valueIntegerOf(params.get("positionX")),
                 DataTypeUtil.valueIntegerOf(params.get("positionY"))
         );
@@ -155,6 +165,8 @@ public class WorkflowNodeRestController {
                     .isLogging(w.getIsLogging())
                     .requestMessageId(w.getRequestMessageId())
                     .responseMessageId(w.getResponseMessageId())
+                    .requestMessageType(w.inMessageType())
+                    .responseMessageType(w.outMessageType())
                     .positionX(w.getPositionX())
                     .positionY(w.getPositionY())
                     .build());
@@ -222,6 +234,15 @@ public class WorkflowNodeRestController {
         }
         else if(FunctionType.ERROR_MESSAGE.equals(w.getFunctionType())) {
             displayName = ERROR_MESSAGE_DISPLAY_NAME;
+        }
+        else if(FunctionType.LOOP.equals(w.getFunctionType())) {
+            displayName = LOOP_DISPLAY_NAME;
+        }
+        else if(FunctionType.CODE.equals(w.getFunctionType())) {
+            Optional<CodeFunction> func = codeFunctionRepository.findByApplicationIdAndCodeName(applicationId, w.getFunctionName());
+            if(func.isPresent()){
+                displayName = func.get().getDisplayName();
+            }
         }
         return displayName;
     }

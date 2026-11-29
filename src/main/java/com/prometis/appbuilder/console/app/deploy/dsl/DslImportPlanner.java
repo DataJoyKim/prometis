@@ -79,7 +79,7 @@ public final class DslImportPlanner {
      * @param source         저장소에서 읽은 애플리케이션 ID (경로 해석에만 쓴다)
      * @param localFiles     이 환경의 DSL. 경로 -> 파일
      * @param remoteContents 저장소의 DSL. 경로 -> 내용
-     * @param withContent    미리보기에 보여줄 파일 내용(before/after)을 담을지
+     * @param withContent    비교 화면에 보여줄 파일 내용(before/after)을 담을지
      */
     public static Plan plan(String source, Map<String, DslFile> localFiles, Map<String, String> remoteContents, boolean withContent) {
         String prefix = source + "/";
