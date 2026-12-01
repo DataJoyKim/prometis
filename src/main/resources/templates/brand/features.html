@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{brand/layout :: head('Features — Prometis', 'UI Builder, Workflow Builder, REST API, Scheduler, DataSource, Plugin, Dashboard, Authentication & Authorization, Logging & Monitoring. Prometis의 아홉 가지 주요 기능을 소개합니다.')}"></head>
+<head th:replace="~{brand/layout :: head('Features — Prometis', 'UI Builder, Workflow Builder, REST API, Scheduler, DataSource, Plugin, Authentication & Authorization, Logging & Monitoring. Prometis의 여덟 가지 주요 기능을 소개합니다.')}"></head>
 <body>
 <header th:replace="~{brand/layout :: header('features')}"></header>
 
@@ -10,7 +10,7 @@
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow">Features</span>
-            <h1>업무 애플리케이션에 필요한<br>아홉 가지 주요 기능</h1>
+            <h1>업무 애플리케이션에 필요한<br>여덟 가지 주요 기능</h1>
             <p>기능마다 무엇을 할 수 있는지, 어떤 반복을 줄여 주는지, 그리고 다른 기능과 어떻게 이어지는지 함께 설명합니다.</p>
         </div>
     </section>
@@ -24,7 +24,6 @@
                 <li><a href="#scheduler">Scheduler</a></li>
                 <li><a href="#datasource">DataSource</a></li>
                 <li><a href="#plugin">Plugin</a></li>
-                <li><a href="#dashboard">Dashboard</a></li>
                 <li><a href="#auth">Authentication &amp; Authorization</a></li>
                 <li><a href="#logging">Logging &amp; Monitoring</a></li>
             </ul>
@@ -38,11 +37,12 @@
                 <span class="label">01 · UI Builder</span>
                 <h2>업무 화면 구성</h2>
                 <p class="value">화면마다 같은 폼과 목록을 처음부터 만들지 않아도 됩니다.</p>
-                <p class="desc">입력 폼, 데이터 그리드, 버튼 같은 화면 요소를 캔버스에 배치해 업무 화면을 만들고, 버튼과 입력을 워크플로우에 연결합니다. 관리자 화면뿐 아니라 신청, 조회, 처리 화면처럼 업무 애플리케이션의 다양한 화면을 구성합니다. 정해진 틀로 표현하기 어려운 화면은 HTML 소스를 직접 작성해 같은 메뉴와 권한 체계 안에서 제공합니다.</p>
-                <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#dashboard">Dashboard</a><a class="tag" href="#auth">Authentication &amp; Authorization</a></div>
+                <p class="desc">데이터 관리, 업무 처리, 대시보드, 통계 분석, 포털까지 다양한 업무 애플리케이션을 시각적으로 구성합니다. 입력 폼, 데이터 그리드, 차트와 지표 같은 화면 요소를 캔버스에 배치하고, 버튼과 입력을 워크플로우에 연결합니다. 정해진 틀로 표현하기 어려운 화면은 HTML 소스를 직접 작성해 같은 메뉴와 권한 체계 안에서 제공합니다.</p>
+                <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#datasource">DataSource</a><a class="tag" href="#auth">Authentication &amp; Authorization</a></div>
             </div>
             <div class="points">
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>비주얼 화면 구성</b><span>Row · Col · Card · Form 레이아웃, 입력 요소, 데이터 그리드(Sheet), 버튼, HTML 컴포넌트</span></div></div>
+                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>차트 · 지표</b><span>Bar / Line, Pie 차트와 Metric 컴포넌트로 조회 워크플로우의 결과를 대시보드로 시각화</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>JSON으로도 편집</b><span>화면 정의를 JSON으로 확인하고 그대로 고칠 수 있습니다</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>HTML 화면</b><span>HTML 소스를 편집기에서 작성하거나 업로드해 화면으로 제공</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>메뉴 · 레이아웃</b><span>메뉴 트리를 끌어서 정리하고, 로고 · 프로필 이미지 같은 레이아웃을 설정</span></div></div>
@@ -142,26 +142,10 @@
             </div>
         </section>
 
-        <!-- Dashboard: UI Builder 기반이지만 사용 목적이 다르므로 독립 기능으로 소개한다 -->
-        <section class="feature reveal" id="dashboard">
-            <div>
-                <span class="label">07 · Dashboard</span>
-                <h2>데이터 시각화</h2>
-                <p class="value">흩어진 업무 데이터를 찾아보지 않고, 현황과 지표를 한눈에 확인합니다.</p>
-                <p class="desc">차트와 지표 컴포넌트에 조회 워크플로우를 연결해 업무 현황 화면을 만듭니다. UI Builder가 범용 화면 구성 도구라면, Dashboard는 데이터의 현황과 지표를 빠르게 읽는 데 초점을 둡니다.</p>
-                <div class="connects"><span>연결</span><a class="tag" href="#ui-builder">UI Builder</a><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#datasource">DataSource</a></div>
-            </div>
-            <div class="points">
-                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>차트</b><span>Bar / Line, Pie 차트</span></div></div>
-                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>지표</b><span>핵심 수치를 보여 주는 Metric 컴포넌트</span></div></div>
-                <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>워크플로우 데이터</b><span>조회 워크플로우의 결과를 그대로 시각화</span></div></div>
-            </div>
-        </section>
-
         <!-- Authentication & Authorization -->
         <section class="feature reveal" id="auth">
             <div>
-                <span class="label">08 · Authentication &amp; Authorization</span>
+                <span class="label">07 · Authentication &amp; Authorization</span>
                 <h2>인증 및 접근 제어</h2>
                 <p class="value">애플리케이션마다 로그인과 권한 체계를 다시 구현하지 않아도 됩니다.</p>
                 <p class="desc">사용자 인증과 애플리케이션 가입, 권한을 플랫폼 기반 기능으로 제공합니다. 화면과 워크플로우, 콘솔은 같은 권한 규칙으로 각각 검사되고, 워크플로우는 권한에 더해 호출할 수 있는 IP와 도메인까지 제한할 수 있습니다.</p>
@@ -178,7 +162,7 @@
         <!-- Logging & Monitoring -->
         <section class="feature reveal" id="logging">
             <div>
-                <span class="label">09 · Logging &amp; Monitoring</span>
+                <span class="label">08 · Logging &amp; Monitoring</span>
                 <h2>로그 및 운영 모니터링</h2>
                 <p class="value">문제가 생겼을 때 어디에서 무엇이 잘못되었는지 바로 찾습니다.</p>
                 <p class="desc">워크플로우 실행과 화면 접근을 기록하고, 실행마다 노드별 요청 파라미터와 응답, 실패 메시지를 남깁니다. 애플리케이션 콘솔의 첫 화면에서는 사용자와 구성 요소 현황, 워크플로우 실행과 화면 접근 추이로 운영 상태를 확인합니다.</p>

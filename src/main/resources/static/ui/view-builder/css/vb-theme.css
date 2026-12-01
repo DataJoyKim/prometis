@@ -564,7 +564,6 @@
 
 #app-container .selected[data-type="row"],
 #app-container .selected[data-type="col"],
-#app-container .selected[data-type="card"],
 #app-container .selected[data-type="card-body"],
 #app-container .selected[data-type="form"],
 #app-container .selected[data-type="layout"],
@@ -576,6 +575,17 @@
     box-shadow: none;
     border-style: solid !important;
     border-color: #7fa6d6 !important;
+}
+
+/* Card 는 선택 대상이 테두리 없는 col 래퍼라 border-style 만 주면 기본 굵기(medium ≈ 3px)로 두껍게 그려진다.
+   래퍼에는 아무것도 긋지 않고 안쪽 .card 에 1px 선만 둘러준다 */
+#app-container .selected[data-type="card"] {
+    box-shadow: none;
+    background-color: transparent;
+}
+
+#app-container .selected[data-type="card"] > .card {
+    box-shadow: 0 0 0 1px #7fa6d6;
 }
 
 /* Metric 은 흰 카드 모양을 그대로 보여준다 */
@@ -623,6 +633,52 @@
     border: 2px dashed #9a9a9a !important;
     background: #f4f4f4 !important;
     border-radius: 6px;
+}
+
+/* ============ 빈 컨테이너 안내문구 ============ */
+
+/* 드롭 가능한 영역(Layout/Row/Col/Card Body/Form, Card 본문, Card 헤더 버튼 영역)에
+   이름표·삭제버튼·카드헤더 말고 아무 자식도 없을 때만 가운데에 안내문구를 띄운다.
+   :has 로 DOM 을 직접 보므로 드롭/이동/삭제/불러오기 어느 경로든 JS 없이 자동으로 따라간다.
+   (드래그 중 끼어드는 Sortable 고스트도 자식으로 잡혀 문구가 그 위에 겹치지 않는다) */
+#app-container .vb-container.component:not(:has(> :not(.vb-builder-tag, .component-delete-btn)))::after,
+#app-container .vb-item[data-type="card"] > .card:not(:has(> :not(.card-header)))::after,
+#app-container .vb-item[data-type="card"] .card-tools:not(:has(> *))::after {
+    content: "컴포넌트를 끌어다 놓으세요";
+    color: #a3a3a3;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+#app-container .vb-container.component:not(:has(> :not(.vb-builder-tag, .component-delete-btn)))::after,
+#app-container .vb-item[data-type="card"] .card-tools:not(:has(> *))::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Layout 은 화면 높이만큼 길어서 정가운데면 스크롤해야 보이므로 위쪽에 둔다 */
+#app-container .vb-container.component[data-type="layout"]::after {
+    top: 120px;
+    font-size: 13px;
+}
+
+#app-container .vb-item[data-type="card"] .card-tools {
+    position: relative;
+}
+
+#app-container .vb-item[data-type="card"] .card-tools:not(:has(> *))::after {
+    content: "버튼을 끌어다 놓으세요";
+    font-size: 11px;
+}
+
+/* Card 본문은 헤더 아래에 이어 그려야 해서 흐름 안에 둔다 */
+#app-container .vb-item[data-type="card"] > .card:not(:has(> :not(.card-header)))::after {
+    display: block;
+    padding: 22px 0;
+    text-align: center;
 }
 
 /* ============ Option panel ============ */
