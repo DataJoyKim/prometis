@@ -182,8 +182,13 @@ public class DslImporter {
             List<String> viewSourceDeletes,
             List<SchedulerJob> schedulerJobs,
             List<String> unscheduleJobCodes,
+            List<DataSourceRemoval> removedDataSources,
             List<String> warnings
     ) {
+    }
+
+    /** 지운 데이터소스. 커밋 뒤 실행 환경에서도 빼서 커넥션 풀을 닫는다 */
+    public record DataSourceRemoval(DslFolder folder, String dataSourceName) {
     }
 
     public record Outcome(int created, int updated, int deleted, PostActions postActions) {
@@ -686,12 +691,21 @@ public class DslImporter {
         String id = change.id();
 
         switch (change.folder()) {
-            case DATABASE -> databaseRepository.findByApplicationId(applicationId).stream()
-                    .filter(meta -> id.equals(meta.getDataSourceName())).forEach(databaseRepository::delete);
-            case REST_SERVER -> restServerRepository.findByApplicationId(applicationId).stream()
-                    .filter(server -> id.equals(server.getDataSourceName())).forEach(restServerRepository::delete);
-            case NOTIFICATION_PROVIDER -> notificationProviderRepository.findByApplicationId(applicationId).stream()
-                    .filter(provider -> id.equals(provider.getDataSourceName())).forEach(notificationProviderRepository::delete);
+            case DATABASE -> {
+                databaseRepository.findByApplicationId(applicationId).stream()
+                        .filter(meta -> id.equals(meta.getDataSourceName())).forEach(databaseRepository::delete);
+                context.removedDataSources.add(new DataSourceRemoval(DslFolder.DATABASE, id));
+            }
+            case REST_SERVER -> {
+                restServerRepository.findByApplicationId(applicationId).stream()
+                        .filter(server -> id.equals(server.getDataSourceName())).forEach(restServerRepository::delete);
+                context.removedDataSources.add(new DataSourceRemoval(DslFolder.REST_SERVER, id));
+            }
+            case NOTIFICATION_PROVIDER -> {
+                notificationProviderRepository.findByApplicationId(applicationId).stream()
+                        .filter(provider -> id.equals(provider.getDataSourceName())).forEach(notificationProviderRepository::delete);
+                context.removedDataSources.add(new DataSourceRemoval(DslFolder.NOTIFICATION_PROVIDER, id));
+            }
             case COMMON_CODE -> commonCodeKindRepository.findByApplicationIdAndCode(applicationId, id).ifPresent(codeKind -> {
                 commonCodeRepository.deleteAll(commonCodeRepository.findByCodeKind(codeKind));
                 commonCodeKindRepository.delete(codeKind);
@@ -925,6 +939,7 @@ public class DslImporter {
         private final List<String> viewSourceDeletes = new ArrayList<>();
         private final List<SchedulerJob> schedulerJobs = new ArrayList<>();
         private final List<String> unscheduleJobCodes = new ArrayList<>();
+        private final List<DataSourceRemoval> removedDataSources = new ArrayList<>();
         private final List<String> warnings = new ArrayList<>();
 
         private Context(String applicationId) {
@@ -932,7 +947,7 @@ public class DslImporter {
         }
 
         private PostActions postActions() {
-            return new PostActions(viewSourceWrites, viewSourceDeletes, schedulerJobs, unscheduleJobCodes, warnings);
+            return new PostActions(viewSourceWrites, viewSourceDeletes, schedulerJobs, unscheduleJobCodes, removedDataSources, warnings);
         }
     }
 }

@@ -6,44 +6,31 @@ import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 
 @Component
 public class DataSourceDatabaseValidator {
     public ConnectValidation validateConnect(DataSourceDatabaseMeta metadata, Map<LookupKey, DataSource> dataSourceMap) {
-        Connection conn = null;
-        Statement stmt = null;
-
         LookupKey lookupKey = LookupKey.generateKey(metadata.getApplicationId(), metadata.getDataSourceName());
-
         DataSource dataSource = dataSourceMap.get(lookupKey);
 
         ConnectValidation validate = new ConnectValidation();
-        try {
-            Database database = DatabaseFactory.instance(metadata.getDatabaseKind());
+        if(dataSource == null) {
+            validate.setResult(false);
+            validate.setErrorStack(new IllegalStateException("실행 환경에 등록되지 않은 데이터소스입니다. [갱신] 을 먼저 눌러주세요. [" + metadata.getDataSourceName() + "]"));
+            return validate;
+        }
 
-            conn = dataSource.getConnection();
-            String sql = database.getValidationQuery();
-            stmt = conn.createStatement();
-            stmt.executeQuery(sql);
-
+        Database database = DatabaseFactory.instance(metadata.getDatabaseKind());
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeQuery(database.getValidationQuery()).close();
             validate.setResult(true);
         }
         catch (Exception e) {
             validate.setResult(false);
             validate.setErrorStack(e);
-        }
-        finally {
-            if (conn != null) {
-                try {
-                    conn.close();
-                    stmt.close();
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
-            }
         }
 
         return validate;

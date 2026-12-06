@@ -46,6 +46,13 @@ public class DataSourceRestServer {
     private Integer connectionDefaultMaxPerRoute;
 
     public RestClient createDataSource() {
+        return createConnection().restClient();
+    }
+
+    /**
+     * RestClient 와 그 밑의 커넥션 풀. 갱신·삭제 때 풀을 닫으려면 RestClient 만으로는 닿지 않으므로 함께 돌려준다.
+     */
+    public RestServerConnection createConnection() {
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
         connectionManager.setMaxTotal(connectionMaxTotal);
         connectionManager.setDefaultMaxPerRoute(connectionDefaultMaxPerRoute);
@@ -59,10 +66,12 @@ public class DataSourceRestServer {
         factory.setConnectionRequestTimeout(connectRequestTimeout);
         factory.setHttpClient(httpClient);
 
-        return RestClient.builder()
+        RestClient restClient = RestClient.builder()
                 .requestFactory(factory)
                 .baseUrl(baseUrl)
                 .requestInterceptor(new RequestLoggingInterceptor())
                 .build();
+
+        return new RestServerConnection(restClient, httpClient, connectionManager);
     }
 }

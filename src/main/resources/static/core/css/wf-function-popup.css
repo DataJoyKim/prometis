@@ -1,0 +1,682 @@
+/*
+ * 워크플로우 빌더 [상세 설정 열기] 팝업 공통 (SQL / Entity / 메시지처리 / Rest Client / 알림).
+ * 코드 노드 화면(workflow-code.html)과 같은 모양: 머리말(기능명·화면노출명·저장) / 왼쪽 정의 / 오른쪽 테스트.
+ * 화면 하나의 루트에 .wfp-app 을 붙여 쓴다. 로직은 /core/WfFunctionPopup.js
+ */
+.wfp-app {
+    height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    background: #f7f7f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #242323;
+}
+
+.wfp-app .wfp-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ---- 머리말 ---- */
+.wfp-app .wfp-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #ebebeb;
+}
+
+.wfp-app .wfp-head > img {
+    flex: 0 0 auto;
+    border-radius: 7px;
+}
+
+.wfp-app .wfp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.wfp-app .wfp-field > label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #8a8a8a;
+}
+
+.wfp-app .wfp-name {
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #242323;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+    line-height: 30px;
+}
+
+.wfp-app .wfp-display {
+    width: 280px;
+}
+
+.wfp-app .wfp-badges {
+    display: flex;
+    gap: 6px;
+    align-self: flex-end;
+    margin-bottom: 6px;
+}
+
+.wfp-app .wfp-badge {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 1px 8px;
+    white-space: nowrap;
+}
+
+.wfp-app .wfp-badge.is-new { background: #e0f2fe; color: #0369a1; }
+.wfp-app .wfp-badge.is-dirty { background: #fef3c7; color: #b45309; }
+.wfp-app .wfp-badge.is-saved { background: #dcfce7; color: #15803d; }
+
+.wfp-app.is-new .wfp-badge.is-new,
+.wfp-app.is-dirty .wfp-badge.is-dirty,
+.wfp-app.is-saved .wfp-badge.is-saved {
+    display: inline-block;
+}
+
+.wfp-app .wfp-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+/* ---- 버튼 ---- */
+.wfp-app .wfp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #3a3939;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.wfp-app .wfp-btn:hover {
+    border-color: #c4c4c4;
+    background: #f7f7f7;
+}
+
+.wfp-app .wfp-btn.is-danger:hover {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.wfp-app .wfp-btn.is-primary {
+    border-color: #242323;
+    background: #242323;
+    color: #ffffff;
+}
+
+.wfp-app .wfp-btn.is-primary:hover {
+    background: #3a3939;
+}
+
+.wfp-app .wfp-btn.is-small {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    gap: 5px;
+}
+
+.wfp-app .wfp-btn:disabled {
+    opacity: .6;
+    cursor: progress;
+}
+
+/* ---- 입력칸 ---- */
+.wfp-app .wfp-input {
+    width: 100%;
+    height: 32px;
+    box-sizing: border-box;
+    border: 1px solid #e6e6e6;
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: #242323;
+    background: #ffffff;
+}
+
+.wfp-app .wfp-head .wfp-input {
+    height: 30px;
+}
+
+.wfp-app .wfp-input:hover {
+    border-color: #c4c4c4;
+}
+
+.wfp-app .wfp-input:focus {
+    outline: none;
+    border-color: #a3a3a3;
+    box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+}
+
+.wfp-app .wfp-input:disabled {
+    background: #f7f7f7;
+    color: #8a8a8a;
+}
+
+/* ---- 본문: 왼쪽 정의, 오른쪽 테스트 ---- */
+.wfp-app .wfp-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.wfp-app .wfp-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* 폼 위주의 정의: 섹션을 위에서 아래로 쌓고 스크롤한다 */
+.wfp-app .wfp-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 18px 20px;
+}
+
+.wfp-app .wfp-section + .wfp-section {
+    margin-top: 22px;
+}
+
+.wfp-app .wfp-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #242323;
+}
+
+.wfp-app .wfp-section-title > i {
+    color: #6b6b6b;
+    font-size: 12px;
+}
+
+.wfp-app .wfp-section-title .wfp-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+
+.wfp-app .wfp-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px 12px;
+}
+
+.wfp-app .wfp-grid .wfp-field { grid-column: span 4; }
+.wfp-app .wfp-grid .wfp-field.span-2 { grid-column: span 2; }
+.wfp-app .wfp-grid .wfp-field.span-3 { grid-column: span 3; }
+.wfp-app .wfp-grid .wfp-field.span-6 { grid-column: span 6; }
+.wfp-app .wfp-grid .wfp-field.span-8 { grid-column: span 8; }
+.wfp-app .wfp-grid .wfp-field.span-12 { grid-column: span 12; }
+
+.wfp-app .wfp-grid .wfp-field > label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6b6b6b;
+}
+
+.wfp-app .wfp-hint {
+    font-size: 11.5px;
+    color: #8a8a8a;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.wfp-app .wfp-hint code,
+.wfp-app .wfp-side-help code {
+    font-size: 11px;
+    color: #3a3939;
+    background: #f2f2f2;
+    border-radius: 4px;
+    padding: 0 4px;
+}
+
+/* 하위 탭 (Entity 쿼리 / Rest Client 요청 구성) */
+.wfp-app .wfp-subtabs {
+    display: flex;
+    gap: 18px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid #ebebeb;
+}
+
+.wfp-app .wfp-subtabs .nav-link {
+    border: none;
+    border-radius: 0;
+    padding: 7px 0;
+    margin-bottom: -1px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #8a8a8a;
+    background: transparent;
+    cursor: pointer;
+}
+
+.wfp-app .wfp-subtabs .nav-link:hover {
+    color: #3a3939;
+}
+
+.wfp-app .wfp-subtabs .nav-link.active {
+    color: #242323;
+    background: transparent;
+    box-shadow: inset 0 -2px 0 #242323;
+}
+
+.wfp-app .wfp-subtabs + .tab-content .wfp-tools-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+/* 코드 편집기 위주의 정의 (SQL / 메시지처리): 어두운 편집기가 남는 높이를 채운다 */
+.wfp-app .wfp-editor {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #2b2b2b;
+}
+
+.wfp-app .wfp-editor-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background: #313335;
+    border-bottom: 1px solid #3c3f41;
+    font-size: 11.5px;
+    color: #a9b7c6;
+}
+
+.wfp-app .wfp-editor-bar code {
+    color: #ffc66d;
+    background: transparent;
+    padding: 0;
+}
+
+.wfp-app .wfp-editor-bar .help-icon {
+    background: #3c3f41;
+    color: #a9b7c6;
+    border-color: #4e5254;
+}
+
+.wfp-app .wfp-cursor {
+    margin-left: auto;
+    color: #808080;
+    font-variant-numeric: tabular-nums;
+}
+
+.wfp-app .wfp-editor .CodeMirror {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* 편집기 위·아래에 붙는 밝은 띠 (데이터소스 선택, SQL 파라미터 표) */
+.wfp-app .wfp-strip {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border-bottom: 1px solid #ebebeb;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.wfp-app .wfp-strip .wfp-field > label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6b6b6b;
+}
+
+.wfp-app .wfp-dock {
+    flex: 0 0 auto;
+    max-height: 42%;
+    overflow-y: auto;
+    padding: 12px 16px 14px;
+    border-top: 1px solid #ebebeb;
+    background: #ffffff;
+}
+
+/* ---- 표 (EditableTable) ---- */
+.wfp-app .wfp-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #ebebeb;
+    border-radius: 8px;
+}
+
+.wfp-app .wfp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.wfp-app .wfp-table thead th {
+    background: #fafafa;
+    border-bottom: 1px solid #ebebeb;
+    text-align: left;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b6b6b;
+    white-space: nowrap;
+}
+
+.wfp-app .wfp-table tbody td {
+    border-bottom: 1px solid #f2f2f2;
+    padding: 5px 8px;
+    vertical-align: middle;
+}
+
+.wfp-app .wfp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.wfp-app .wfp-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.wfp-app .wfp-table .wfp-cell-text {
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 12px;
+    color: #3a3939;
+}
+
+.wfp-app .wfp-cell-input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 28px;
+    border: 1px solid #e6e6e6;
+    border-radius: 6px;
+    font-size: 12.5px;
+    padding: 0 8px;
+    background: #ffffff;
+    color: #242323;
+}
+
+.wfp-app .wfp-cell-input:hover {
+    border-color: #c4c4c4;
+}
+
+.wfp-app .wfp-cell-input:focus {
+    border-color: #a3a3a3;
+    box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+    outline: none;
+}
+
+.wfp-app .wfp-table-action-col {
+    width: 36px;
+    text-align: center;
+}
+
+.wfp-app .wfp-icon-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #8a8a8a;
+    flex: 0 0 auto;
+}
+
+.wfp-app .wfp-icon-btn:hover {
+    border-color: #e6e6e6;
+    background: #f2f2f2;
+    color: #3a3939;
+}
+
+.wfp-app .wfp-icon-btn.is-danger:hover {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.wfp-app .wfp-table-empty {
+    text-align: center;
+    color: #a3a3a3;
+    padding: 18px;
+    font-size: 12px;
+}
+
+/* ---- 오른쪽 테스트 ---- */
+.wfp-app .wfp-side {
+    flex: 0 0 380px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid #ebebeb;
+    background: #fafafa;
+}
+
+.wfp-app .wfp-side-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px 14px;
+}
+
+.wfp-app .wfp-side-section + .wfp-side-section {
+    border-top: 1px solid #ebebeb;
+}
+
+.wfp-app .wfp-side-section.is-result {
+    flex: 1 1 auto;
+}
+
+.wfp-app .wfp-side-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #242323;
+}
+
+.wfp-app .wfp-side-title .wfp-side-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+
+.wfp-app .wfp-side-title .wfp-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+.wfp-app .wfp-side .CodeMirror {
+    height: 180px;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.wfp-app .wfp-side .CodeMirror-focused {
+    border-color: #a3a3a3;
+    box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+}
+
+.wfp-app .wfp-side-help {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #8a8a8a;
+    line-height: 1.5;
+}
+
+.wfp-app .wfp-result {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.wfp-app .wfp-result-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.wfp-app .wfp-result-status.is-success { color: #15803d; }
+.wfp-app .wfp-result-status.is-error { color: #b91c1c; }
+.wfp-app .wfp-result-status.is-pending { color: #b45309; }
+
+.wfp-app .wfp-result-time {
+    margin-left: auto;
+    font-weight: 600;
+    color: #8a8a8a;
+}
+
+.wfp-app .wfp-result-copy {
+    border: none;
+    background: transparent;
+    color: #8a8a8a;
+    padding: 0 2px;
+    cursor: pointer;
+    font-size: 11.5px;
+}
+
+.wfp-app .wfp-result-copy:hover {
+    color: #242323;
+}
+
+.wfp-app .wfp-result-error {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin-bottom: 8px;
+}
+
+.wfp-app .wfp-code {
+    margin: 0;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #ececec;
+    border-radius: 8px;
+    white-space: pre;
+    overflow: auto;
+    font-family: "Consolas", "Menlo", "Monaco", monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #242323;
+}
+
+.wfp-app .wfp-code .json-key { color: #0b5cad; }
+.wfp-app .wfp-code .json-string { color: #0f7b4b; }
+.wfp-app .wfp-code .json-number { color: #b45309; }
+.wfp-app .wfp-code .json-boolean { color: #9333ea; }
+.wfp-app .wfp-code .json-null { color: #8a8a8a; }
+
+.wfp-app .wfp-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 32px 18px;
+    color: #8a8a8a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.wfp-app .wfp-empty i {
+    font-size: 22px;
+    color: #c4c4c4;
+}
+
+.wfp-app .wfp-empty b {
+    color: #3a3939;
+    font-size: 13px;
+}
+
+/* ---- 꼬리말 ---- */
+.wfp-app .wfp-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 8px 16px;
+    border-top: 1px solid #ebebeb;
+    font-size: 11px;
+    color: #a3a3a3;
+}
+
+.wfp-app .wfp-foot kbd {
+    font-family: inherit;
+    font-size: 10.5px;
+    color: #6b6b6b;
+    background: #f2f2f2;
+    border: 1px solid #e6e6e6;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 5px;
+    box-shadow: none;
+}
+
+.wfp-app .wfp-message {
+    margin-left: auto;
+    font-weight: 600;
+    color: #b91c1c;
+}
+
+@keyframes wfp-spin { to { transform: rotate(360deg); } }
+.wfp-app .wfp-spin { animation: wfp-spin .9s linear infinite; }
+
+@media (max-width: 991.98px) {
+    .wfp-app { padding: 0; }
+    .wfp-app .wfp-card { border-radius: 0; }
+    .wfp-app .wfp-head { flex-wrap: wrap; }
+    .wfp-app .wfp-display { width: 200px; }
+    .wfp-app .wfp-body { flex-direction: column; }
+    .wfp-app .wfp-side { flex: 0 0 auto; max-height: 45%; border-left: none; border-top: 1px solid #ebebeb; }
+    .wfp-app .wfp-grid .wfp-field,
+    .wfp-app .wfp-grid .wfp-field[class*="span-"] { grid-column: span 12; }
+}

@@ -60,6 +60,8 @@ public class FileStorageRestController {
                 .filter(owned -> applicationId.equals(owned.getApplicationId()))
                 .orElseThrow(RuntimeException::new);
 
+        String previousName = metadata.getDataSourceName();
+
         metadata.update(
                 (String) params.get("dataSourceName"),
                 (String) params.get("displayName"),
@@ -69,6 +71,11 @@ public class FileStorageRestController {
         );
 
         DataSourceFileStorage resultData = repository.save(metadata);
+
+        // 이름을 바꾸면 옛 이름으로 등록된 것은 더 이상 쓰지 않는다. 새 이름은 [갱신] 해야 반영된다
+        if(previousName != null && !previousName.equals(resultData.getDataSourceName())) {
+            DataSourceFileStorageRegister.unregister(applicationId, previousName);
+        }
 
         return new ResponseEntity<>(resultData, HttpStatus.OK);
     }
@@ -81,18 +88,26 @@ public class FileStorageRestController {
                 .orElseThrow(RuntimeException::new);
 
         repository.deleteById(dataSource.getId());
+        DataSourceFileStorageRegister.unregister(applicationId, dataSource.getDataSourceName());
 
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @PostMapping("/{id}/refresh")
     public ResponseEntity<?> refreshDataSource(@PathVariable("applicationId") String applicationId, @PathVariable("id") Long id
-    ) throws FileStorageCreationException {
+    ) {
         DataSourceFileStorage metadata = repository.findById(id)
                 .filter(owned -> applicationId.equals(owned.getApplicationId()))
                 .orElseThrow(RuntimeException::new);
 
-        DataSourceFileStorageRegister.registry(metadata);
+        try {
+            DataSourceFileStorageRegister.registry(metadata);
+        }
+        catch (FileStorageCreationException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            return ResponseEntity.badRequest().body(Map.of("message",
+                    "설정값으로 만들 수 없어 반영하지 않았습니다. 기존 설정을 그대로 씁니다." + (cause.getMessage() == null ? "" : " (" + cause.getMessage() + ")")));
+        }
 
         return new ResponseEntity<>(new ArrayList<>(), HttpStatus.OK);
     }

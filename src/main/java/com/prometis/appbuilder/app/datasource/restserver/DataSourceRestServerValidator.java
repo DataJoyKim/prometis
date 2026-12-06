@@ -17,6 +17,12 @@ public class DataSourceRestServerValidator {
 
         RestClient restClient = dataSourceMap.get(lookupKey);
 
+        if(restClient == null) {
+            validate.setResult(false);
+            validate.setErrorStack(new IllegalStateException("실행 환경에 등록되지 않은 데이터소스입니다. [갱신] 을 먼저 눌러주세요. [" + metadata.getDataSourceName() + "]"));
+            return validate;
+        }
+
         try {
             ResponseEntity<String> response = restClient.get()
                     .retrieve()

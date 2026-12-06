@@ -9,7 +9,6 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
-import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -34,28 +33,37 @@ class HostPluginContext implements PluginContext {
             return Optional.empty();
         }
 
-        Map<LookupKey, DataSource> registered = DataSourceDatabaseRegister.getDataSourceMap();
-        if(registered == null) {
+        LookupKey lookupKey = LookupKey.generateKey(applicationId, dataSourceName);
+        if(DataSourceDatabaseRegister.getDataSource(lookupKey) == null) {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(registered.get(LookupKey.generateKey(applicationId, dataSourceName)))
-                .map(ConnectionOnlyDataSource::new);
+        return Optional.of(new ConnectionOnlyDataSource(lookupKey));
     }
 
     /**
      * 커넥션을 꺼내는 것만 허용한다. 실제 풀(HikariDataSource)을 그대로 넘기면 플러그인이 형변환해서 close 하거나 설정을 바꿀 수 있다.
+     * 풀을 붙잡지 않고 부를 때마다 등록된 풀을 찾는다. 플러그인이 이 객체를 오래 들고 있어도 콘솔에서 [갱신] 한 새 풀을 쓰고,
+     * 갱신으로 닫힌 옛 풀에 매달리지 않는다.
      */
     private static final class ConnectionOnlyDataSource implements DataSource {
-        private final DataSource delegate;
+        private final LookupKey lookupKey;
 
-        private ConnectionOnlyDataSource(DataSource delegate) {
-            this.delegate = delegate;
+        private ConnectionOnlyDataSource(LookupKey lookupKey) {
+            this.lookupKey = lookupKey;
+        }
+
+        private DataSource delegate() throws SQLException {
+            DataSource dataSource = DataSourceDatabaseRegister.getDataSource(lookupKey);
+            if(dataSource == null) {
+                throw new SQLException("등록되지 않았거나 삭제된 데이터소스입니다. [" + lookupKey.getDataSourceName() + "]");
+            }
+            return dataSource;
         }
 
         @Override
         public Connection getConnection() throws SQLException {
-            return delegate.getConnection();
+            return delegate().getConnection();
         }
 
         @Override
@@ -80,7 +88,7 @@ class HostPluginContext implements PluginContext {
 
         @Override
         public int getLoginTimeout() throws SQLException {
-            return delegate.getLoginTimeout();
+            return delegate().getLoginTimeout();
         }
 
         @Override

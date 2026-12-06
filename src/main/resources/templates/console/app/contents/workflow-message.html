@@ -1,631 +1,203 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <style th:fragment="style">
-    #wfmessage-app {
-        height: 100vh;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        padding: 14px;
-        background: #f7f7f7;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        color: #242323;
-    }
-
-    #wfmessage-app .wf-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        background: #fff;
-        border: 1px solid #e6e6e6;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    #wfmessage-app .wf-tabs {
-        display: flex;
-        gap: 2px;
-        padding: 8px 16px 0;
-        background: #fafafa;
-        border-bottom: 1px solid #ebebeb;
-        flex: 0 0 auto;
-        margin: 0;
-        list-style: none;
-    }
-
-    #wfmessage-app .wf-tabs .nav-link {
-        border: none;
-        border-radius: 7px 7px 0 0;
-        padding: 8px 16px;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: #6f6f6f;
-        background: transparent;
-        cursor: pointer;
-    }
-
-    #wfmessage-app .wf-tabs .nav-link.active {
-        background: #fff;
-        color: #242323;
-        box-shadow: inset 0 -2px 0 #242323;
-    }
-
-    #wfmessage-app .wf-tab-content {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    #wfmessage-app .wf-tab-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 16px;
-        border-bottom: 1px solid #ebebeb;
-        position: sticky;
-        top: 0;
-        background: #fff;
-        z-index: 1;
-    }
-
-    #wfmessage-app .wf-tab-toolbar h4 {
-        margin: 0;
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #3d3d3d;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    #wfmessage-app .wf-panel-tools {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    #wfmessage-app .wf-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        color: #3d3d3d;
-        border-radius: 7px;
-        font-size: 12px;
-        padding: 5px 10px;
-        cursor: pointer;
-        transition: background-color .12s ease;
-    }
-
-    #wfmessage-app .wf-btn:hover {
-        background: #f2f2f2;
-    }
-
-    #wfmessage-app .wf-btn-primary {
-        background: #242323;
-        border-color: #242323;
-        color: #fff;
-    }
-
-    #wfmessage-app .wf-btn-primary:hover {
-        background: #3a3939;
-    }
-
-    #wfmessage-app .wf-btn-danger {
-        color: #dc2626;
-    }
-
-    #wfmessage-app .wf-btn-danger:hover {
-        background: #fef2f2;
-    }
-
-    #wfmessage-app .wf-btn-success {
-        background: #16a34a;
-        border-color: #16a34a;
-        color: #fff;
-    }
-
-    #wfmessage-app .wf-btn-success:hover {
-        background: #15803d;
-    }
-
-    #wfmessage-app .wf-detail-body {
-        padding: 16px;
-    }
-
-    #wfmessage-app .wf-section {
-        border: 1px solid #ebebeb;
-        border-radius: 10px;
-        margin-bottom: 14px;
-        overflow: hidden;
-    }
-
-    #wfmessage-app .wf-section:last-child {
-        margin-bottom: 0;
-    }
-
-    #wfmessage-app .wf-section-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
-        background: #fafafa;
-        border-bottom: 1px solid #ebebeb;
-        font-weight: 700;
-        font-size: 12px;
-        color: #3d3d3d;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    #wfmessage-app .wf-section-header i {
-        color: #6b6b6b;
-    }
-
-    #wfmessage-app .wf-section-body {
-        padding: 14px;
-    }
-
-    #wfmessage-app .wf-section-grid {
-        display: flex;
-        flex-wrap: wrap;
-        padding: 14px 8px 0;
-    }
-
-    #wfmessage-app .wf-section-grid .form-group {
-        padding: 0 6px;
-        margin-bottom: 14px;
-    }
-
-    #wfmessage-app .wf-section-grid label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #6f6f6f;
-        margin-bottom: 5px;
-        display: block;
-    }
-
-    #wfmessage-app .wf-section-grid .form-control {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d9d9d9;
-        border-radius: 7px;
-        font-size: 13px;
-        padding: 6px 10px;
-        background: #fff;
-        color: #242323;
-    }
-
-    #wfmessage-app .wf-section-grid .form-control:disabled {
-        background: #f8f8f8;
-        color: #6f6f6f;
-    }
-
-    #wfmessage-app .wf-section-grid .form-control:focus {
-        border-color: #a3a3a3;
-        box-shadow: 0 0 0 3px rgba(36, 35, 35, 0.07);
-        outline: none;
-    }
-
-    #wfmessage-app .wf-lang-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #92400e;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 7px;
-        padding: 6px 10px;
-        width: fit-content;
-    }
-
-    #wfmessage-app .CodeMirror {
-        border: 1px solid #d9d9d9;
-        border-radius: 7px;
-    }
-
-    /* ---- 인라인 편집 테이블 (jsGrid 대체) ---- */
-    #wfmessage-app .wf-table-toolbar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 8px;
-    }
-
-    #wfmessage-app .wf-table-wrap {
-        overflow-x: auto;
-        border: 1px solid #ebebeb;
-        border-radius: 8px;
-    }
-
-    #wfmessage-app .wf-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12.5px;
-    }
-
-    #wfmessage-app .wf-table thead th {
-        background: #fafafa;
-        border-bottom: 1px solid #ebebeb;
-        text-align: left;
-        padding: 8px 10px;
-        font-size: 11px;
-        font-weight: 700;
-        color: #6f6f6f;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        white-space: nowrap;
-    }
-
-    #wfmessage-app .wf-table tbody td {
-        border-bottom: 1px solid #f2f2f2;
-        padding: 6px 8px;
-        vertical-align: middle;
-    }
-
-    #wfmessage-app .wf-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    #wfmessage-app .wf-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    #wfmessage-app .wf-cell-input {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d9d9d9;
-        border-radius: 6px;
-        font-size: 12.5px;
-        padding: 5px 8px;
-        background: #fff;
-    }
-
-    #wfmessage-app .wf-cell-input:focus {
-        border-color: #a3a3a3;
-        box-shadow: 0 0 0 3px rgba(36, 35, 35, 0.07);
-        outline: none;
-    }
-
-    #wfmessage-app .wf-table-action-col {
-        width: 34px;
-        text-align: center;
-    }
-
-    #wfmessage-app .wf-row-del-btn {
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        border-radius: 6px;
-        width: 26px;
-        height: 26px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #dc2626;
-    }
-
-    #wfmessage-app .wf-row-del-btn:hover {
-        background: #fef2f2;
-    }
-
-    #wfmessage-app .wf-table-empty {
-        text-align: center;
-        color: #999999;
-        padding: 20px;
-    }
-
-    /* ---- 실행 결과 콘솔 ---- */
-    #wfmessage-app .wf-console {
-        width: 100%;
-        box-sizing: border-box;
-        background: #1e1e1e;
-        color: #d4d4d4;
-        font-family: 'Consolas', 'Monaco', monospace;
-        font-size: 12.5px;
-        border: 1px solid #333;
-        border-radius: 8px;
-        padding: 12px;
-        resize: vertical;
-    }
+    /* 메시지처리(MESSAGE_PROCESSOR) 노드 상세 설정. 공통 모양은 /core/css/wf-function-popup.css */
 </style>
 <script th:fragment="script">
-    class EditableTable {
-        constructor(containerId, columns) {
-            this.containerId = containerId;
-            this.columns = columns;
-            this.data = [];
-            this.render();
-        }
-
-        setData(data) {
-            this.data = (data || []).map(d => Object.assign({}, d));
-            this.render();
-        }
-
-        getData() {
-            return this.data;
-        }
-
-        addRow(defaults) {
-            this.data.push(Object.assign({}, defaults));
-            this.render();
-        }
-
-        removeRow(index) {
-            this.data.splice(index, 1);
-            this.render();
-        }
-
-        render() {
-            const $container = $('#' + this.containerId);
-            $container.empty();
-
-            const $table = $('<table class="wf-table"></table>');
-            const $theadRow = $('<tr></tr>');
-            for (const col of this.columns) {
-                $theadRow.append($('<th></th>').text(col.label));
-            }
-            $theadRow.append('<th class="wf-table-action-col"></th>');
-            $table.append($('<thead></thead>').append($theadRow));
-
-            const $tbody = $('<tbody></tbody>');
-            if (this.data.length === 0) {
-                $tbody.append(`<tr><td colspan="${this.columns.length + 1}" class="wf-table-empty">데이터가 없습니다.</td></tr>`);
-            }
-
-            this.data.forEach((row, idx) => {
-                const $tr = $('<tr></tr>');
-                for (const col of this.columns) {
-                    const $td = $('<td></td>');
-                    const $input = $('<input type="text" class="wf-cell-input">');
-                    $input.val(row[col.field] != null ? row[col.field] : '');
-                    $input.on('input', (e) => { row[col.field] = $(e.target).val(); });
-                    $td.append($input);
-                    $tr.append($td);
-                }
-
-                const $actionTd = $('<td class="wf-table-action-col"></td>');
-                const $delBtn = $('<button type="button" class="wf-row-del-btn" title="삭제"><i class="fas fa-times"></i></button>');
-                $delBtn.on('click', () => this.removeRow(idx));
-                $actionTd.append($delBtn);
-                $tr.append($actionTd);
-
-                $tbody.append($tr);
-            });
-
-            $table.append($tbody);
-            $container.append($table);
-        }
-    }
+    // 새 처리기의 처음 스크립트
+    const WFMSG_DEFAULT_SCRIPT = [
+        '// params : IN 메시지의 행 배열입니다. (노드의 IN 이 모든메시지면 { 메시지ID: 행 배열 } 객체)',
+        '// return 한 값(배열 또는 객체 하나)이 노드의 OUT 메시지에 담깁니다.',
+        'return params.map(function (row) {',
+        '    return row;',
+        '});',
+        ''
+    ].join('\n');
+    const WFMSG_DEFAULT_PARAMS = '[\n    { "id": 1, "name": "sample" }\n]';
 
     let codeEditor;
     let functionName;
-    let executeGrid;
+    let popup;
 
-    $( document ).ready(function() {
-        init();
+    $(document).ready(function() {
+        popup = new WfFunctionPopup({
+            root: 'wfmessage-app',
+            storagePrefix: 'wf-message-params:',
+            defaultParams: function() { return WFMSG_DEFAULT_PARAMS; },
+            emptyText: '위 params 로 저장된 처리기를 서버에서 실행해 돌려준 값을 보여줍니다. 워크플로우는 실행하지 않습니다.',
+            collect: getCodeContent,
+            onSave: saveCode,
+            onTest: function(params) {
+                const rows = params == null ? [] : (Array.isArray(params) ? params : [params]);
+                return WfFunctionPopup.request('POST', `/${APPLICATION_ID}/console/api/message-processor/${encodeURIComponent(functionName)}/execute`, {}, rows);
+            }
+        });
+
+        codeEditor = CodeMirror.fromTextArea(document.getElementById('script'), {
+            lineNumbers: true,
+            lineWrapping: false,
+            theme: 'darcula',
+            mode: 'javascript',
+            indentUnit: 4,
+            tabSize: 4,
+            extraKeys: popup.editorKeys({
+                Tab: function(cm) {
+                    if (cm.somethingSelected()) cm.indentSelection('add');
+                    else cm.replaceSelection('    ', 'end');
+                },
+                'Shift-Tab': function(cm) { cm.indentSelection('subtract'); }
+            })
+        });
+        codeEditor.on('change', function() { popup.updateState(); });
+        codeEditor.on('cursorActivity', function(cm) {
+            const cursor = cm.getCursor();
+            $('#wfmessage-cursor').text(`${cursor.line + 1}행 ${cursor.ch + 1}열 · ${cm.lineCount()}줄`);
+        });
+
+        App.modalPopup.receiveParam('FUNC_REQUEST', function(data) {
+            if (!data || !data.functionName) {
+                App.toast.error('기능코드가 존재하지않습니다.');
+                return;
+            }
+            functionName = data.functionName;
+            getCode(false);
+        });
     });
 
-    function init() {
-        codeEditor = initCodeEditor('script','text/javascript');
-        codeEditor.setSize("100%", "420px");
-
-        executeGrid = new EditableTable('executeGrid', [
-            {field:'key', label:'key'},
-            {field:'value', label:'value'}
-        ]);
-
-        App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
-            if(!data.functionName) {
-                App.toast.error('기능코드가 존재하지않습니다.');
-            }
-
-            functionName = data.functionName;
-            getCode(functionName);
-        });
-    }
-
-    function initCodeEditor(id,mode) {
-        let textarea = document.getElementById(id);
-
-        return CodeMirror.fromTextArea(textarea, {
-            lineNumbers: true,
-            lineWrapping: true,
-            theme: "darcula",
-            mode: mode,
-            val: textarea.value
-        });
-    }
-
-    function execute() {
-        let executeTarget = functionName;
-
-        let contents = {};
-        const gridData = executeGrid.getData();
-
-        for(const data of gridData) {
-            if(data.value == "null") {
-                contents[data.key] = null;
-            }
-            else {
-                contents[data.key] = data.value;
-            }
-        }
-
-        httpClient.post(`/${APPLICATION_ID}/console/api/custom-code/${executeTarget}/execute`,{}, [contents],
-            function(response){
-                $("#responseData").val(JSON.stringify(response,null,3));
-            },
-            function(error){
-                $("#responseData").val(JSON.stringify(error.responseJSON,null,3));
-            }
-        );
-
-    }
-
-    function copyResult() {
-        const text = $("#responseData").val();
-        if (!text) return;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text);
-        } else {
-            const $textarea = $("#responseData");
-            $textarea.trigger('select');
-            document.execCommand('copy');
-        }
-    }
-
-    function getCode(functionName) {
-        let defaultScript = "params.each { map ->\n";
-        defaultScript+= "// TODO processing params\n";
-        defaultScript+= "}\n";
-        defaultScript+= "return params";
-
-        httpClient.get(`/${APPLICATION_ID}/console/api/message-processor`, {processorName:`${functionName}`},
-            function(response){
-                let data = response;
-                if(data) {
+    function getCode(justSaved) {
+        httpClient.get(`/${APPLICATION_ID}/console/api/message-processor`, {processorName: functionName},
+            function(data) {
+                if (data && data.id) {
                     setCodeContent(data);
                 }
                 else {
-                    setCodeContent({
-                        id:'',
-                        processorName:functionName,
-                        displayName:'',
-                        script:defaultScript
-                    });
+                    // 아직 없는 처리기: 기능명으로 새로 만든다 (저장해야 생긴다)
+                    setCodeContent({id:'', displayName:functionName, script:WFMSG_DEFAULT_SCRIPT});
                 }
+                if (popup.name !== functionName) popup.setName(functionName);
+                popup.loaded(!(data && data.id), justSaved);
+                setTimeout(function() {
+                    codeEditor.refresh();
+                    codeEditor.focus();
+                }, 20);
             },
-            function(error){
+            function(error) {
+                popup.message('처리기를 불러오지 못했습니다.');
                 App.toast.fromError(error);
             }
         );
-    }
-
-    function saveCode() {
-        httpClient.post(`/${APPLICATION_ID}/console/api/message-processor/save`,{},getCodeContent(),
-            function(response){
-                App.toast.success("저장완료되었습니다.");
-                getCode($("#code-processorName").val());
-            },
-            function(error){
-                App.toast.fromError(error);
-            }
-        );
-    }
-
-    function deleteCode() {
-      let id = $("#code-id").val();
-
-      httpClient.delete(`/${APPLICATION_ID}/console/api/message-processor/${id}`, {},
-          function(response){
-              App.toast.success("삭제 되었습니다.");
-              getCode($("#code-processorName").val());
-          },
-          function(error){
-              App.toast.fromError(error);
-          }
-      );
     }
 
     function getCodeContent() {
-        let id = $("#code-id").val();
+        const id = $('#code-id').val();
         return {
-            id: ((id) ? id : null),
-            processorName: $("#code-processorName").val(),
-            displayName: $("#code-displayName").val(),
-            script: codeEditor.getValue()
-        }
+            id: id ? id : null,
+            processorName: functionName,
+            displayName: $('#code-displayName').val(),
+            script: codeEditor ? codeEditor.getValue() : ''
+        };
     }
 
     function setCodeContent(params) {
-        $("#code-id").val(params.id);
-        $("#code-processorName").val(params.processorName);
-        $("#code-displayName").val(params.displayName);
-        codeEditor.setValue(params.script);
+        $('#code-id').val(params.id);
+        $('#code-displayName').val(params.displayName);
+        codeEditor.setValue(params.script || '');
+        codeEditor.clearHistory();
+    }
+
+    function saveCode() {
+        if (!functionName) return;
+        if (!($('#code-displayName').val() || '').trim()) {
+            popup.message('화면노출명을 입력하세요.');
+            $('#code-displayName').trigger('focus');
+            return;
+        }
+
+        const release = popup.busySave();
+        httpClient.post(`/${APPLICATION_ID}/console/api/message-processor/save`, {}, getCodeContent(),
+            function() {
+                release();
+                popup.message('');
+                getCode(true);
+            },
+            function(error) {
+                release();
+                popup.message(popup.errorMessage(error, '저장하지 못했습니다.'));
+            }
+        );
+    }
+
+    async function deleteCode() {
+        const id = $('#code-id').val();
+        if (!id) return;
+        if (!(await App.confirm(`메시지 처리기 [${functionName}] 를 삭제할까요?\n이 처리기를 기능명으로 쓰는 메시지처리 노드는 실행하면 실패합니다.`))) return;
+
+        httpClient.delete(`/${APPLICATION_ID}/console/api/message-processor/${id}`, {},
+            function() {
+                popup.message('');
+                App.toast.success('삭제했습니다.');
+                getCode(false);
+            },
+            function(error) {
+                popup.message(popup.errorMessage(error, '삭제하지 못했습니다.'));
+            }
+        );
     }
 </script>
-<div id="wfmessage-app" th:fragment="view">
-    <div class="wf-card">
-        <ul class="nav wf-tabs" id="detail-tab" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link active" id="workflow-def-tab" data-toggle="pill" href="#workflow-def" role="tab" aria-controls="workflow-def" aria-selected="true">정의</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" id="execute-tab" data-toggle="pill" href="#execute" role="tab" aria-controls="execute" aria-selected="false">실행</a>
-            </li>
-        </ul>
-        <div class="tab-content wf-tab-content" id="detail-tabContent">
-
-            <div class="tab-pane fade show active" id="workflow-def" role="tabpanel" aria-labelledby="workflow-def-tab">
-                <div class="wf-tab-toolbar">
-                    <h4>메시지 처리 정의</h4>
-                    <div class="wf-panel-tools">
-                        <button type="button" class="wf-btn wf-btn-primary" onclick="saveCode()"><i class="fas fa-save"></i>저장</button>
-                        <button type="button" class="wf-btn wf-btn-danger" onclick="deleteCode()"><i class="fas fa-trash"></i>삭제</button>
+<div id="wfmessage-app" class="wfp-app" th:fragment="view">
+    <div class="wfp-card">
+        <div class="wfp-head">
+            <img src="/dist/img/func-message.png" width="34" height="34" alt="">
+            <div class="wfp-field">
+                <label>처리기명 (기능명)<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">메시지처리 노드의 기능명이 이 처리기명을 가리킵니다. 같은 기능명을 쓰는 노드는 모두 이 스크립트를 실행합니다.</span></span></label>
+                <span class="wfp-name"></span>
+            </div>
+            <div class="wfp-field">
+                <label for="code-displayName">화면노출명</label>
+                <input type="text" class="wfp-input wfp-display" id="code-displayName" autocomplete="off" placeholder="노드 카드에 보일 이름">
+            </div>
+            <div class="wfp-badges">
+                <span class="wfp-badge is-new">새 처리기 · 저장해야 만들어집니다</span>
+                <span class="wfp-badge is-dirty">저장 안 됨</span>
+                <span class="wfp-badge is-saved"><i class="fas fa-check"></i> 저장됨</span>
+            </div>
+            <div class="wfp-actions">
+                <button type="button" class="wfp-btn is-danger wfp-delete" onclick="deleteCode()" style="display:none;"><i class="fas fa-trash-alt"></i> 삭제</button>
+                <button type="button" class="wfp-btn is-primary wfp-save" onclick="popup.save()"><i class="fas fa-save"></i> 저장</button>
+            </div>
+        </div>
+        <div class="wfp-body">
+            <div class="wfp-main">
+                <input type="hidden" id="code-id">
+                <div class="wfp-editor">
+                    <div class="wfp-editor-bar">
+                        <span><code>params</code> 로 IN 메시지를 받고 <code>return</code> 한 값이 OUT 메시지가 됩니다</span>
+                        <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content"><b>IN 메시지선택</b>: <code>params</code> = 행 배열 / <b>모든메시지</b>: <code>{메시지ID: 행 배열}</code> / <b>메시지없음</b>: 빈 배열<br><b>OUT 메시지선택</b>: 배열(또는 객체 하나)을 돌려주세요 / <b>모든메시지</b>: <code>{메시지ID: 행 배열}</code> 객체를 돌려주세요.<br>서버의 샌드박스에서 JavaScript 로 실행되며 Java·파일·네트워크에 접근할 수 없습니다. 에러가 나거나 시간 제한(platform.script.timeout)을 넘기면 노드가 실패합니다.</span></span>
+                        <span class="wfp-cursor" id="wfmessage-cursor"></span>
                     </div>
-                </div>
-                <div class="wf-detail-body">
-                    <input type="hidden" id="code-id">
-
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-info-circle"></i><span>기본 정보</span></div>
-                        <div class="wf-section-grid">
-                            <div class="form-group col-4">
-                                <label for="code-processorName">처리기명</label>
-                                <input type="text" class="form-control" id="code-processorName" autocomplete="off" disabled>
-                            </div>
-                            <div class="form-group col-4">
-                                <label for="code-displayName">화면노출명</label>
-                                <input type="text" class="form-control" id="code-displayName" autocomplete="off">
-                            </div>
-                            <div class="form-group col-4">
-                                <label>처리 방식</label>
-                                <div class="wf-lang-badge"><i class="fas fa-code"></i>Script (JavaScript)</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-terminal"></i><span>스크립트</span></div>
-                        <div class="wf-section-body">
-                            <textarea id="script" name="script" style="display:none;"></textarea>
-                        </div>
-                    </div>
+                    <textarea id="script" name="script"></textarea>
                 </div>
             </div>
-
-            <div class="tab-pane fade" id="execute" role="tabpanel" aria-labelledby="execute-tab">
-                <div class="wf-tab-toolbar">
-                    <h4>실행 (정의 검증용)</h4>
-                    <div class="wf-panel-tools">
-                        <button type="button" class="wf-btn" onclick="executeGrid.addRow({})"><i class="fas fa-plus"></i>파라미터 추가</button>
-                        <button type="button" class="wf-btn wf-btn-success" onclick="execute()"><i class="fas fa-play"></i>실행</button>
+            <div class="wfp-side">
+                <div class="wfp-side-section">
+                    <div class="wfp-side-title">
+                        테스트 params
+                        <div class="wfp-side-tools">
+                            <button type="button" class="wfp-btn is-primary wfp-test" onclick="popup.test()"><i class="fas fa-play"></i> 테스트</button>
+                        </div>
                     </div>
+                    <textarea class="wfp-params"></textarea>
+                    <div class="wfp-side-help">저장되지 않는 예시 값입니다. IN 메시지의 행 배열 <code>[ { ... } ]</code> 로 넣으세요. 저장된 스크립트로 실행합니다.</div>
                 </div>
-                <div class="wf-detail-body">
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-sliders-h"></i><span>실행 파라미터 (params)</span></div>
-                        <div class="wf-section-body">
-                            <div class="wf-table-wrap" id="executeGrid"></div>
-                        </div>
-                    </div>
-                    <div class="wf-section">
-                        <div class="wf-section-header">
-                            <i class="fas fa-terminal"></i><span>실행 결과</span>
-                            <button type="button" class="wf-btn" style="margin-left:auto;" onclick="copyResult()"><i class="fas fa-copy"></i>복사</button>
-                        </div>
-                        <div class="wf-section-body">
-                            <textarea class="wf-console" id="responseData" rows="14" readonly></textarea>
-                        </div>
-                    </div>
+                <div class="wfp-side-section is-result">
+                    <div class="wfp-result"></div>
                 </div>
             </div>
-
+        </div>
+        <div class="wfp-foot">
+            <span><kbd>Ctrl</kbd> + <kbd>S</kbd> 저장</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 테스트</span>
+            <span>저장하면 이 처리기를 쓰는 모든 노드에 바로 반영됩니다</span>
+            <span class="wfp-message"></span>
         </div>
     </div>
 </div>

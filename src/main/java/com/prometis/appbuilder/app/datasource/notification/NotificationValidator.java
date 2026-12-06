@@ -18,6 +18,12 @@ public class NotificationValidator {
 
         NotificationSender notification = dataSourceMap.get(lookupKey);
 
+        if(notification == null) {
+            validate.setResult(false);
+            validate.setErrorStack(new IllegalStateException("실행 환경에 등록되지 않은 데이터소스입니다. [갱신] 을 먼저 눌러주세요. [" + metadata.getDataSourceName() + "]"));
+            return validate;
+        }
+
         try {
             SendResult result = notification.validate();
 

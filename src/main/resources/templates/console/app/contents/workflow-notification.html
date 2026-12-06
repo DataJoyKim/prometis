@@ -1,537 +1,116 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <style th:fragment="style">
-    #wfnotify-app {
-        height: 100vh;
-        box-sizing: border-box;
+    /* 알림(NOTIFICATION) 노드 상세 설정. 공통 모양은 /core/css/wf-function-popup.css */
+    #wfnotify-app .wfnotify-switch {
         display: flex;
-        flex-direction: column;
-        padding: 14px;
-        background: #f7f7f7;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        color: #242323;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
     }
 
-    #wfnotify-app .wf-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        background: #fff;
+    #wfnotify-app .wfnotify-switch .custom-control-label {
+        cursor: pointer;
+        font-size: 12.5px;
+        color: #3a3939;
+    }
+
+    #wfnotify-app .note-editor.note-frame {
         border: 1px solid #e6e6e6;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    #wfnotify-app .wf-tabs {
-        display: flex;
-        gap: 2px;
-        padding: 8px 16px 0;
-        background: #fafafa;
-        border-bottom: 1px solid #ebebeb;
-        flex: 0 0 auto;
-        margin: 0;
-        list-style: none;
-    }
-
-    #wfnotify-app .wf-tabs .nav-link {
-        border: none;
-        border-radius: 7px 7px 0 0;
-        padding: 8px 16px;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: #6f6f6f;
-        background: transparent;
-        cursor: pointer;
-    }
-
-    #wfnotify-app .wf-tabs .nav-link.active {
-        background: #fff;
-        color: #242323;
-        box-shadow: inset 0 -2px 0 #242323;
-    }
-
-    #wfnotify-app .wf-tab-content {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    #wfnotify-app .wf-tab-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 16px;
-        border-bottom: 1px solid #ebebeb;
-        position: sticky;
-        top: 0;
-        background: #fff;
-        z-index: 1;
-    }
-
-    #wfnotify-app .wf-tab-toolbar h4 {
-        margin: 0;
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #3d3d3d;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    #wfnotify-app .wf-panel-tools {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    #wfnotify-app .wf-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        color: #3d3d3d;
-        border-radius: 7px;
-        font-size: 12px;
-        padding: 5px 10px;
-        cursor: pointer;
-        transition: background-color .12s ease;
-    }
-
-    #wfnotify-app .wf-btn:hover {
-        background: #f2f2f2;
-    }
-
-    #wfnotify-app .wf-btn-primary {
-        background: #242323;
-        border-color: #242323;
-        color: #fff;
-    }
-
-    #wfnotify-app .wf-btn-primary:hover {
-        background: #3a3939;
-    }
-
-    #wfnotify-app .wf-btn-danger {
-        color: #dc2626;
-    }
-
-    #wfnotify-app .wf-btn-danger:hover {
-        background: #fef2f2;
-    }
-
-    #wfnotify-app .wf-btn-success {
-        background: #16a34a;
-        border-color: #16a34a;
-        color: #fff;
-    }
-
-    #wfnotify-app .wf-btn-success:hover {
-        background: #15803d;
-    }
-
-    #wfnotify-app .wf-detail-body {
-        padding: 16px;
-    }
-
-    #wfnotify-app .wf-section {
-        border: 1px solid #ebebeb;
-        border-radius: 10px;
-        margin-bottom: 14px;
-        overflow: hidden;
-    }
-
-    #wfnotify-app .wf-section:last-child {
-        margin-bottom: 0;
-    }
-
-    #wfnotify-app .wf-section-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
-        background: #fafafa;
-        border-bottom: 1px solid #ebebeb;
-        font-weight: 700;
-        font-size: 12px;
-        color: #3d3d3d;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-    }
-
-    #wfnotify-app .wf-section-header i {
-        color: #6b6b6b;
-    }
-
-    #wfnotify-app .wf-section-body {
-        padding: 14px;
-    }
-
-    #wfnotify-app .wf-section-grid {
-        display: flex;
-        flex-wrap: wrap;
-        padding: 14px 8px 0;
-    }
-
-    #wfnotify-app .wf-section-grid .form-group {
-        padding: 0 6px;
-        margin-bottom: 14px;
-    }
-
-    #wfnotify-app .wf-section-grid label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #6f6f6f;
-        margin-bottom: 5px;
-        display: block;
-    }
-
-    #wfnotify-app .wf-section-grid .form-control {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d9d9d9;
-        border-radius: 7px;
-        font-size: 13px;
-        padding: 6px 10px;
-        background: #fff;
-        color: #242323;
-    }
-
-    #wfnotify-app .wf-section-grid .form-control:disabled {
-        background: #f8f8f8;
-        color: #6f6f6f;
-    }
-
-    #wfnotify-app .wf-section-grid .form-control:focus {
-        border-color: #a3a3a3;
-        box-shadow: 0 0 0 3px rgba(36, 35, 35, 0.07);
-        outline: none;
-    }
-
-    #wfnotify-app .wf-toggle-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 0 6px;
-        margin-bottom: 14px;
-    }
-
-    #wfnotify-app .wf-toggle-row label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #6f6f6f;
-        margin: 0;
-    }
-
-    /* ---- 인라인 편집 테이블 (jsGrid 대체) ---- */
-    #wfnotify-app .wf-table-toolbar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 8px;
-    }
-
-    #wfnotify-app .wf-table-wrap {
-        overflow-x: auto;
-        border: 1px solid #ebebeb;
         border-radius: 8px;
+        overflow: hidden;
+        margin: 0;
     }
 
-    #wfnotify-app .wf-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12.5px;
-    }
-
-    #wfnotify-app .wf-table thead th {
+    #wfnotify-app .note-editor .note-toolbar {
         background: #fafafa;
         border-bottom: 1px solid #ebebeb;
-        text-align: left;
-        padding: 8px 10px;
-        font-size: 11px;
-        font-weight: 700;
-        color: #6f6f6f;
-        text-transform: uppercase;
-        letter-spacing: .03em;
-        white-space: nowrap;
-    }
-
-    #wfnotify-app .wf-table tbody td {
-        border-bottom: 1px solid #f2f2f2;
-        padding: 6px 8px;
-        vertical-align: middle;
-    }
-
-    #wfnotify-app .wf-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    #wfnotify-app .wf-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    #wfnotify-app .wf-cell-input {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #d9d9d9;
-        border-radius: 6px;
-        font-size: 12.5px;
-        padding: 5px 8px;
-        background: #fff;
-    }
-
-    #wfnotify-app .wf-cell-input:focus {
-        border-color: #a3a3a3;
-        box-shadow: 0 0 0 3px rgba(36, 35, 35, 0.07);
-        outline: none;
-    }
-
-    #wfnotify-app .wf-table-action-col {
-        width: 34px;
-        text-align: center;
-    }
-
-    #wfnotify-app .wf-row-del-btn {
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        border-radius: 6px;
-        width: 26px;
-        height: 26px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #dc2626;
-    }
-
-    #wfnotify-app .wf-row-del-btn:hover {
-        background: #fef2f2;
-    }
-
-    #wfnotify-app .wf-table-empty {
-        text-align: center;
-        color: #999999;
-        padding: 20px;
-    }
-
-    /* ---- 실행 결과 콘솔 ---- */
-    #wfnotify-app .wf-console {
-        width: 100%;
-        box-sizing: border-box;
-        background: #1e1e1e;
-        color: #d4d4d4;
-        font-family: 'Consolas', 'Monaco', monospace;
-        font-size: 12.5px;
-        border: 1px solid #333;
-        border-radius: 8px;
-        padding: 12px;
-        resize: vertical;
     }
 </style>
 <script th:fragment="script">
-    App.codes = {
-        "YN_CD":[
-            {code:"true",name:"Y"},
-            {code:"false",name:"N"}
-        ]
-    };
-
-    class EditableTable {
-        constructor(containerId, columns) {
-            this.containerId = containerId;
-            this.columns = columns;
-            this.data = [];
-            this.render();
-        }
-
-        setData(data) {
-            this.data = (data || []).map(d => Object.assign({}, d));
-            this.render();
-        }
-
-        getData() {
-            return this.data;
-        }
-
-        addRow(defaults) {
-            this.data.push(Object.assign({}, defaults));
-            this.render();
-        }
-
-        removeRow(index) {
-            this.data.splice(index, 1);
-            this.render();
-        }
-
-        render() {
-            const $container = $('#' + this.containerId);
-            $container.empty();
-
-            const $table = $('<table class="wf-table"></table>');
-            const $theadRow = $('<tr></tr>');
-            for (const col of this.columns) {
-                $theadRow.append($('<th></th>').text(col.label));
-            }
-            $theadRow.append('<th class="wf-table-action-col"></th>');
-            $table.append($('<thead></thead>').append($theadRow));
-
-            const $tbody = $('<tbody></tbody>');
-            if (this.data.length === 0) {
-                $tbody.append(`<tr><td colspan="${this.columns.length + 1}" class="wf-table-empty">데이터가 없습니다.</td></tr>`);
-            }
-
-            this.data.forEach((row, idx) => {
-                const $tr = $('<tr></tr>');
-                for (const col of this.columns) {
-                    const $td = $('<td></td>');
-                    if (col.editable === false) {
-                        $td.text(row[col.field] != null ? row[col.field] : '');
-                    }
-                    else if (col.type === 'select') {
-                        const $select = $('<select class="wf-cell-input"></select>');
-                        for (const opt of col.options) {
-                            $select.append($('<option></option>').attr('value', opt.code).text(opt.name));
-                        }
-                        $select.val(row[col.field]);
-                        $select.on('change', (e) => { row[col.field] = $(e.target).val(); });
-                        $td.append($select);
-                    }
-                    else {
-                        const $input = $(`<input type="${col.type === 'number' ? 'number' : 'text'}" class="wf-cell-input">`);
-                        $input.val(row[col.field] != null ? row[col.field] : '');
-                        $input.on('input', (e) => { row[col.field] = $(e.target).val(); });
-                        $td.append($input);
-                    }
-                    $tr.append($td);
-                }
-
-                const $actionTd = $('<td class="wf-table-action-col"></td>');
-                const $delBtn = $('<button type="button" class="wf-row-del-btn" title="삭제"><i class="fas fa-times"></i></button>');
-                $delBtn.on('click', () => this.removeRow(idx));
-                $actionTd.append($delBtn);
-                $tr.append($actionTd);
-
-                $tbody.append($tr);
-            });
-
-            $table.append($tbody);
-            $container.append($table);
-        }
-    }
-
     let functionName;
-    let executeGrid;
+    let popup;
 
-    $( document ).ready(function() {
-        init();
+    $(document).ready(function() {
+        popup = new WfFunctionPopup({
+            root: 'wfnotify-app',
+            storagePrefix: 'wf-notification-params:',
+            defaultParams: function() { return paramsFromDefinition({}); },
+            emptyText: '위 params 로 저장된 알림을 발송하고 결과를 보여줍니다. 저장된 전송 활성화가 꺼져 있으면 실제로 보내지 않고 메시지만 만듭니다.',
+            collect: getContent,
+            onSave: save,
+            onTest: function(params) {
+                return WfFunctionPopup.request('GET', `/${APPLICATION_ID}/console/api/notification/${encodeURIComponent(functionName)}/execute`, params || {});
+            }
+        });
+
+        setDataSourceAsNotification();
+        TextEditor.initTextEditor('content', '100%', '320px');
+        $('#content').on('summernote.change', function() { popup.updateState(); });
+
+        App.modalPopup.receiveParam('FUNC_REQUEST', function(data) {
+            if (!data || !data.functionName) {
+                App.toast.error('기능코드가 존재하지않습니다.');
+                return;
+            }
+            functionName = data.functionName;
+            getNotification(false);
+        });
     });
 
-    function init() {
-        setDatSourceAsNotification();
-
-        executeGrid = new EditableTable('executeGrid', [
-            {field:'key', label:'파라미터', type:'text'},
-            {field:'value', label:'값', type:'text'}
-        ]);
-
-        TextEditor.initTextEditor("content", "100%", "360px");
-
-        executeGrid.addRow({key:"to"});
-
-        App.modalPopup.receiveParam('FUNC_REQUEST', function(data){
-            if(!data.functionName) {
-                App.toast.error('기능코드가 존재하지않습니다.');
-            }
-
-            functionName = data.functionName;
-            getNotification(functionName);
-        });
+    function toAliasName() {
+        return ($('#toAlias').val() || '').trim() || 'to_address';
     }
 
-    function setDatSourceAsNotification() {
-        httpClient.get(`/${APPLICATION_ID}/console/api/datasource/notification`, {},
-            function(response){
-                let codes = new Array();
-                for(let i=0; i<response.length; i++) {
-                    codes.push({code:response[i].dataSourceName,name:response[i].displayName});
-                }
+    // 수신자 Alias 와 제목·내용의 #{이름} 으로 테스트 params 의 키를 만든다
+    function paramsFromDefinition(current) {
+        const names = [toAliasName()];
+        const regex = /#\{(\w+)\}/g;
+        const text = ($('#subject').val() || '') + '\n' + (window.content ? window.content.getValue() : '');
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+            if (!names.includes(match[1])) names.push(match[1]);
+        }
 
-                App.util.setCodeBox("dataSourceName", codes, {useFirstItem:true, firstItemLabel:'선택', firstItemValue:''});
+        const params = {};
+        for (const name of names) {
+            params[name] = (current && current[name] !== undefined) ? current[name] : '';
+        }
+        return JSON.stringify(params, null, 4);
+    }
+
+    function syncTestParams() {
+        let current = {};
+        try {
+            current = JSON.parse(popup.getParamsText() || '{}') || {};
+        }
+        catch (e) {
+            current = {};
+        }
+        popup.setParamsText(paramsFromDefinition(current));
+    }
+
+    function setDataSourceAsNotification() {
+        httpClient.get(`/${APPLICATION_ID}/console/api/datasource/notification`, {},
+            function(response) {
+                WfFunctionPopup.fillSelect('dataSourceName', response.map(item => ({code: item.dataSourceName, name: item.displayName})));
+                popup.updateState();
             },
-            function(error){
+            function(error) {
                 App.toast.fromError(error);
             }
         );
     }
 
-    function execute() {
-        let executeTarget = $("#notificationName").val();
-
-        let contents = {};
-        const gridData = executeGrid.getData();
-
-        for(const data of gridData) {
-            if(data.value == "null") {
-                contents[data.key] = null;
-            }
-            else {
-                contents[data.key] = data.value;
-            }
-        }
-
-        httpClient.get(`/${APPLICATION_ID}/console/api/notification/${executeTarget}/execute`,contents,
-            function(response){
-                $("#responseData").val(JSON.stringify(response,null,3));
+    function getNotification(justSaved) {
+        httpClient.get(`/${APPLICATION_ID}/console/api/notification`, {notificationName: functionName},
+            function(response) {
+                const data = response[0];
+                setContent(data || {id:'', displayName:'', dataSourceName:'', enableSend:false, toAlias:'', subject:'', content:''});
+                if (popup.name !== functionName) popup.setName(functionName);
+                popup.loaded(!data, justSaved);
             },
-            function(error){
-                $("#responseData").val(JSON.stringify(error.responseJSON,null,3));
-            }
-        );
-
-    }
-
-    function copyResult() {
-        const text = $("#responseData").val();
-        if (!text) return;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text);
-        } else {
-            const $textarea = $("#responseData");
-            $textarea.trigger('select');
-            document.execCommand('copy');
-        }
-    }
-
-    function getNotification(functionName) {
-        httpClient.get(`/${APPLICATION_ID}/console/api/notification`, {notificationName:`${functionName}`},
-            function(response){
-                let data = response[0];
-                if(data) {
-                    setContent({
-                        id:data.id,
-                        notificationName:data.notificationName,
-                        displayName:data.displayName,
-                        dataSourceName:data.dataSourceName,
-                        toAlias:data.toAlias,
-                        enableSend:data.enableSend,
-                        subject:data.subject,
-                        content:data.content
-                    });
-                }
-                else {
-                    setContent({
-                        id:'',
-                        notificationName:functionName,
-                        displayName:'',
-                        dataSourceName:'',
-                        enableSend:false,
-                        toAlias:'',
-                        subject:'',
-                        content:''
-                    });
-                }
-            },
-            function(error){
+            function(error) {
+                popup.message('알림을 불러오지 못했습니다.');
                 App.toast.fromError(error);
             }
         );
@@ -539,117 +118,127 @@
 
     function getContent() {
         return {
-            id: $("#id").val(),
-            notificationName: $("#notificationName").val(),
-            displayName: $("#displayName").val(),
-            dataSourceName: $("#dataSourceName").val(),
-            toAlias: $("#toAlias").val(),
-            enableSend: App.util.isCheck("enableSend"),
-            subject: $("#subject").val(),
-            content: content.getValue()
-        }
+            id: $('#id').val(),
+            notificationName: functionName,
+            displayName: $('#displayName').val(),
+            dataSourceName: WfFunctionPopup.selectValue('dataSourceName'),
+            toAlias: $('#toAlias').val(),
+            enableSend: App.util.isCheck('enableSend'),
+            subject: $('#subject').val(),
+            content: window.content ? window.content.getValue() : ''
+        };
     }
 
     function setContent(params) {
-        $("#id").val(params.id);
-        $("#notificationName").val(params.notificationName);
-        $("#displayName").val(params.displayName);
-        $("#dataSourceName").val(params.dataSourceName);
-        $("#subject").val(params.subject);
-        $("#toAlias").val(params.toAlias);
-        App.util.check('enableSend', params.enableSend);
-        content.setValue(params.content);
+        $('#id').val(params.id);
+        $('#displayName').val(params.displayName);
+        WfFunctionPopup.setSelect('dataSourceName', params.dataSourceName);
+        $('#subject').val(params.subject);
+        $('#toAlias').val(params.toAlias);
+        App.util.check('enableSend', !!params.enableSend);
+        window.content.setValue(params.content || '');
     }
 
     function save() {
-        httpClient.post(`/${APPLICATION_ID}/console/api/notification/save`,{},
-            getContent(),
-            function(response){
-                App.toast.success("저장완료되었습니다.");
-                getNotification($("#notificationName").val());
+        if (!functionName) return;
+        if (!($('#displayName').val() || '').trim()) {
+            popup.message('화면노출명을 입력하세요.');
+            $('#displayName').trigger('focus');
+            return;
+        }
+
+        const release = popup.busySave();
+        httpClient.post(`/${APPLICATION_ID}/console/api/notification/save`, {}, getContent(),
+            function() {
+                release();
+                popup.message('');
+                getNotification(true);
             },
-            function(error){
-                App.toast.fromError(error);
+            function(error) {
+                release();
+                popup.message(popup.errorMessage(error, '저장하지 못했습니다.'));
             }
         );
     }
 
-    function deleteNotification() {
-      let id = $("#id").val();
+    async function deleteNotification() {
+        const id = $('#id').val();
+        if (!id) return;
+        if (!(await App.confirm(`알림 [${functionName}] 을 삭제할까요?\n이 알림을 기능명으로 쓰는 알림 노드는 실행하면 실패합니다.`))) return;
 
-      httpClient.delete(`/${APPLICATION_ID}/console/api/notification/${id}`, {},
-          function(response){
-              App.toast.success("삭제 되었습니다.");
-              getNotification($("#notificationName").val());
-          },
-          function(error){
-              App.toast.fromError(error);
-          }
-      );
+        httpClient.delete(`/${APPLICATION_ID}/console/api/notification/${id}`, {},
+            function() {
+                popup.message('');
+                App.toast.success('삭제했습니다.');
+                getNotification(false);
+            },
+            function(error) {
+                popup.message(popup.errorMessage(error, '삭제하지 못했습니다.'));
+            }
+        );
     }
 </script>
-<div id="wfnotify-app" th:fragment="view">
-    <div class="wf-card">
-        <ul class="nav wf-tabs" id="detail-tab" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link active" id="workflow-def-tab" data-toggle="pill" href="#workflow-def" role="tab" aria-controls="workflow-def" aria-selected="true">정의</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" id="execute-tab" data-toggle="pill" href="#execute" role="tab" aria-controls="execute" aria-selected="false">실행</a>
-            </li>
-        </ul>
-        <div class="tab-content wf-tab-content" id="detail-tabContent">
-
-            <div class="tab-pane fade show active" id="workflow-def" role="tabpanel" aria-labelledby="workflow-def-tab">
-                <div class="wf-tab-toolbar">
-                    <h4>알림 정의</h4>
-                    <div class="wf-panel-tools">
-                        <button type="button" class="wf-btn wf-btn-primary" onclick="save()"><i class="fas fa-save"></i>저장</button>
-                        <button type="button" class="wf-btn wf-btn-danger" onclick="deleteNotification()"><i class="fas fa-trash"></i>삭제</button>
-                    </div>
-                </div>
-                <div class="wf-detail-body">
+<div id="wfnotify-app" class="wfp-app" th:fragment="view">
+    <div class="wfp-card">
+        <div class="wfp-head">
+            <img src="/dist/img/func-notification.png" width="34" height="34" alt="">
+            <div class="wfp-field">
+                <label>알림명 (기능명)<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">알림 노드의 기능명이 이 알림명을 가리킵니다. 같은 기능명을 쓰는 노드는 모두 이 알림을 발송합니다.</span></span></label>
+                <span class="wfp-name"></span>
+            </div>
+            <div class="wfp-field">
+                <label for="displayName">화면노출명</label>
+                <input type="text" class="wfp-input wfp-display" id="displayName" autocomplete="off" placeholder="노드 카드에 보일 이름">
+            </div>
+            <div class="wfp-badges">
+                <span class="wfp-badge is-new">새 알림 · 저장해야 만들어집니다</span>
+                <span class="wfp-badge is-dirty">저장 안 됨</span>
+                <span class="wfp-badge is-saved"><i class="fas fa-check"></i> 저장됨</span>
+            </div>
+            <div class="wfp-actions">
+                <button type="button" class="wfp-btn is-danger wfp-delete" onclick="deleteNotification()" style="display:none;"><i class="fas fa-trash-alt"></i> 삭제</button>
+                <button type="button" class="wfp-btn is-primary wfp-save" onclick="popup.save()"><i class="fas fa-save"></i> 저장</button>
+            </div>
+        </div>
+        <div class="wfp-body">
+            <div class="wfp-main">
+                <div class="wfp-scroll">
                     <input type="hidden" id="id">
 
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-info-circle"></i><span>기본 정보</span></div>
-                        <div class="wf-section-grid">
-                            <div class="form-group col-4">
-                                <label for="notificationName">알림명</label>
-                                <input type="text" class="form-control" id="notificationName" autocomplete="off" disabled>
-                            </div>
-                            <div class="form-group col-4">
-                                <label for="displayName">화면노출명</label>
-                                <input type="text" class="form-control" id="displayName" autocomplete="off">
-                            </div>
-                            <div class="form-group col-4">
+                    <div class="wfp-section">
+                        <div class="wfp-section-title"><i class="fas fa-paper-plane"></i> 발송</div>
+                        <div class="wfp-grid">
+                            <div class="wfp-field">
                                 <label for="dataSourceName">데이터소스 (SMTP)</label>
-                                <select class="form-control" id="dataSourceName"></select>
+                                <select class="wfp-input" id="dataSourceName"></select>
+                            </div>
+                            <div class="wfp-field">
+                                <label for="toAlias">수신자 Alias<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">IN 메시지 행에서 받는 사람 주소를 읽을 키입니다. 비우면 <code>to_address</code> 를 씁니다.</span></span></label>
+                                <input type="text" class="wfp-input" id="toAlias" placeholder="to_address" autocomplete="off">
+                            </div>
+                            <div class="wfp-field">
+                                <label>전송</label>
+                                <div class="wfnotify-switch">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="enableSend">
+                                        <label for="enableSend" class="custom-control-label">전송 활성화</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-envelope"></i><span>메시지 내용</span></div>
-                        <div class="wf-section-grid">
-                            <div class="form-group col-4">
-                                <label for="toAlias">수신자 Alias</label>
-                                <input type="text" class="form-control" id="toAlias" placeholder="기본값: to_address" autocomplete="off">
-                            </div>
-                            <div class="form-group col-8">
-                                <div class="wf-toggle-row" style="margin-top:22px;">
-                                    <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" id="enableSend">
-                                        <label for="enableSend" class="custom-control-label" style="cursor:pointer;"></label>
-                                    </div>
-                                    <label for="enableSend">전송 활성화</label>
-                                </div>
-                            </div>
-                            <div class="form-group col-12">
+                    <div class="wfp-section">
+                        <div class="wfp-section-title">
+                            <i class="fas fa-envelope"></i> 메시지
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">제목과 내용의 <code>#{이름}</code> 자리에 IN 메시지 행의 같은 이름 값이 들어갑니다.</span></span>
+                        </div>
+                        <div class="wfp-grid">
+                            <div class="wfp-field span-12">
                                 <label for="subject">제목</label>
-                                <input type="text" class="form-control" id="subject" autocomplete="off">
+                                <input type="text" class="wfp-input" id="subject" autocomplete="off" placeholder="예: #{userName} 님, 가입을 환영합니다">
                             </div>
-                            <div class="form-group col-12">
+                            <div class="wfp-field span-12">
                                 <label for="content">내용</label>
                                 <textarea id="content" name="content" class="d-none"></textarea>
                             </div>
@@ -657,34 +246,28 @@
                     </div>
                 </div>
             </div>
-
-            <div class="tab-pane fade" id="execute" role="tabpanel" aria-labelledby="execute-tab">
-                <div class="wf-tab-toolbar">
-                    <h4>실행 (정의 검증용)</h4>
-                    <div class="wf-panel-tools">
-                        <button type="button" class="wf-btn" onclick="executeGrid.addRow({})"><i class="fas fa-plus"></i>파라미터 추가</button>
-                        <button type="button" class="wf-btn wf-btn-success" onclick="execute()"><i class="fas fa-play"></i>실행</button>
+            <div class="wfp-side">
+                <div class="wfp-side-section">
+                    <div class="wfp-side-title">
+                        테스트 params
+                        <div class="wfp-side-tools">
+                            <button type="button" class="wfp-btn is-small" onclick="syncTestParams()" title="수신자 Alias 와 제목·내용의 #{이름} 으로 키를 채웁니다"><i class="fas fa-magic"></i> 정의에 맞추기</button>
+                            <button type="button" class="wfp-btn is-primary wfp-test" onclick="popup.test()"><i class="fas fa-play"></i> 테스트</button>
+                        </div>
                     </div>
+                    <textarea class="wfp-params"></textarea>
+                    <div class="wfp-side-help">저장되지 않는 예시 값입니다. 수신자 Alias 키에 받을 주소를 넣으세요. 저장된 전송 활성화가 켜져 있으면 <b>실제로 발송</b>합니다.</div>
                 </div>
-                <div class="wf-detail-body">
-                    <div class="wf-section">
-                        <div class="wf-section-header"><i class="fas fa-sliders-h"></i><span>실행 파라미터</span></div>
-                        <div class="wf-section-body">
-                            <div class="wf-table-wrap" id="executeGrid"></div>
-                        </div>
-                    </div>
-                    <div class="wf-section">
-                        <div class="wf-section-header">
-                            <i class="fas fa-terminal"></i><span>실행 결과</span>
-                            <button type="button" class="wf-btn" style="margin-left:auto;" onclick="copyResult()"><i class="fas fa-copy"></i>복사</button>
-                        </div>
-                        <div class="wf-section-body">
-                            <textarea class="wf-console" id="responseData" rows="14" readonly></textarea>
-                        </div>
-                    </div>
+                <div class="wfp-side-section is-result">
+                    <div class="wfp-result"></div>
                 </div>
             </div>
-
+        </div>
+        <div class="wfp-foot">
+            <span><kbd>Ctrl</kbd> + <kbd>S</kbd> 저장</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 테스트</span>
+            <span>저장하면 이 알림을 쓰는 모든 노드에 바로 반영됩니다</span>
+            <span class="wfp-message"></span>
         </div>
     </div>
 </div>

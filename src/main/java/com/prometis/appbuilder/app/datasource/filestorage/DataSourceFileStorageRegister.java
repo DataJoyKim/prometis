@@ -42,4 +42,11 @@ public class DataSourceFileStorageRegister {
 
         dataSourceMap.put(lookupKey, dataSource);
     }
+
+    /**
+     * 맵에서 뺀다 (데이터소스 삭제, 이름 변경). FileStorage 는 연결을 붙잡고 있지 않아(보낼 때·쓸 때마다 연다) 닫을 것이 없다
+     */
+    public static void unregister(String applicationId, String dataSourceName) {
+        dataSourceMap.remove(LookupKey.generateKey(applicationId, dataSourceName));
+    }
 }

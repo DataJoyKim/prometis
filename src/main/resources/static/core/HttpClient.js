@@ -3,6 +3,23 @@ class HttpClient {
         this.timeout = 10000;
     }
 
+    // 객체의 키/값을 URL 쿼리 문자열로 붙인다. 키와 값은 인코딩하고, null/undefined 는 빈 값,
+    // 배열은 같은 키를 여러 번 쓴다. URL 에 이미 ? 가 있으면 & 로 잇는다
+    static appendQuery(url, params) {
+        if (params == null || typeof params !== 'object') return url;
+
+        const pairs = [];
+        for (const key of Object.keys(params)) {
+            const values = Array.isArray(params[key]) ? params[key] : [params[key]];
+            for (const value of values) {
+                pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(value == null ? '' : value));
+            }
+        }
+        if (pairs.length === 0) return url;
+
+        return url + (url.indexOf('?') < 0 ? '?' : '&') + pairs.join('&');
+    }
+
   get(_url, _requestParams, _success, _error) {
     let self = this;
 
@@ -42,14 +59,7 @@ class HttpClient {
         requestBody:_requestBody
     });
 
-    if(_requestParams != undefined && _requestParams != null && _requestParams != '') {
-        let i=0;
-        for(let key in _requestParams) {
-            let value = _requestParams[key];
-            _url += (i > 0) ? "&" : "?" + key + "=" + value;
-            i++;
-        }
-    }
+    _url = HttpClient.appendQuery(_url, _requestParams);
 
     $.ajax({
       type: 'POST',

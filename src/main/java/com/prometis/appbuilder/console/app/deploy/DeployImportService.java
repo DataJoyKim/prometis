@@ -1,5 +1,8 @@
 package com.prometis.appbuilder.console.app.deploy;
 
+import com.prometis.appbuilder.app.datasource.database.DataSourceDatabaseRegister;
+import com.prometis.appbuilder.app.datasource.notification.DataSourceNotificationRegister;
+import com.prometis.appbuilder.app.datasource.restserver.DataSourceRestServerRegister;
 import com.prometis.appbuilder.app.scheduler.SchedulerManagementService;
 import com.prometis.appbuilder.app.scheduler.domain.SchedulerJob;
 import com.prometis.appbuilder.app.view.ViewSourceStorage;
@@ -142,6 +145,20 @@ public class DeployImportService {
             }
             catch (Exception e) {
                 warnings.add("지운 스케줄러 작업 '" + jobCode + "' 를 내리지 못했습니다. " + e.getMessage());
+            }
+        }
+
+        for(DslImporter.DataSourceRemoval removal : actions.removedDataSources()) {
+            try {
+                switch (removal.folder()) {
+                    case DATABASE -> DataSourceDatabaseRegister.unregister(applicationId, removal.dataSourceName());
+                    case REST_SERVER -> DataSourceRestServerRegister.unregister(applicationId, removal.dataSourceName());
+                    case NOTIFICATION_PROVIDER -> DataSourceNotificationRegister.unregister(applicationId, removal.dataSourceName());
+                    default -> { }
+                }
+            }
+            catch (RuntimeException e) {
+                warnings.add("지운 데이터소스 '" + removal.dataSourceName() + "' 의 연결을 정리하지 못했습니다. " + e.getMessage());
             }
         }
 
