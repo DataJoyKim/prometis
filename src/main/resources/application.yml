@@ -192,6 +192,9 @@ platform:
     # 반복(LOOP) 노드 하나가 반복할 수 있는 최대 행 수 (넘으면 반복하지 않고 E-WORKFLOW-018).
     # 반복마다의 노드 수는 max-execute-step 으로 따로 센다
     max-loop-count: 1000
+    # 병합(MERGE) 노드 하나가 만들 수 있는 최대 결과 행 수 (넘으면 E-WORKFLOW-020).
+    # 모든 조합(All Possible Combinations)은 Input 1 건수 × Input 2 건수를 먼저 계산해서 막는다
+    max-merge-rows: 100000
 
   datasource:
     # 콘솔 데이터소스 [갱신] 때, 바뀌었거나 삭제된 옛 커넥션 풀(DB, REST 서버)이 빌려간 연결이 돌아오기를 기다리는 최대 시간.

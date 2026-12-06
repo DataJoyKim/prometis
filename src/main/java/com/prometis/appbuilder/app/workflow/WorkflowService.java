@@ -9,6 +9,8 @@ import com.prometis.appbuilder.app.node.code.ResultType;
 import com.prometis.appbuilder.app.workflow.code.BranchType;
 import com.prometis.appbuilder.app.workflow.log.NodeExecutionTrace;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogService;
+import com.prometis.appbuilder.app.workflow.merge.MergeCombiner;
+import com.prometis.appbuilder.app.workflow.merge.MergeSettings;
 import com.prometis.appbuilder.platform.application.ApplicationGuard;
 import com.prometis.appbuilder.platform.application.ApplicationNotFoundException;
 import com.prometis.appbuilder.security.domain.AuthenticatedUser;
@@ -41,6 +43,7 @@ public class WorkflowService {
     // 최대 실행 노드 수, 워크플로우 실행 노드의 최대 호출 깊이 (platform.workflow)
     private final WorkflowProperties workflowProperties;
     private final WorkflowExecutionLogService workflowExecutionLogService;
+    private final WorkflowMergeRepository workflowMergeRepository;
 
     /**
      * 워크플로우를 실행하고, 결과(성공/실패/거부)와 상관없이 실행 로그를 남긴다.
@@ -126,7 +129,8 @@ public class WorkflowService {
                 workflowNodeRepository.findByWorkflowId(workflow.getId()),
                 workflowEdgeRepository.findByWorkflowId(workflow.getId()),
                 workflowConditionRepository.findByWorkflowId(workflow.getId()),
-                workflowErrorResponseRepository.findByWorkflowId(workflow.getId())
+                workflowErrorResponseRepository.findByWorkflowId(workflow.getId()),
+                workflowMergeRepository.findByWorkflowId(workflow.getId())
         );
     }
 
@@ -214,7 +218,7 @@ public class WorkflowService {
 
             // 노드 실행 로그: 들어온 요청 파라미터를 지금 남기고, 끝날 때 결과를 남긴다. 예외가 나면 실패로 남기고 그대로 올린다
             NodeExecutionTrace.Entry entry = NodeExecutionTrace.begin(trace, workflowCode, callChain.size(), current,
-                    usesWholeStorage(current) ? storage : params);
+                    usesWholeStorage(current) ? storage : (current.isMerge() ? mergeInputsOf(graph, current, storage, params) : params));
             Step result;
             try {
                 result = runNode(current, params, entry, storage, written, activeLoops, context, requestMessage, user, graph, callChain);
@@ -303,6 +307,15 @@ public class WorkflowService {
             }
             loopResult.put("messages", collected);
             entry.success(loopResult);
+            return Step.next(graph.next(current, BranchType.DEFAULT));
+        }
+
+        if(current.isMerge()) {
+            List<Map<String, Object>> merged = runMerge(graph, current, params, storage);
+            storage.put(current.getResponseMessageId(), merged);
+            record(context, written, List.of(current.getResponseMessageId()));
+            context.executedCnt++;
+            entry.success(merged);
             return Step.next(graph.next(current, BranchType.DEFAULT));
         }
 
@@ -504,6 +517,55 @@ public class WorkflowService {
         nextChain.add(targetCode);
 
         return executeFunction(callRequest, user, createGraph(target), nextChain);
+    }
+
+    /**
+     * 병합(MERGE) 노드. Input 1(IN 메시지)과 Input 2(설정의 input2MessageId) 메시지의 행을 설정대로 결합한다.
+     * 흐름은 한 갈래씩 차례로 실행되므로, 이 노드에 닿았을 때 앞 노드들이 만든 메시지는 이미 이 실행의 메시지 저장소에 있다.
+     * 따로 기다리거나 모아둘 것이 없고, 다른 실행과 섞이지도 않는다. 없는 메시지는 빈 메시지(행 없음)로 본다.
+     */
+    private List<Map<String, Object>> runMerge(
+            WorkflowGraph graph,
+            WorkflowNode node,
+            List<Map<String, Object>> input1,
+            Map<String, List<Map<String, Object>>> storage
+    ) throws BusinessException {
+        WorkflowMerge merge = graph.mergeOf(node);
+        MergeSettings settings;
+        try {
+            settings = merge == null ? null : merge.toSettings();
+        }
+        catch (IllegalArgumentException e) {
+            settings = null;
+        }
+        if(settings == null || settings.violation() != null
+                || node.getResponseMessageId() == null || node.getResponseMessageId().isBlank()) {
+            throw new BusinessException(WorkflowErrorMessage.NOT_SETTING_MERGE);
+        }
+
+        try {
+            return MergeCombiner.combine(settings, input1, storage.get(settings.input2MessageId()), workflowProperties.maxMergeRows());
+        }
+        catch (MergeCombiner.TooManyRowsException e) {
+            throw new BusinessException(WorkflowErrorMessage.EXCEED_MAX_MERGE_ROWS);
+        }
+    }
+
+    // 노드 실행 로그에 남길 병합 노드의 입력: {Input 1 메시지ID: 행, Input 2 메시지ID: 행}
+    private static Map<String, Object> mergeInputsOf(
+            WorkflowGraph graph,
+            WorkflowNode node,
+            Map<String, List<Map<String, Object>>> storage,
+            List<Map<String, Object>> input1
+    ) {
+        Map<String, Object> inputs = new LinkedHashMap<>();
+        inputs.put(node.getRequestMessageId() == null ? "input1" : node.getRequestMessageId(), input1);
+        WorkflowMerge merge = graph.mergeOf(node);
+        String input2 = merge == null ? null : merge.getInput2MessageId();
+        if(input2 != null && !input2.isBlank()) {
+            inputs.put(input2, storage.getOrDefault(input2, List.of()));
+        }
+        return inputs;
     }
 
     // 조건은 if, else if ... 순서대로 판정해서 처음 참이 된 가지로 흐른다. 전부 거짓이면 else 가지로 흐른다.

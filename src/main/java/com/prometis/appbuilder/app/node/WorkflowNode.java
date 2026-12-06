@@ -96,6 +96,11 @@ public class WorkflowNode {
         return FunctionType.LOOP.equals(functionType);
     }
 
+    // 병합 노드. IN 메시지(Input 1)와 병합 설정의 두 번째 메시지(Input 2)의 행을 결합해 OUT 메시지에 담는다 (WorkflowMerge)
+    public boolean isMerge() {
+        return FunctionType.MERGE.equals(functionType);
+    }
+
     public boolean isFile() {
         return FunctionType.FILE.equals(functionType);
     }

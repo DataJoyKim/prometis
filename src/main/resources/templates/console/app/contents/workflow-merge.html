@@ -1,0 +1,731 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<style th:fragment="style">
+    /* 병합(MERGE) 노드 상세 설정. 공통 모양은 /core/css/wf-function-popup.css
+       다른 노드와 달리 따로 저장하는 기능이 없고, [적용] 하면 워크플로우 빌더의 노드에 반영된다 (서버 저장은 빌더의 저장) */
+    #wfmerge-app .wfm-io {
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 30px;
+        color: #242323;
+        max-width: 220px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #wfmerge-app .wfm-io.is-missing {
+        color: #b45309;
+        font-weight: 600;
+    }
+
+    /* 결합 방식: 카드 세 개 */
+    #wfmerge-app .wfm-modes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #wfmerge-app .wfm-card,
+    #wfmerge-app .wfm-option {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        width: 100%;
+        text-align: left;
+        border: 1px solid #e6e6e6;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 11px 12px;
+        cursor: pointer;
+    }
+
+    #wfmerge-app .wfm-card:hover,
+    #wfmerge-app .wfm-option:hover {
+        border-color: #c4c4c4;
+    }
+
+    #wfmerge-app .wfm-card.active,
+    #wfmerge-app .wfm-option.active {
+        border-color: #555555;
+        background: #f2f2f2;
+    }
+
+    #wfmerge-app .wfm-radio {
+        flex: 0 0 auto;
+        width: 15px;
+        height: 15px;
+        margin-top: 2px;
+        border: 1.5px solid #a3a3a3;
+        border-radius: 50%;
+        background: #ffffff;
+    }
+
+    #wfmerge-app .active > .wfm-radio {
+        border: 4.5px solid #242323;
+    }
+
+    #wfmerge-app .wfm-card b,
+    #wfmerge-app .wfm-option b {
+        display: block;
+        font-size: 13px;
+        color: #242323;
+    }
+
+    #wfmerge-app .wfm-card small,
+    #wfmerge-app .wfm-option small {
+        display: block;
+        margin-top: 2px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #8a8a8a;
+    }
+
+    #wfmerge-app .wfm-card code {
+        font-size: 10.5px;
+        color: #6b6b6b;
+        background: transparent;
+        padding: 0;
+    }
+
+    #wfmerge-app .wfm-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    /* 일치 조건 */
+    #wfmerge-app .wfm-field-head,
+    #wfmerge-app .wfm-field-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 28px;
+        gap: 8px;
+        align-items: center;
+    }
+
+    #wfmerge-app .wfm-field-head {
+        font-size: 11px;
+        font-weight: 700;
+        color: #8a8a8a;
+        margin-bottom: 5px;
+    }
+
+    #wfmerge-app .wfm-field-row + .wfm-field-row {
+        margin-top: 6px;
+    }
+
+    #wfmerge-app .wfm-eq {
+        text-align: center;
+        font-weight: 700;
+        color: #6b6b6b;
+    }
+
+    #wfmerge-app .wfm-and {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #a3a3a3;
+        margin: 4px 0 4px 2px;
+    }
+
+    #wfmerge-app .wfm-add {
+        margin-top: 8px;
+    }
+
+    /* 여러 행 일치: 둘 중 하나 */
+    #wfmerge-app .wfm-seg {
+        display: inline-flex;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    #wfmerge-app .wfm-seg button {
+        border: none;
+        background: transparent;
+        padding: 7px 16px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #6b6b6b;
+        cursor: pointer;
+    }
+
+    #wfmerge-app .wfm-seg button + button {
+        border-left: 1px solid #ebebeb;
+    }
+
+    #wfmerge-app .wfm-seg button:hover {
+        background: #f7f7f7;
+        color: #242323;
+    }
+
+    #wfmerge-app .wfm-seg button.active {
+        background: #242323;
+        color: #ffffff;
+    }
+
+    #wfmerge-app .wfm-count {
+        font-size: 12.5px;
+        color: #3a3939;
+        background: #f7f7f7;
+        border: 1px solid #ebebeb;
+        border-radius: 8px;
+        padding: 9px 12px;
+        line-height: 1.55;
+    }
+
+    /* 테스트: 예시 입력 두 개 */
+    #wfmerge-app .wfp-side .CodeMirror {
+        height: 130px;
+    }
+
+    #wfmerge-app .wfm-sample-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 2px 0 5px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #6b6b6b;
+    }
+
+    #wfmerge-app .wfm-sample-title code {
+        font-size: 11px;
+        color: #3a3939;
+        background: #f2f2f2;
+        border-radius: 4px;
+        padding: 0 4px;
+    }
+
+    #wfmerge-app .wfm-sample + .wfm-sample {
+        margin-top: 10px;
+    }
+
+    @media (max-width: 991.98px) {
+        #wfmerge-app .wfm-modes,
+        #wfmerge-app .wfm-options { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
+<script th:fragment="script">
+    // 결합 방식과 방식별 결합 전략 (서버의 MergeMode.allowedStrategies 와 같아야 한다. 첫 번째가 기본값)
+    const WFM_MODES = [
+        {code: 'MATCHING_FIELDS', name: '필드 일치', sql: 'JOIN', desc: '지정한 필드 값이 같은 행끼리 결합합니다.'},
+        {code: 'POSITION', name: '위치', sql: '', desc: '같은 순서(몇 번째 행)끼리 결합합니다. 양쪽 행의 순서가 맞아야 의도대로 결합됩니다.'},
+        {code: 'ALL_COMBINATIONS', name: '모든 조합', sql: 'CROSS JOIN', desc: 'Input 1 의 모든 행과 Input 2 의 모든 행을 하나씩 짝지은 모든 조합을 만듭니다.'}
+    ];
+    const WFM_STRATEGIES = {
+        MATCHING_FIELDS: [
+            {code: 'MATCHING_ONLY', name: '일치하는 행만', desc: '양쪽에서 일치하는 행만 내보냅니다. (INNER JOIN)'},
+            {code: 'NON_MATCHING_ONLY', name: '일치하지 않는 행만', desc: '어느 쪽과도 일치하지 않는 행만 내보냅니다. 없는 쪽 필드는 null 입니다.'},
+            {code: 'ALL_RECORDS', name: '모든 행', desc: '일치 여부와 관계없이 양쪽 행을 모두 내보냅니다. (FULL OUTER JOIN)'},
+            {code: 'KEEP_INPUT1', name: 'Input 1 유지', desc: 'Input 1 의 모든 행에 일치하는 Input 2 의 행을 붙입니다. (LEFT JOIN)'},
+            {code: 'KEEP_INPUT2', name: 'Input 2 유지', desc: 'Input 2 의 모든 행에 일치하는 Input 1 의 행을 붙입니다. (RIGHT JOIN)'}
+        ],
+        POSITION: [
+            {code: 'KEEP_INPUT1', name: 'Input 1 유지', desc: 'Input 1 의 행 수만큼 내보냅니다. 같은 순서의 Input 2 행이 없으면 그 필드는 null 입니다.'},
+            {code: 'KEEP_INPUT2', name: 'Input 2 유지', desc: 'Input 2 의 행 수만큼 내보냅니다. 같은 순서의 Input 1 행이 없으면 그 필드는 null 입니다.'}
+        ],
+        ALL_COMBINATIONS: []
+    };
+    const WFM_SAMPLE_PREFIX = 'wf-merge-sample:';
+
+    let wfmRequest = null;     // 빌더가 넘긴 값 {nodeId, nodeLabel, workflowCode, input1MessageId, input2MessageId, merge, fields1, fields2, rows1, rows2, sample1, sample2}
+    let wfmMerge = null;       // 고치는 중인 설정
+    let wfmSaved = null;       // 열었을 때(또는 마지막 적용) 설정 JSON. 바뀌었는지 비교한다
+    let wfmSample1 = null;     // 테스트 예시 편집기
+    let wfmSample2 = null;
+    let wfmTestSeq = 0;
+
+    $(document).ready(function() {
+        const keys = {
+            'Ctrl-Enter': function() { wfmTest(); },
+            'Cmd-Enter': function() { wfmTest(); },
+            'Ctrl-S': function() { wfmApply(); },
+            'Cmd-S': function() { wfmApply(); }
+        };
+        const editorOptions = {lineNumbers: false, lineWrapping: true, mode: {name: 'javascript', json: true}, indentUnit: 4, tabSize: 4, extraKeys: keys};
+        wfmSample1 = CodeMirror.fromTextArea(document.getElementById('wfm-sample1'), editorOptions);
+        wfmSample2 = CodeMirror.fromTextArea(document.getElementById('wfm-sample2'), editorOptions);
+        wfmSample1.on('change', function(cm) { wfmStoreSample(1, cm.getValue()); });
+        wfmSample2.on('change', function(cm) { wfmStoreSample(2, cm.getValue()); });
+
+        // 편집기 밖에서 누른 단축키
+        $(document).on('keydown', function(e) {
+            if ($(e.target).closest('.CodeMirror').length) return;
+            if (!(e.ctrlKey || e.metaKey)) return;
+            if (e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                wfmApply();
+            }
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                wfmTest();
+            }
+        });
+
+        wfmRenderResult(null);
+
+        App.modalPopup.receiveParam('MERGE_REQUEST', function(data) {
+            if (!data || !data.nodeId) {
+                App.toast.error('병합 노드 정보가 없습니다.');
+                return;
+            }
+            wfmOpen(data);
+        });
+    });
+
+    function wfmOpen(data) {
+        wfmRequest = data;
+        wfmMerge = wfmNormalize(data.merge);
+        wfmSaved = JSON.stringify(wfmMerge);
+
+        $('#wfm-nodeLabel').text(data.nodeLabel || data.nodeId).attr('title', data.nodeId);
+        wfmSetIo('#wfm-input1', data.input1MessageId);
+        wfmSetIo('#wfm-input2', data.input2MessageId);
+        $('#wfm-sample1-id').text(data.input1MessageId || 'Input 1');
+        $('#wfm-sample2-id').text(data.input2MessageId || 'Input 2');
+
+        wfmFillDatalist('#wfm-fields1', data.fields1 || []);
+        wfmFillDatalist('#wfm-fields2', data.fields2 || []);
+        $('#wfm-fieldHint').text((data.fields1 || []).length || (data.fields2 || []).length
+            ? '입력칸을 누르면 최근 실행에서 본 필드를 고를 수 있습니다.'
+            : '워크플로우를 한 번 실행하면(빌더 상단 실행) 메시지의 필드를 목록에서 고를 수 있습니다.');
+
+        // 예시: 이 브라우저에 기억한 값 → 최근 실행의 행 → 필드로 만든 빈 행
+        wfmSample1.setValue(wfmLoadSample(1) || wfmSampleText(data.sample1, data.fields1));
+        wfmSample2.setValue(wfmLoadSample(2) || wfmSampleText(data.sample2, data.fields2));
+        $('#wfm-useRecent').toggle(!!((data.sample1 && data.sample1.length) || (data.sample2 && data.sample2.length)));
+
+        wfmRender();
+        setTimeout(function() {
+            wfmSample1.refresh();
+            wfmSample2.refresh();
+        }, 20);
+    }
+
+    function wfmSetIo(selector, id) {
+        $(selector).text(id || '미지정').attr('title', id || '').toggleClass('is-missing', !id);
+    }
+
+    // 빌더에서 온 값을 화면에서 쓸 모양으로. 방식에 맞지 않는 전략은 그 방식의 기본값으로
+    function wfmNormalize(merge) {
+        const m = merge || {};
+        const mode = WFM_MODES.some(item => item.code === m.mode) ? m.mode : 'MATCHING_FIELDS';
+        const strategies = WFM_STRATEGIES[mode];
+        const fields = (m.matchFields || []).map(f => ({input1Field: f.input1Field || '', input2Field: f.input2Field || ''}));
+        return {
+            input2MessageId: m.input2MessageId || '',
+            mode: mode,
+            combineStrategy: strategies.some(item => item.code === m.combineStrategy) ? m.combineStrategy : (strategies[0] || {}).code || null,
+            multipleMatches: m.multipleMatches === 'FIRST' ? 'FIRST' : 'ALL',
+            matchFields: fields.length ? fields : [{input1Field: '', input2Field: ''}]
+        };
+    }
+
+    /* ================= 화면 ================= */
+
+    function wfmRender() {
+        const mode = wfmMerge.mode;
+        const isMatching = mode === 'MATCHING_FIELDS';
+        const strategies = WFM_STRATEGIES[mode] || [];
+
+        const $modes = $('#wfm-modes').empty();
+        WFM_MODES.forEach(function(item) {
+            const $card = $('<button type="button" class="wfm-card"><span class="wfm-radio"></span><span><b></b><small></small></span></button>')
+                .toggleClass('active', item.code === mode)
+                .on('click', () => wfmSetMode(item.code));
+            $card.find('b').text(item.name).append(item.sql ? $('<code></code>').text(' ' + item.sql) : '');
+            $card.find('small').text(item.desc);
+            $modes.append($card);
+        });
+
+        $('#wfm-fieldsSection').toggle(isMatching);
+        if (isMatching) wfmRenderFields();
+
+        $('#wfm-strategySection').toggle(strategies.length > 0);
+        const $strategies = $('#wfm-strategies').empty();
+        strategies.forEach(function(item) {
+            const $option = $('<button type="button" class="wfm-option"><span class="wfm-radio"></span><span><b></b><small></small></span></button>')
+                .toggleClass('active', item.code === wfmMerge.combineStrategy)
+                .on('click', () => wfmSet('combineStrategy', item.code));
+            $option.find('b').text(item.name);
+            $option.find('small').text(item.desc);
+            $strategies.append($option);
+        });
+
+        $('#wfm-multipleSection').toggle(isMatching);
+        $('#wfm-multiple button').each(function() {
+            $(this).toggleClass('active', $(this).attr('data-value') === wfmMerge.multipleMatches);
+        });
+
+        wfmRenderCount();
+        wfmUpdateState();
+    }
+
+    // 일치 조건 줄. 입력할 때마다 다시 그리면 포커스가 끊기므로 줄을 더하거나 뺄 때만 그린다
+    function wfmRenderFields() {
+        const $list = $('#wfm-fields').empty();
+        wfmMerge.matchFields.forEach(function(field, index) {
+            if (index > 0) $list.append('<div class="wfm-and">AND</div>');
+            const $row = $(`
+                <div class="wfm-field-row">
+                    <input type="text" class="wfp-input" list="wfm-fields1" placeholder="예) empNo" autocomplete="off" spellcheck="false">
+                    <span class="wfm-eq">=</span>
+                    <input type="text" class="wfp-input" list="wfm-fields2" placeholder="예) employeeNo" autocomplete="off" spellcheck="false">
+                    <button type="button" class="wfp-icon-btn is-danger" title="조건 삭제"><i class="fas fa-times"></i></button>
+                </div>
+            `);
+            const $inputs = $row.find('input');
+            $inputs.eq(0).val(field.input1Field).on('input', function() {
+                field.input1Field = this.value;
+                wfmUpdateState();
+            });
+            $inputs.eq(1).val(field.input2Field).on('input', function() {
+                field.input2Field = this.value;
+                wfmUpdateState();
+            });
+            $row.find('button').on('click', () => wfmRemoveField(index));
+            $list.append($row);
+        });
+    }
+
+    function wfmRenderCount() {
+        const rows1 = wfmRequest ? wfmRequest.rows1 : null;
+        const rows2 = wfmRequest ? wfmRequest.rows2 : null;
+        const known = rows1 != null && rows2 != null;
+        let text;
+
+        if (wfmMerge.mode === 'ALL_COMBINATIONS') {
+            text = known
+                ? `최근 실행 기준 Input 1 ${rows1}행 × Input 2 ${rows2}행 = ${(rows1 * rows2).toLocaleString()}행`
+                : '결과는 Input 1 행 수 × Input 2 행 수만큼 나옵니다. 행이 많으면 매우 커질 수 있습니다.';
+        }
+        else if (wfmMerge.mode === 'POSITION') {
+            const keepInput2 = wfmMerge.combineStrategy === 'KEEP_INPUT2';
+            const keep = keepInput2 ? 'Input 2' : 'Input 1';
+            const count = keepInput2 ? rows2 : rows1;
+            text = count != null ? `최근 실행 기준 ${count}행 (${keep} 의 행 수)` : `${keep} 의 행 수만큼 나옵니다.`;
+        }
+        else {
+            text = known
+                ? `최근 실행 기준 Input 1 ${rows1}행, Input 2 ${rows2}행. 결과 행 수는 일치하는 행에 따라 달라집니다.`
+                : '결과 행 수는 일치하는 행에 따라 달라집니다. 일치 필드 값이 고유하지 않으면 행이 곱으로 늘어날 수 있습니다.';
+        }
+        $('#wfm-count').text(text);
+    }
+
+    function wfmSetMode(mode) {
+        if (wfmMerge.mode === mode) return;
+        wfmMerge.mode = mode;
+        const strategies = WFM_STRATEGIES[mode] || [];
+        if (!strategies.some(item => item.code === wfmMerge.combineStrategy)) {
+            wfmMerge.combineStrategy = strategies.length ? strategies[0].code : null;
+        }
+        if (mode === 'MATCHING_FIELDS' && wfmMerge.matchFields.length === 0) {
+            wfmMerge.matchFields.push({input1Field: '', input2Field: ''});
+        }
+        wfmRender();
+    }
+
+    function wfmSet(field, value) {
+        wfmMerge[field] = value;
+        wfmRender();
+    }
+
+    function wfmAddField() {
+        wfmMerge.matchFields.push({input1Field: '', input2Field: ''});
+        wfmRenderFields();
+        wfmUpdateState();
+        $('#wfm-fields .wfm-field-row').last().find('input').first().trigger('focus');
+    }
+
+    function wfmRemoveField(index) {
+        if (wfmMerge.matchFields.length <= 1) {
+            App.toast.warning('일치 조건은 최소 한 개가 있어야 합니다.', '다른 결합 방식을 쓰려면 위에서 위치 또는 모든 조합을 고르세요.');
+            return;
+        }
+        wfmMerge.matchFields.splice(index, 1);
+        wfmRenderFields();
+        wfmUpdateState();
+    }
+
+    function wfmFillDatalist(selector, values) {
+        const $list = $(selector).empty();
+        values.forEach(value => $list.append($('<option></option>').attr('value', value)));
+    }
+
+    /* ================= 적용 / 상태 ================= */
+
+    // 저장할 모양: 방식이 쓰지 않는 값은 비운다 (서버의 MergeSettings.normalized 와 같은 규칙)
+    function wfmOutput() {
+        const isMatching = wfmMerge.mode === 'MATCHING_FIELDS';
+        return {
+            input2MessageId: wfmMerge.input2MessageId,
+            mode: wfmMerge.mode,
+            combineStrategy: (WFM_STRATEGIES[wfmMerge.mode] || []).length ? wfmMerge.combineStrategy : null,
+            multipleMatches: isMatching ? wfmMerge.multipleMatches : null,
+            matchFields: isMatching
+                ? wfmMerge.matchFields.map(f => ({input1Field: (f.input1Field || '').trim(), input2Field: (f.input2Field || '').trim()}))
+                : []
+        };
+    }
+
+    // 실행할 수 없는 설정이면 그 이유 (서버의 MergeSettings.violation 과 같은 규칙. Input 메시지는 노드 설정에서 고른다)
+    function wfmViolation() {
+        if (wfmMerge.mode === 'MATCHING_FIELDS') {
+            for (let i = 0; i < wfmMerge.matchFields.length; i++) {
+                const f = wfmMerge.matchFields[i];
+                if (!(f.input1Field || '').trim() || !(f.input2Field || '').trim()) {
+                    return (i + 1) + '번째 일치 조건의 Input 1 / Input 2 필드를 모두 입력하세요.';
+                }
+            }
+        }
+        return null;
+    }
+
+    function wfmIsDirty() {
+        return wfmSaved !== null && JSON.stringify(wfmMerge) !== wfmSaved;
+    }
+
+    function wfmUpdateState() {
+        $('#wfmerge-app').toggleClass('is-dirty', wfmIsDirty());
+        $('.wfp-message').text(wfmViolation() || '');
+    }
+
+    function wfmApply() {
+        if (!wfmRequest) return;
+        const violation = wfmViolation();
+        if (violation) {
+            // 적용은 하되(그리던 중일 수 있다), 이대로는 워크플로우 저장이 거부된다는 것을 알린다
+            App.toast.warning('설정이 덜 채워졌습니다', violation + ' 이대로는 워크플로우를 저장할 수 없습니다.');
+        }
+        App.modalPopup.sendParamToParent('MERGE_RESULT', {nodeId: wfmRequest.nodeId, merge: wfmOutput()});
+        wfmSaved = JSON.stringify(wfmMerge);
+        App.modalPopup.close();
+    }
+
+    async function wfmCancel() {
+        if (wfmIsDirty() && !(await App.confirm('적용하지 않은 변경이 있습니다.\n변경을 버리고 닫을까요?'))) return;
+        App.modalPopup.close();
+    }
+
+    /* ================= 테스트 ================= */
+
+    function wfmSampleKey(no) {
+        return WFM_SAMPLE_PREFIX + APPLICATION_ID + ':' + (wfmRequest.workflowCode || '') + ':' + wfmRequest.nodeId + ':' + no;
+    }
+
+    function wfmLoadSample(no) {
+        try {
+            return localStorage.getItem(wfmSampleKey(no));
+        }
+        catch (e) {
+            return null;
+        }
+    }
+
+    function wfmStoreSample(no, value) {
+        if (!wfmRequest) return;
+        try {
+            localStorage.setItem(wfmSampleKey(no), value);
+        }
+        catch (e) {
+            // 저장소를 못 쓰면 다음에 다시 입력한다
+        }
+    }
+
+    // 최근 실행의 행(앞 몇 행)이 있으면 그것을, 없으면 아는 필드로 빈 행 하나를 만든다
+    function wfmSampleText(rows, fields) {
+        if (rows && rows.length) return JSON.stringify(rows, null, 4);
+        const row = {};
+        (fields || []).forEach(field => { row[field] = ''; });
+        return JSON.stringify([row], null, 4);
+    }
+
+    function wfmUseRecent() {
+        if (!wfmRequest) return;
+        if (wfmRequest.sample1 && wfmRequest.sample1.length) wfmSample1.setValue(wfmSampleText(wfmRequest.sample1));
+        if (wfmRequest.sample2 && wfmRequest.sample2.length) wfmSample2.setValue(wfmSampleText(wfmRequest.sample2));
+    }
+
+    function wfmParse(editor, label) {
+        const text = editor.getValue().trim();
+        if (!text) return [];
+        try {
+            return JSON.parse(text);
+        }
+        catch (e) {
+            throw new Error(label + ' 예시가 올바른 JSON 이 아닙니다.\n' + e.message);
+        }
+    }
+
+    // 저장하지 않은 지금 설정으로 예시 행을 서버에서 결합해 본다 (실행과 같은 결합 로직)
+    function wfmTest() {
+        if (!wfmRequest) return;
+        let input1;
+        let input2;
+        try {
+            input1 = wfmParse(wfmSample1, 'Input 1');
+            input2 = wfmParse(wfmSample2, 'Input 2');
+        }
+        catch (e) {
+            wfmRenderResult({ok: false, error: e.message});
+            return;
+        }
+
+        const seq = ++wfmTestSeq;
+        const startedAt = performance.now();
+        const $btn = $('#wfm-test').prop('disabled', true);
+        wfmRenderResult({pending: true});
+
+        httpClient.post(`/${APPLICATION_ID}/console/api/workflow-merge/preview`, {},
+            {settings: wfmOutput(), input1: input1, input2: input2},
+            function(response) {
+                $btn.prop('disabled', false);
+                if (seq !== wfmTestSeq) return;
+                wfmRenderResult({ok: true, response: response, elapsed: Math.round(performance.now() - startedAt)});
+            },
+            function(error) {
+                $btn.prop('disabled', false);
+                if (seq !== wfmTestSeq) return;
+                const json = error && error.responseJSON;
+                wfmRenderResult({ok: false, error: (json && json.message) || '테스트 요청에 실패했습니다.', elapsed: Math.round(performance.now() - startedAt)});
+            }
+        );
+    }
+
+    function wfmRenderResult(state) {
+        const $box = $('#wfm-result');
+        if (!state) {
+            $box.html(`<div class="wfp-empty"><i class="fas fa-flask"></i><b>테스트 결과</b><span>위 예시 행을 지금 설정으로 결합해 봅니다. 적용하지 않아도 되고, 워크플로우는 실행하지 않습니다.</span></div>`);
+            return;
+        }
+        if (state.pending) {
+            $box.html(`<div class="wfp-result-status is-pending"><i class="fas fa-circle-notch wfp-spin"></i> 결합 중</div>`);
+            return;
+        }
+
+        const time = state.elapsed != null ? `<span class="wfp-result-time">${state.elapsed}ms</span>` : '';
+        if (!state.ok) {
+            $box.html(`<div class="wfp-result-status is-error"><i class="fas fa-times-circle"></i> 결합 실패${time}</div>`)
+                .append($('<div class="wfp-result-error"></div>').text(state.error));
+            return;
+        }
+
+        const response = state.response || {};
+        const rows = response.rows || [];
+        const json = JSON.stringify(rows, null, 2);
+        const total = response.total == null ? rows.length : response.total;
+        const label = response.truncated ? `결과 ${total.toLocaleString()}행 중 앞 ${rows.length}행` : `결과 ${total.toLocaleString()}행`;
+        $box.html(`<div class="wfp-result-status is-success"><i class="fas fa-check-circle"></i> ${label}${time}
+                       <button type="button" class="wfp-result-copy" title="결과 복사"><i class="far fa-copy"></i></button></div>
+                   <pre class="wfp-code">${WfFunctionPopup.highlightJson(json)}</pre>`);
+        $box.find('.wfp-result-copy').on('click', () => WfFunctionPopup.copy(json));
+    }
+</script>
+<div id="wfmerge-app" class="wfp-app" th:fragment="view">
+    <div class="wfp-card">
+        <div class="wfp-head">
+            <img src="/dist/img/func-merge.svg" width="34" height="34" alt="">
+            <div class="wfp-field">
+                <label>병합 노드</label>
+                <span class="wfp-name" id="wfm-nodeLabel"></span>
+            </div>
+            <div class="wfp-field">
+                <label>Input 1<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">노드의 받는 메시지(IN)입니다. 결과 행에서 이 메시지의 필드가 앞에 옵니다. 노드 설정(빌더 오른쪽 상세창)에서 고릅니다.</span></span></label>
+                <span class="wfm-io" id="wfm-input1"></span>
+            </div>
+            <div class="wfp-field">
+                <label>Input 2<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">결합할 두 번째 메시지입니다. 결과 행에서 이 메시지의 필드가 뒤에 옵니다. 노드 설정(빌더 오른쪽 상세창)에서 고릅니다.</span></span></label>
+                <span class="wfm-io" id="wfm-input2"></span>
+            </div>
+            <div class="wfp-badges">
+                <span class="wfp-badge is-dirty">적용 안 됨</span>
+            </div>
+            <div class="wfp-actions">
+                <button type="button" class="wfp-btn" onclick="wfmCancel()">취소</button>
+                <button type="button" class="wfp-btn is-primary" onclick="wfmApply()"><i class="fas fa-check"></i> 적용</button>
+            </div>
+        </div>
+        <div class="wfp-body">
+            <div class="wfp-main">
+                <div class="wfp-scroll">
+                    <div class="wfp-section">
+                        <div class="wfp-section-title">
+                            <i class="fas fa-object-group"></i> 결합 방식
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">Input 1 과 Input 2 메시지의 행을 어떻게 짝지을지 고릅니다.<br>흐름은 한 갈래씩 차례로 실행되므로, 이 노드에 닿았을 때 앞 노드들이 만든 메시지를 그대로 씁니다. 아직 없는 메시지는 빈 메시지(행 없음)로 봅니다.</span></span>
+                        </div>
+                        <div class="wfm-modes" id="wfm-modes"></div>
+                    </div>
+
+                    <div class="wfp-section" id="wfm-fieldsSection">
+                        <div class="wfp-section-title">
+                            <i class="fas fa-equals"></i> 일치 조건
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">모든 조건이 맞아야(AND) 일치하는 행입니다.<br>값은 타입까지 같아야 같습니다: 문자열 "1001" 과 숫자 1001 은 다릅니다. 숫자끼리는 값으로 비교합니다.<br>값이 null 이거나 필드가 없는 행은 어떤 행과도 일치하지 않습니다.<br>이름이 같은 필드끼리의 조건은 결과에 한 번만 담고, 그 밖에 양쪽에 같은 이름의 필드가 있으면 Input 2 쪽을 <code>input2_필드명</code> 으로 담습니다.</span></span>
+                        </div>
+                        <div class="wfm-field-head"><span>Input 1 필드</span><span></span><span>Input 2 필드</span><span></span></div>
+                        <div id="wfm-fields"></div>
+                        <button type="button" class="wfp-btn is-small wfm-add" onclick="wfmAddField()"><i class="fas fa-plus"></i> 조건 추가</button>
+                        <datalist id="wfm-fields1"></datalist>
+                        <datalist id="wfm-fields2"></datalist>
+                        <div class="wfp-hint" id="wfm-fieldHint" style="margin:8px 0 0;"></div>
+                    </div>
+
+                    <div class="wfp-section" id="wfm-strategySection">
+                        <div class="wfp-section-title"><i class="fas fa-code-branch"></i> 결합 전략</div>
+                        <div class="wfm-options" id="wfm-strategies"></div>
+                    </div>
+
+                    <div class="wfp-section" id="wfm-multipleSection">
+                        <div class="wfp-section-title">
+                            <i class="fas fa-clone"></i> 여러 행과 일치할 때
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">한 행이 반대쪽의 여러 행과 일치할 때입니다.<br><b>모두</b>: 일치하는 행마다 하나씩 결합합니다.<br><b>첫 번째만</b>: 처음 일치한 행 하나와만 결합합니다.</span></span>
+                        </div>
+                        <div class="wfm-seg" id="wfm-multiple">
+                            <button type="button" data-value="ALL" onclick="wfmSet('multipleMatches', 'ALL')">모두</button>
+                            <button type="button" data-value="FIRST" onclick="wfmSet('multipleMatches', 'FIRST')">첫 번째만</button>
+                        </div>
+                    </div>
+
+                    <div class="wfp-section">
+                        <div class="wfp-section-title">
+                            <i class="fas fa-calculator"></i> 예상 결과
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">결과 행 수에는 한도(platform.workflow.max-merge-rows, 기본 100000)가 있습니다. 넘으면 실행이 E-WORKFLOW-020 으로 끝납니다. 모든 조합은 행을 만들기 전에 건수를 계산해서 막습니다.</span></span>
+                        </div>
+                        <div class="wfm-count" id="wfm-count"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="wfp-side">
+                <div class="wfp-side-section">
+                    <div class="wfp-side-title">
+                        테스트 예시
+                        <div class="wfp-side-tools">
+                            <button type="button" class="wfp-btn is-small" id="wfm-useRecent" onclick="wfmUseRecent()" title="최근 실행에서 본 행으로 채웁니다" style="display:none;"><i class="fas fa-history"></i> 최근 실행 값</button>
+                            <button type="button" class="wfp-btn is-primary" id="wfm-test" onclick="wfmTest()"><i class="fas fa-play"></i> 테스트</button>
+                        </div>
+                    </div>
+                    <div class="wfm-sample">
+                        <div class="wfm-sample-title">Input 1 <code id="wfm-sample1-id"></code></div>
+                        <textarea id="wfm-sample1"></textarea>
+                    </div>
+                    <div class="wfm-sample">
+                        <div class="wfm-sample-title">Input 2 <code id="wfm-sample2-id"></code></div>
+                        <textarea id="wfm-sample2"></textarea>
+                    </div>
+                    <div class="wfp-side-help">저장되지 않는 예시 행입니다. <code>[ { "필드": 값 } ]</code> 모양으로 넣으세요.</div>
+                </div>
+                <div class="wfp-side-section is-result">
+                    <div class="wfp-result" id="wfm-result"></div>
+                </div>
+            </div>
+        </div>
+        <div class="wfp-foot">
+            <span><kbd>Ctrl</kbd> + <kbd>S</kbd> 적용</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 테스트</span>
+            <span>적용하면 노드에 반영되고, 빌더에서 워크플로우를 저장해야 서버에 저장됩니다</span>
+            <span class="wfp-message"></span>
+        </div>
+    </div>
+</div>
+</html>

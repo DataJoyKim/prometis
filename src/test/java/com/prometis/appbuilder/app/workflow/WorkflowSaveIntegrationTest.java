@@ -37,6 +37,8 @@ class WorkflowSaveIntegrationTest {
     private WorkflowConditionRepository workflowConditionRepository;
     @Autowired
     private WorkflowErrorResponseRepository workflowErrorResponseRepository;
+    @Autowired
+    private WorkflowMergeRepository workflowMergeRepository;
 
     private Map<String,Object> node(String nodeId, String functionType, String functionName, int orderNum) {
         Map<String,Object> node = new HashMap<>();
@@ -305,6 +307,69 @@ class WorkflowSaveIntegrationTest {
         assertEquals(1, workflowNodeRepository.findByWorkflowId(saved.getId()).size(), "노드");
         assertTrue(workflowEdgeRepository.findByWorkflowId(saved.getId()).isEmpty(), "연결선");
         assertTrue(workflowConditionRepository.findByWorkflowId(saved.getId()).isEmpty(), "조건");
+    }
+
+    private Map<String,Object> mergeParams(String mode, String strategy, List<Map<String,Object>> matchFields) {
+        Map<String,Object> merge = new HashMap<>();
+        merge.put("nodeId", "node-2");
+        merge.put("input2MessageId", "OUT_node-1");
+        merge.put("mode", mode);
+        merge.put("combineStrategy", strategy);
+        merge.put("multipleMatches", "FIRST");
+        merge.put("matchFields", matchFields);
+
+        Map<String,Object> params = emptyWorkflowParams("", "MERGE_" + mode, "병합 저장");
+        params.put("workflowNodes", List.of(node("node-1", "SQL", "Q1", 1), node("node-2", "MERGE", "", 2)));
+        params.put("workflowEdges", List.of(edge("node-1", "node-2", "DEFAULT", null, 0)));
+        params.put("workflowMerges", List.of(merge));
+        return params;
+    }
+
+    @Test
+    public void 병합_노드의_설정이_저장되고_그래프로_다시_읽힌다() {
+        ResponseEntity<?> response = workflowRestController.save("ehr", mergeParams("MATCHING_FIELDS", "KEEP_INPUT1",
+                List.of(Map.of("input1Field", " empNo ", "input2Field", "employeeNo"))));
+        assertEquals(HttpStatus.OK, response.getStatusCode(), String.valueOf(response.getBody()));
+
+        Workflow saved = workflowRepository.findByApplicationIdAndWorkflowCode("ehr", "MERGE_MATCHING_FIELDS").orElseThrow();
+        List<WorkflowNode> nodes = workflowNodeRepository.findByWorkflowId(saved.getId());
+        WorkflowGraph graph = WorkflowGraph.of(nodes, workflowEdgeRepository.findByWorkflowIdOrderByOrderNum(saved.getId()),
+                List.of(), List.of(), workflowMergeRepository.findByWorkflowId(saved.getId()));
+
+        WorkflowNode mergeNode = graph.next(graph.getStartNode(), com.prometis.appbuilder.app.workflow.code.BranchType.DEFAULT);
+        assertTrue(mergeNode.isMerge());
+        assertEquals("node-2", mergeNode.getFunctionName(), "병합 노드도 노드 식별자를 기능명으로 대신 채운다");
+
+        com.prometis.appbuilder.app.workflow.merge.MergeSettings settings = graph.mergeOf(mergeNode).toSettings();
+        assertEquals("OUT_node-1", settings.input2MessageId());
+        assertEquals(com.prometis.appbuilder.app.workflow.merge.MergeStrategy.KEEP_INPUT1, settings.strategy());
+        assertEquals(com.prometis.appbuilder.app.workflow.merge.MergeMultipleMatches.FIRST, settings.multipleMatches());
+        assertEquals("empNo", settings.matchFields().get(0).input1Field(), "앞뒤 공백은 지운다");
+    }
+
+    @Test
+    public void 병합_설정이_틀리면_아무것도_저장하지않는다() {
+        // 일치 조건 없음
+        ResponseEntity<?> noFields = workflowRestController.save("ehr", mergeParams("MATCHING_FIELDS", "MATCHING_ONLY", List.of()));
+        assertEquals(HttpStatus.BAD_REQUEST, noFields.getStatusCode());
+        assertTrue(messageOf(noFields).contains("node-2"), messageOf(noFields));
+
+        // 위치 방식에 쓸 수 없는 전략
+        assertEquals(HttpStatus.BAD_REQUEST, workflowRestController.save("ehr", mergeParams("POSITION", "MATCHING_ONLY", List.of())).getStatusCode());
+
+        // 알 수 없는 방식
+        assertEquals(HttpStatus.BAD_REQUEST, workflowRestController.save("ehr", mergeParams("ZIP", null, List.of())).getStatusCode());
+
+        // 설정 자체가 없음
+        Map<String,Object> missing = mergeParams("POSITION", "KEEP_INPUT1", List.of());
+        missing.put("workflowMerges", List.of());
+        assertEquals(HttpStatus.BAD_REQUEST, workflowRestController.save("ehr", missing).getStatusCode());
+
+        assertTrue(workflowRepository.findByApplicationIdAndWorkflowCode("ehr", "MERGE_MATCHING_FIELDS").isEmpty());
+        assertTrue(workflowRepository.findByApplicationIdAndWorkflowCode("ehr", "MERGE_POSITION").isEmpty());
+
+        // 모든 조합은 전략이 없어도 저장된다
+        assertEquals(HttpStatus.OK, workflowRestController.save("ehr", mergeParams("ALL_COMBINATIONS", null, List.of())).getStatusCode());
     }
 
     private Map<String,Object> emptyWorkflowParams(String id, String workflowCode, String displayName) {

@@ -2,21 +2,13 @@ package com.prometis.appbuilder.app.entity.query;
 
 import com.prometis.appbuilder.app.entity.EntityColumn;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class DeleteQuery extends AbstractEntityQuery {
     @Override
     public String generateQuery(String tableName, List<EntityColumn> entityColumns) {
-        List<EntityColumn> resolvedEntityColumns = resolveNull(entityColumns);
-
-        List<EntityColumn> keyColumns = new ArrayList<>();
-
-        for(EntityColumn col : resolvedEntityColumns) {
-            if(col.getUseKey()) {
-                keyColumns.add(col);
-            }
-        }
+        // 삭제는 키 컬럼으로만 행을 고른다. null 처리는 쓰지 않는다
+        List<EntityColumn> keyColumns = requireKeys(entityColumns, "삭제");
 
         return "delete from " + tableName + System.lineSeparator() +
                 "where 1=1 " + System.lineSeparator() +

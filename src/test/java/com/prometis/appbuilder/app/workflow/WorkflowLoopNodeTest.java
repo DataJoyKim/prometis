@@ -78,7 +78,8 @@ class WorkflowLoopNodeTest {
                 mock(WorkflowGuard.class),
                 mock(ApplicationGuard.class),
                 properties,
-                mock(WorkflowExecutionLogService.class)
+                mock(WorkflowExecutionLogService.class),
+                mock(WorkflowMergeRepository.class)
         );
     }
 
@@ -214,7 +215,7 @@ class WorkflowLoopNodeTest {
     void 반복할_행이_최대_반복수를_넘으면_반복하지_않는다() {
         standardFlow();
 
-        ResponseMessage response = service(new WorkflowProperties(null, null, 2)).execute(null, null, APPLICATION_ID, request(3));
+        ResponseMessage response = service(new WorkflowProperties(null, null, 2, null)).execute(null, null, APPLICATION_ID, request(3));
 
         assertEquals(WorkflowErrorMessage.EXCEED_MAX_LOOP_COUNT.getCode(), response.getCode());
         verify(sqlExecutor, never()).execute(any(), anyString(), any(), anyList());

@@ -76,6 +76,12 @@ import com.prometis.appbuilder.app.workflow.WorkflowEdge;
 import com.prometis.appbuilder.app.workflow.WorkflowEdgeRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponse;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponseRepository;
+import com.prometis.appbuilder.app.workflow.WorkflowMerge;
+import com.prometis.appbuilder.app.workflow.WorkflowMergeRepository;
+import com.prometis.appbuilder.app.workflow.merge.MergeMode;
+import com.prometis.appbuilder.app.workflow.merge.MergeMultipleMatches;
+import com.prometis.appbuilder.app.workflow.merge.MergeSettings;
+import com.prometis.appbuilder.app.workflow.merge.MergeStrategy;
 import com.prometis.appbuilder.app.workflow.WorkflowPermission;
 import com.prometis.appbuilder.app.workflow.WorkflowPermissionRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowRepository;
@@ -135,6 +141,7 @@ class DslImporterTest {
     @Autowired private WorkflowEdgeRepository workflowEdgeRepository;
     @Autowired private WorkflowConditionRepository workflowConditionRepository;
     @Autowired private WorkflowErrorResponseRepository workflowErrorResponseRepository;
+    @Autowired private WorkflowMergeRepository workflowMergeRepository;
     @Autowired private WorkflowPermissionRepository workflowPermissionRepository;
     @Autowired private WorkflowDomainRepository workflowDomainRepository;
     @Autowired private RestApiRepository restApiRepository;
@@ -157,6 +164,8 @@ class DslImporterTest {
 
         Map<String, String> devFiles = relativeContents(DEV);
         assertFalse(DslValidator.hasError(dslValidator.validate(DEV, withPrefix(DEV, devFiles))), "dev DSL 검증");
+        assertTrue(devFiles.get("workflow/workflow/W_SUB.json").contains("\"merges\""), "병합 설정이 워크플로우 DSL 에 담긴다");
+        assertFalse(devFiles.get("workflow/workflow/W001.json").contains("\"merges\""), "병합 노드가 없으면 merges 를 쓰지 않는다");
 
         // REST API 코드와 스케줄러 작업코드는 서버 전체에서 하나라서, 같은 DB 의 dev 것을 지우고 prod 로 가져온다
         restApiRepository.findByApplicationId(DEV).forEach(api -> {
@@ -400,6 +409,14 @@ class DslImporterTest {
                 .orderNum(2).isLogging(false).requestMessageId("out").responseMessageId("out2").build());
         workflowEdgeRepository.save(WorkflowEdge.builder().workflowId(sub.getId()).sourceNodeId("s1").targetNodeId("s2")
                 .branchType(BranchType.DEFAULT).orderNum(0).build());
+        // 병합 노드: Input 1 = out, Input 2 = out2, 결과 = merged
+        workflowNodeRepository.save(WorkflowNode.builder().workflowId(sub.getId()).nodeId("s3").functionName("s3").functionType(FunctionType.MERGE)
+                .orderNum(3).isLogging(false).requestMessageId("out").responseMessageId("merged").build());
+        workflowEdgeRepository.save(WorkflowEdge.builder().workflowId(sub.getId()).sourceNodeId("s2").targetNodeId("s3")
+                .branchType(BranchType.DEFAULT).orderNum(1).build());
+        workflowMergeRepository.save(WorkflowMerge.of(sub.getId(), "s3", new MergeSettings("out2", MergeMode.MATCHING_FIELDS,
+                MergeStrategy.KEEP_INPUT1, MergeMultipleMatches.FIRST,
+                List.of(new MergeSettings.MatchField("empNo", "employeeNo"), new MergeSettings.MatchField("companyCode", "companyCode")))));
 
         Workflow workflow = workflowRepository.save(Workflow.builder().applicationId(DEV).workflowCode("W001").displayName("워크플로우").note("노트").useAuthValidation(true).build());
         Long workflowId = workflow.getId();

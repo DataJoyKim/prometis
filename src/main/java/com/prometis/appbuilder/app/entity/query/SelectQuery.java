@@ -12,7 +12,8 @@ import java.util.stream.Collectors;
 public class SelectQuery extends AbstractEntityQuery {
     @Override
     public String generateQuery(String tableName, List<EntityColumn> entityColumns) {
-        List<EntityColumn> resolvedEntityColumns = resolveNull(entityColumns);
+        // 조회는 모든 컬럼을 읽는다. 값은 where 조건에만 쓰이고 null 처리(등록/수정용)는 상관없다
+        List<EntityColumn> resolvedEntityColumns = entityColumns;
 
         List<EntityColumn> whereColumns = new ArrayList<>();
         List<EntityColumn> orderColumns = new ArrayList<>();
@@ -47,8 +48,7 @@ public class SelectQuery extends AbstractEntityQuery {
             sql += orderBy(orderColumns);
         }
 
-        sql += ";";
-
+        // 끝에 ; 를 붙이지 않는다 (Oracle JDBC 는 ; 로 끝나는 문장을 거부한다: ORA-00911)
         return sql;
     }
 

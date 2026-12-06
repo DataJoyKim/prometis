@@ -32,6 +32,7 @@ public class NodeExecutorFactory {
             case ERROR_MESSAGE -> throw new IllegalArgumentException("ERROR_MESSAGE 노드는 FunctionExecutor 로 실행할 수 없습니다.");
             case LOOP -> throw new IllegalArgumentException("LOOP 노드는 FunctionExecutor 로 실행할 수 없습니다.");
             case CODE -> codeExecutor;
+            case MERGE -> throw new IllegalArgumentException("MERGE 노드는 FunctionExecutor 로 실행할 수 없습니다.");
         };
     }
 }

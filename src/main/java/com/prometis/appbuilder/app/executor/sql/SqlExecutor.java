@@ -42,9 +42,15 @@ public class SqlExecutor {
 
             SqlExecutorPrint.print(sqlId, sqlQuery);
 
-            rs = stmt.executeQuery();
-
-            resultList = mapping(rs);
+            // 조회(SELECT)는 결과 행을, 등록/수정/삭제(DML)는 빈 목록을 돌려준다.
+            // executeQuery() 는 결과를 돌려주지 않는 SQL 을 드라이버에 따라 거부하므로(MySQL Connector/J) execute() 로 실행한다
+            if(stmt.execute()) {
+                rs = stmt.getResultSet();
+                resultList = mapping(rs);
+            }
+            else {
+                resultList = new ArrayList<>();
+            }
         }
         finally {
             if(rs != null) {

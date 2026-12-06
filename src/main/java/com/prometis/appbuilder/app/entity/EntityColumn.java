@@ -77,4 +77,29 @@ public class EntityColumn {
 
     @Transient
     private Object value;
+
+    /** 같은 설정에 실행할 IN 행의 값을 담은 사본. 저장된 컬럼(엔티티)은 건드리지 않는다 */
+    public EntityColumn withValue(Object value) {
+        return EntityColumn.builder()
+                .id(id)
+                .columnName(columnName)
+                .displayName(displayName)
+                .orderNum(orderNum)
+                .useKey(useKey)
+                .columnType(columnType)
+                .selectWhereType(selectWhereType)
+                .selectWhereCompareOperator(selectWhereCompareOperator)
+                .selectOrderByNum(selectOrderByNum)
+                .selectOrderBySortOrder(selectOrderBySortOrder)
+                .insertAutoValueType(insertAutoValueType)
+                .insertAutoValue(insertAutoValue)
+                .insertNullResolveType(insertNullResolveType)
+                .updateAutoValueType(updateAutoValueType)
+                .updateAutoValue(updateAutoValue)
+                .updateNullResolveType(updateNullResolveType)
+                .deleteAutoValueType(deleteAutoValueType)
+                .deleteAutoValue(deleteAutoValue)
+                .value(value)
+                .build();
+    }
 }

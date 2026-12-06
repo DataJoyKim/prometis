@@ -13,6 +13,7 @@ import java.util.Map;
  *   메시지 처리, 코드                                 : IN, OUT 모두 메시지선택 / 메시지없음 / 모든메시지
  *   워크플로우 실행                                   : IN 모든메시지 / OUT 모든메시지 (저장소를 통째로 넘기고 받는다)
  *   반복(LOOP)                                        : IN 메시지선택(반복할 행) / OUT 메시지선택(반복마다 지금 행 하나를 담을 메시지)
+ *   병합(MERGE)                                       : IN 메시지선택(Input 1, Input 2 는 병합 설정) / OUT 메시지선택(결합 결과)
  */
 public final class NodeMessagePolicy {
     private static final List<MessageType> SELECT_ONLY = List.of(MessageType.SELECT);

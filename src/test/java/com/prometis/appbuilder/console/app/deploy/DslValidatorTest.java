@@ -106,6 +106,29 @@ class DslValidatorTest {
     }
 
     @Test
+    void 병합_노드는_설정이_있고_실행할_수_있는_값이어야_한다() {
+        Map<String, Object> mergeNode = new HashMap<>(node("m1", "MERGE", "m1"));
+        mergeNode.put("requestMessageId", "A");
+        mergeNode.put("responseMessageId", "MERGED");
+        Map<String, Object> noSetting = new HashMap<>(node("m2", "MERGE", "m2"));
+
+        Map<String, Object> workflow = workflow(List.of(mergeNode, noSetting), List.of(edge("m1", "m2", "DEFAULT", null)), List.of(), List.of());
+        workflow.put("merges", List.of(
+                Map.of("nodeId", "m1", "input2MessageId", "B", "mode", "MATCHING_FIELDS", "combineStrategy", "KEEP_INPUT1",
+                        "multipleMatches", "ALL", "matchFields", List.of()),
+                Map.of("nodeId", "x9", "input2MessageId", "B", "mode", "ALL_COMBINATIONS")));
+
+        Map<String, String> files = new LinkedHashMap<>();
+        put(files, DslFolder.WORKFLOW, "W001", workflow);
+        List<String> errors = errors(validator.validate(APP, files));
+
+        assertTrue(errors.stream().anyMatch(e -> e.contains("[m1]") && e.contains("일치시킬 필드")), errors.toString());
+        assertTrue(errors.stream().anyMatch(e -> e.contains("[x9]") && e.contains("병합 노드가 아닌")), errors.toString());
+        assertTrue(errors.stream().anyMatch(e -> e.contains("[m2]") && e.contains("병합 설정이 없습니다")), errors.toString());
+        assertTrue(errors.stream().anyMatch(e -> e.contains("[m2]") && e.contains("Input 1")), errors.toString());
+    }
+
+    @Test
     void 잘못된_cron과_상위메뉴_순환은_오류다() {
         Map<String, String> files = new LinkedHashMap<>();
         put(files, DslFolder.SCHEDULER, "JOB1", Map.of("jobName", "잡", "cronExpression", "every minute", "enabled", true));

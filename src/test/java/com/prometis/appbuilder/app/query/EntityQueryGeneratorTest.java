@@ -34,7 +34,7 @@ class EntityQueryGeneratorTest {
 
         // Then
         System.out.println(query);
-        assertTrue(query.startsWith("insert goal ("), query);
+        assertTrue(query.startsWith("insert into goal ("), query);
         assertFalse(query.contains("goalId"), query);
         assertTrue(query.contains("goalName"), query);
         assertTrue(query.contains("#{goalName}"), query);

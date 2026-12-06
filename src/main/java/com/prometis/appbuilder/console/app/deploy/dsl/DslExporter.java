@@ -63,6 +63,9 @@ import com.prometis.appbuilder.app.workflow.WorkflowEdge;
 import com.prometis.appbuilder.app.workflow.WorkflowEdgeRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponse;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponseRepository;
+import com.prometis.appbuilder.app.workflow.WorkflowMerge;
+import com.prometis.appbuilder.app.workflow.WorkflowMergeRepository;
+import com.prometis.appbuilder.app.workflow.merge.MergeSettings;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroup;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroupRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowPermission;
@@ -99,6 +102,7 @@ public class DslExporter {
     private final WorkflowEdgeRepository workflowEdgeRepository;
     private final WorkflowConditionRepository workflowConditionRepository;
     private final WorkflowErrorResponseRepository workflowErrorResponseRepository;
+    private final WorkflowMergeRepository workflowMergeRepository;
     private final WorkflowPermissionRepository workflowPermissionRepository;
     private final WorkflowIpGroupRepository workflowIpGroupRepository;
     private final WorkflowDomainRepository workflowDomainRepository;
@@ -375,6 +379,31 @@ public class DslExporter {
                     return e;
                 })
                 .toList());
+
+        // 병합 노드가 있을 때만 쓴다 (병합 노드가 없는 워크플로우의 파일은 이 기능 이전과 똑같이 나온다)
+        List<Map<String, Object>> merges = workflowMergeRepository.findByWorkflowId(workflowId).stream()
+                .sorted(Comparator.comparing(WorkflowMerge::getNodeId))
+                .map(merge -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("nodeId", merge.getNodeId());
+                    m.put("input2MessageId", merge.getInput2MessageId());
+                    m.put("mode", merge.getMode());
+                    m.put("combineStrategy", merge.getCombineStrategy());
+                    m.put("multipleMatches", merge.getMultipleMatches());
+                    m.put("matchFields", MergeSettings.matchFieldsFromJson(merge.getMatchFields()).stream()
+                            .map(field -> {
+                                Map<String, Object> f = new LinkedHashMap<>();
+                                f.put("input1Field", field.input1Field());
+                                f.put("input2Field", field.input2Field());
+                                return f;
+                            })
+                            .toList());
+                    return m;
+                })
+                .toList();
+        if(!merges.isEmpty()) {
+            d.put("merges", merges);
+        }
         return d;
     }
 

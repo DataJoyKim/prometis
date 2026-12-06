@@ -375,6 +375,54 @@ public class DslValidator {
         }
     }
 
+    // 병합 설정은 병합 노드에만 하나씩 있어야 하고, 실행할 수 있는 값이어야 한다 (MergeSettings.violation)
+    private static void checkMerges(Document document, Map<String, String> nodeTypes, Context context) {
+        JsonNode node = document.node;
+        Map<String, JsonNode> workflowNodes = new HashMap<>();
+        for(JsonNode workflowNode : array(node, "nodes")) {
+            workflowNodes.put(text(workflowNode, "nodeId"), workflowNode);
+        }
+
+        Set<String> mergeNodes = new HashSet<>();
+        for(JsonNode merge : array(node, "merges")) {
+            String nodeId = text(merge, "nodeId");
+            if(!"MERGE".equals(nodeTypes.get(nodeId))) {
+                context.error(document.path, "병합 설정이 병합 노드가 아닌 곳에 있습니다. [" + nodeId + "]");
+                continue;
+            }
+            if(!mergeNodes.add(nodeId)) {
+                context.error(document.path, "병합 노드 [" + nodeId + "] 의 설정이 중복됩니다.");
+                continue;
+            }
+            String violation;
+            try {
+                violation = DslImporter.mergeSettingsOf(merge).violation();
+            }
+            catch (IllegalArgumentException e) {
+                violation = e.getMessage();
+            }
+            if(violation != null) {
+                context.error(document.path, "병합 노드 [" + nodeId + "] : " + violation);
+            }
+        }
+
+        nodeTypes.forEach((nodeId, functionType) -> {
+            if(!"MERGE".equals(functionType)) {
+                return;
+            }
+            if(!mergeNodes.contains(nodeId)) {
+                context.error(document.path, "병합 노드 [" + nodeId + "] 에 병합 설정이 없습니다.");
+            }
+            JsonNode workflowNode = workflowNodes.get(nodeId);
+            if(isBlank(text(workflowNode, "requestMessageId"))) {
+                context.error(document.path, "병합 노드 [" + nodeId + "] 의 Input 1 메시지(requestMessageId)가 없습니다.");
+            }
+            if(isBlank(text(workflowNode, "responseMessageId"))) {
+                context.error(document.path, "병합 노드 [" + nodeId + "] 의 결과 메시지(responseMessageId)가 없습니다.");
+            }
+        });
+    }
+
     private void checkWorkflow(Document document, Context context) {
         JsonNode node = document.node;
 
@@ -451,6 +499,8 @@ public class DslValidator {
                 context.warning(document.path, "에러메시지 노드 [" + nodeId + "] 에 에러응답 설정이 없습니다.");
             }
         });
+
+        checkMerges(document, nodeTypes, context);
 
         // 반복 흐름의 노드는 반복 노드 안에서만 연결할 수 있다
         List<LoopFlowRule.Edge> loopEdges = new ArrayList<>();

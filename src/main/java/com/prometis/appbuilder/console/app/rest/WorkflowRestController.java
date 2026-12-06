@@ -22,6 +22,9 @@ import com.prometis.appbuilder.app.workflow.WorkflowDomainRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponseRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroup;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroupRepository;
+import com.prometis.appbuilder.app.workflow.WorkflowMerge;
+import com.prometis.appbuilder.app.workflow.WorkflowMergeRepository;
+import com.prometis.appbuilder.app.workflow.merge.MergeSettings;
 import com.prometis.appbuilder.app.workflow.WorkflowRepository;
 import com.prometis.appbuilder.app.workflow.code.BranchType;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +54,8 @@ public class WorkflowRestController {
     private WorkflowIpGroupRepository workflowIpGroupRepository;
     @Autowired
     private WorkflowDomainRepository workflowDomainRepository;
+    @Autowired
+    private WorkflowMergeRepository workflowMergeRepository;
 
     @Transactional
     @PostMapping("/save")
@@ -63,6 +68,7 @@ public class WorkflowRestController {
         List<Map<String,Object>> workflowPermissionParams = (List<Map<String,Object>>) params.get("workflowPermission");
         List<Map<String,Object>> workflowIpGroupParams = (List<Map<String,Object>>) params.get("workflowIpGroup");
         List<Map<String,Object>> workflowDomainParams = (List<Map<String,Object>>) params.get("workflowDomain");
+        List<Map<String,Object>> workflowMergeParams = (List<Map<String,Object>>) params.get("workflowMerges");
 
         // 저장 도중에 막으면 앞쪽 저장만 남으므로 도메인 형식은 저장을 시작하기 전에 본다.
         if(workflowDomainParams != null) {
@@ -114,6 +120,13 @@ public class WorkflowRestController {
         String loopViolation = LoopFlowRule.violation(nodeTypesOf(workflowNodeParams), loopEdgesOf(workflowEdgeParams));
         if(loopViolation != null) {
             return badRequest(loopViolation);
+        }
+
+        // 병합 노드의 설정도 저장을 시작하기 전에 본다
+        Map<String, MergeSettings> mergeSettings = new LinkedHashMap<>();
+        String invalidMerge = validateMerges(workflowNodeParams, workflowMergeParams, mergeSettings);
+        if(invalidMerge != null) {
+            return badRequest(invalidMerge);
         }
 
         // 워크플로우 실행 노드도 저장을 시작하기 전에 본다 (엔티티를 고친 뒤에 막으면 트랜잭션이 그대로 커밋된다).
@@ -234,6 +247,9 @@ public class WorkflowRestController {
             }
         }
 
+        workflowMergeRepository.deleteByWorkflowId(savedWorkflow.getId());
+        mergeSettings.forEach((nodeId, settings) -> workflowMergeRepository.save(WorkflowMerge.of(savedWorkflow.getId(), nodeId, settings)));
+
         workflowPermissionRepository.deleteByWorkflowId(savedWorkflow.getId());
 
         for(Map<String,Object> param : workflowPermissionParams) {
@@ -344,6 +360,57 @@ public class WorkflowRestController {
     }
 
     /**
+     * 병합(MERGE) 노드마다 설정이 하나 있어야 하고, Input 1(IN 메시지) / Input 2 / 결과(OUT 메시지)와 방식별 값이 모두 있어야 한다.
+     * 문제가 없으면 null 을 돌려주고, 노드ID 별로 정리한 설정을 settings 에 담는다. 병합 노드가 아닌 노드의 설정은 버린다.
+     */
+    private static String validateMerges(List<Map<String,Object>> workflowNodeParams, List<Map<String,Object>> workflowMergeParams,
+                                         Map<String, MergeSettings> settings) {
+        Map<String, Map<String,Object>> mergeParamsByNode = new HashMap<>();
+        for(Map<String,Object> param : (workflowMergeParams == null ? List.<Map<String,Object>>of() : workflowMergeParams)) {
+            if(param.get("nodeId") != null) {
+                mergeParamsByNode.put(String.valueOf(param.get("nodeId")), param);
+            }
+        }
+
+        int nodeSeq = 0;
+        for(Map<String,Object> node : (workflowNodeParams == null ? List.<Map<String,Object>>of() : workflowNodeParams)) {
+            nodeSeq++;
+            if(!FunctionType.MERGE.name().equals(node.get("functionType"))) {
+                continue;
+            }
+            String nodeId = resolveNodeId((String) node.get("nodeId"), nodeSeq);
+            String label = "병합 노드 [" + nodeId + "] : ";
+
+            if(blankToNull((String) node.get("requestMessageId")) == null) {
+                return label + "Input 1 메시지를 고르세요.";
+            }
+            if(blankToNull((String) node.get("responseMessageId")) == null) {
+                return label + "결과를 담을 메시지(OUT)를 입력하세요.";
+            }
+
+            Map<String,Object> param = mergeParamsByNode.get(nodeId);
+            if(param == null) {
+                return label + "병합 설정이 없습니다.";
+            }
+
+            MergeSettings merge;
+            try {
+                merge = MergeSettings.fromRequest(param);
+            }
+            catch (IllegalArgumentException e) {
+                return label + e.getMessage();
+            }
+
+            String violation = merge.violation();
+            if(violation != null) {
+                return label + violation;
+            }
+            settings.put(nodeId, merge);
+        }
+        return null;
+    }
+
+    /**
      * 노드 종류마다 쓸 수 있는 IN/OUT 메시지 유형만 받는다 (NodeMessagePolicy). 비어 있으면 기본값으로 저장한다.
      */
     private ResponseEntity<?> validateMessageTypes(List<Map<String,Object>> workflowNodeParams) {
@@ -403,7 +470,7 @@ public class WorkflowRestController {
         }
 
         boolean isControlNode = FunctionType.CONDITION.equals(functionType) || FunctionType.ERROR_MESSAGE.equals(functionType)
-                || FunctionType.LOOP.equals(functionType);
+                || FunctionType.LOOP.equals(functionType) || FunctionType.MERGE.equals(functionType);
 
         return isControlNode ? nodeId : functionName;
     }
@@ -434,6 +501,7 @@ public class WorkflowRestController {
         workflowEdgeRepository.deleteByWorkflowId(workflow.getId());
         workflowConditionRepository.deleteByWorkflowId(workflow.getId());
         workflowErrorResponseRepository.deleteByWorkflowId(workflow.getId());
+        workflowMergeRepository.deleteByWorkflowId(workflow.getId());
         workflowPermissionRepository.deleteByWorkflowId(workflow.getId());
         workflowIpGroupRepository.deleteByWorkflowId(workflow.getId());
         workflowDomainRepository.deleteByWorkflowId(workflow.getId());

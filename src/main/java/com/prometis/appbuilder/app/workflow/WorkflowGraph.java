@@ -14,6 +14,7 @@ public class WorkflowGraph {
     private final Map<String, List<WorkflowEdge>> outgoingEdges;
     private final Map<String, List<WorkflowCondition>> conditions;
     private final Map<String, WorkflowErrorResponse> errorResponses;
+    private final Map<String, WorkflowMerge> merges;
     private final WorkflowNode startNode;
 
     private WorkflowGraph(
@@ -21,12 +22,14 @@ public class WorkflowGraph {
             Map<String, List<WorkflowEdge>> outgoingEdges,
             Map<String, List<WorkflowCondition>> conditions,
             Map<String, WorkflowErrorResponse> errorResponses,
+            Map<String, WorkflowMerge> merges,
             WorkflowNode startNode
     ) {
         this.nodes = nodes;
         this.outgoingEdges = outgoingEdges;
         this.conditions = conditions;
         this.errorResponses = errorResponses;
+        this.merges = merges;
         this.startNode = startNode;
     }
 
@@ -47,6 +50,16 @@ public class WorkflowGraph {
             List<WorkflowEdge> edges,
             List<WorkflowCondition> conditions,
             List<WorkflowErrorResponse> errorResponses
+    ) {
+        return of(functions, edges, conditions, errorResponses, List.of());
+    }
+
+    public static WorkflowGraph of(
+            List<WorkflowNode> functions,
+            List<WorkflowEdge> edges,
+            List<WorkflowCondition> conditions,
+            List<WorkflowErrorResponse> errorResponses,
+            List<WorkflowMerge> merges
     ) {
         List<WorkflowNode> orderedFunctions = sortByOrderNum(functions);
 
@@ -96,6 +109,7 @@ public class WorkflowGraph {
                 outgoingEdges,
                 resolveConditions(nodes, conditions),
                 resolveErrorResponses(nodes, errorResponses),
+                resolveMerges(nodes, merges),
                 findStartNode(nodes, targetNodeIds)
         );
     }
@@ -116,6 +130,13 @@ public class WorkflowGraph {
      */
     public WorkflowErrorResponse errorResponseOf(WorkflowNode node) {
         return errorResponses.get(node.getNodeId());
+    }
+
+    /**
+     * 병합 노드의 설정. 설정 없이 저장된 노드면 null.
+     */
+    public WorkflowMerge mergeOf(WorkflowNode node) {
+        return merges.get(node.getNodeId());
     }
 
     /**
@@ -237,6 +258,16 @@ public class WorkflowGraph {
         }
 
         return errorResponsesByNode;
+    }
+
+    private static Map<String, WorkflowMerge> resolveMerges(Map<String, WorkflowNode> nodes, List<WorkflowMerge> merges) {
+        Map<String, WorkflowMerge> mergesByNode = new HashMap<>();
+        for(WorkflowMerge merge : (merges == null ? List.<WorkflowMerge>of() : merges)) {
+            if(nodes.containsKey(merge.getNodeId())) {
+                mergesByNode.put(merge.getNodeId(), merge);
+            }
+        }
+        return mergesByNode;
     }
 
     private static WorkflowNode findStartNode(Map<String, WorkflowNode> nodes, Set<String> targetNodeIds) {

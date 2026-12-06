@@ -43,34 +43,36 @@ public class Entity {
     @OrderBy("orderNum ASC")
     private List<EntityColumn> entityColumns;
 
-    public List<EntitySqlQuery> generateQuery(EntityConfig config, EntityRequest params) {
-        List<Map<String, Object>> contents = params.getContents();
+    /**
+     * IN 행 하나의 쿼리. 행의 _status(C/R/U/D) 로 조회/등록/수정/삭제를 고르고, 컬럼마다 행의 같은 이름 필드 값을 채워
+     * 값이 비었을 때의 처리(null 처리유형)와 키 확인을 그 값으로 한다.
+     *
+     * @throws FailedQueryGenerationException _status 가 없거나 틀림, null 을 허용하지 않는 컬럼이 비어 있음, 키가 없음 등
+     */
+    public EntitySqlQuery generateQuery(EntityConfig config, Map<String, Object> content) {
+        String seq = String.valueOf(content.get(config.getSeqParamKeyName()));
+        EntityStatus status = statusOf(content.get(config.getStatusParamKeyName()), config.getStatusParamKeyName());
 
-        List<EntitySqlQuery> entitySqlQueryList = new ArrayList<>();
-
-        for(Map<String, Object> content : contents) {
-            String seq = String.valueOf(content.get(config.getSeqParamKeyName()));
-            EntityStatus status = EntityStatus.valueOf((String) content.get(config.getStatusParamKeyName()));
-
-            String sql = createSql(status);
-
-            List<SqlParameter> sqlParameters = createSqlParameters(content);
-
-            entitySqlQueryList.add(EntitySqlQuery.createEntitySqlQuery(seq, sql, sqlParameters));
+        List<EntityColumn> columns = new ArrayList<>();
+        for(EntityColumn column : this.entityColumns) {
+            columns.add(column.withValue(content.get(column.getColumnName())));
         }
 
-        return entitySqlQueryList;
+        EntityQueryGenerator generator = EntityQueryGeneratorFactory.instance(status);
+        String sql = generator.generate(this.tableName, columns);
+
+        return EntitySqlQuery.createEntitySqlQuery(seq, sql, createSqlParameters(content));
     }
 
-    private String createSql(EntityStatus status) {
-        EntityQueryGenerator entityQueryGenerator = EntityQueryGeneratorFactory.instance(status);
-
-        try {
-            return entityQueryGenerator.generate(this.tableName, this.entityColumns);
+    private static EntityStatus statusOf(Object value, String key) {
+        if(value != null) {
+            for(EntityStatus status : EntityStatus.values()) {
+                if(status.name().equals(String.valueOf(value).trim())) {
+                    return status;
+                }
+            }
         }
-        catch (FailedQueryGenerationException e) {
-            throw new RuntimeException(e);
-        }
+        throw new FailedQueryGenerationException(key + " 가 없거나 C/R/U/D 가 아닙니다. [" + value + "]");
     }
 
     private List<SqlParameter> createSqlParameters(Map<String, Object> content) {

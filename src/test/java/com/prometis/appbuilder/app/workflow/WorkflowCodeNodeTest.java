@@ -78,7 +78,8 @@ class WorkflowCodeNodeTest {
                 mock(WorkflowGuard.class),
                 mock(ApplicationGuard.class),
                 WorkflowProperties.defaults(),
-                mock(WorkflowExecutionLogService.class)
+                mock(WorkflowExecutionLogService.class),
+                mock(WorkflowMergeRepository.class)
         );
     }
 

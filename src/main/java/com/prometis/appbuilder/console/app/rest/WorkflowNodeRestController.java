@@ -42,6 +42,7 @@ public class WorkflowNodeRestController {
     private static final String CONDITION_DISPLAY_NAME = "조건분기";
     private static final String ERROR_MESSAGE_DISPLAY_NAME = "에러메시지";
     private static final String LOOP_DISPLAY_NAME = "반복";
+    private static final String MERGE_DISPLAY_NAME = "병합";
 
     @Autowired
     private WorkflowNodeRepository repository;
@@ -237,6 +238,9 @@ public class WorkflowNodeRestController {
         }
         else if(FunctionType.LOOP.equals(w.getFunctionType())) {
             displayName = LOOP_DISPLAY_NAME;
+        }
+        else if(FunctionType.MERGE.equals(w.getFunctionType())) {
+            displayName = MERGE_DISPLAY_NAME;
         }
         else if(FunctionType.CODE.equals(w.getFunctionType())) {
             Optional<CodeFunction> func = codeFunctionRepository.findByApplicationIdAndCodeName(applicationId, w.getFunctionName());

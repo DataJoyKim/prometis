@@ -70,6 +70,12 @@ import com.prometis.appbuilder.app.workflow.WorkflowEdge;
 import com.prometis.appbuilder.app.workflow.WorkflowEdgeRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponse;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponseRepository;
+import com.prometis.appbuilder.app.workflow.WorkflowMerge;
+import com.prometis.appbuilder.app.workflow.WorkflowMergeRepository;
+import com.prometis.appbuilder.app.workflow.merge.MergeMode;
+import com.prometis.appbuilder.app.workflow.merge.MergeMultipleMatches;
+import com.prometis.appbuilder.app.workflow.merge.MergeSettings;
+import com.prometis.appbuilder.app.workflow.merge.MergeStrategy;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroup;
 import com.prometis.appbuilder.app.workflow.WorkflowIpGroupRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowPermission;
@@ -127,6 +133,7 @@ public class DslImporter {
     private final WorkflowEdgeRepository workflowEdgeRepository;
     private final WorkflowConditionRepository workflowConditionRepository;
     private final WorkflowErrorResponseRepository workflowErrorResponseRepository;
+    private final WorkflowMergeRepository workflowMergeRepository;
     private final WorkflowPermissionRepository workflowPermissionRepository;
     private final WorkflowIpGroupRepository workflowIpGroupRepository;
     private final WorkflowDomainRepository workflowDomainRepository;
@@ -480,6 +487,7 @@ public class DslImporter {
         workflowEdgeRepository.deleteByWorkflowId(workflowId);
         workflowConditionRepository.deleteByWorkflowId(workflowId);
         workflowErrorResponseRepository.deleteByWorkflowId(workflowId);
+        workflowMergeRepository.deleteByWorkflowId(workflowId);
         workflowPermissionRepository.deleteByWorkflowId(workflowId);
         workflowIpGroupRepository.deleteByWorkflowId(workflowId);
         workflowDomainRepository.deleteByWorkflowId(workflowId);
@@ -497,6 +505,9 @@ public class DslImporter {
         }
         for(JsonNode error : iterable(metadata.get("errorResponses"))) {
             workflowErrorResponseRepository.save(convert(withWorkflowId(error, workflowId), WorkflowErrorResponse.class));
+        }
+        for(JsonNode merge : iterable(metadata.get("merges"))) {
+            workflowMergeRepository.save(WorkflowMerge.of(workflowId, text(merge, "nodeId"), mergeSettingsOf(merge)));
         }
         for(String permissionCode : texts(metadata.get("permissions"))) {
             workflowPermissionRepository.save(WorkflowPermission.builder().permissionCode(permissionCode).workflow(workflow).build());
@@ -722,6 +733,7 @@ public class DslImporter {
                 workflowEdgeRepository.deleteByWorkflowId(workflowId);
                 workflowConditionRepository.deleteByWorkflowId(workflowId);
                 workflowErrorResponseRepository.deleteByWorkflowId(workflowId);
+                workflowMergeRepository.deleteByWorkflowId(workflowId);
                 workflowPermissionRepository.deleteByWorkflowId(workflowId);
                 workflowIpGroupRepository.deleteByWorkflowId(workflowId);
                 workflowDomainRepository.deleteByWorkflowId(workflowId);
@@ -841,6 +853,20 @@ public class DslImporter {
 
     private static Iterable<JsonNode> iterable(JsonNode node) {
         return node == null || !node.isArray() ? List.of() : node;
+    }
+
+    /** DSL 의 merges 항목 하나. matchFields 는 [{input1Field, input2Field}] 배열이다 (DB 에는 JSON 문자열로 담는다) */
+    static MergeSettings mergeSettingsOf(JsonNode merge) {
+        List<MergeSettings.MatchField> fields = new ArrayList<>();
+        for(JsonNode field : iterable(merge.get("matchFields"))) {
+            fields.add(new MergeSettings.MatchField(text(field, "input1Field"), text(field, "input2Field")));
+        }
+        return new MergeSettings(
+                text(merge, "input2MessageId"),
+                MergeMode.of(text(merge, "mode")),
+                MergeStrategy.of(text(merge, "combineStrategy")),
+                MergeMultipleMatches.of(text(merge, "multipleMatches")),
+                fields);
     }
 
     private static List<String> texts(JsonNode array) {

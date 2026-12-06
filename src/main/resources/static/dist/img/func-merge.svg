@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="병합">
+    <rect width="44" height="44" rx="9" fill="#0F766E"/>
+    <g fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13 H16 C20 13 21 22 25 22 H34"/>
+        <path d="M10 31 H16 C20 31 21 22 25 22"/>
+        <path d="M29 17 L34 22 L29 27"/>
+    </g>
+    <g fill="#ffffff">
+        <circle cx="10" cy="13" r="2.4"/>
+        <circle cx="10" cy="31" r="2.4"/>
+    </g>
+</svg>
