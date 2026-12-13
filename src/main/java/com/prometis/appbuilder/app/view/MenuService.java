@@ -8,10 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +37,34 @@ public class MenuService {
     }
 
     public List<MenuDto> getMenuRoot(String applicationId, AuthenticatedUser user) {
+        List<Menu> menuList = permittedMenus(applicationId, user);
+
+        menuList.forEach(Menu::processing);
+
+        return MenuDto.of(menuList, applicationId);
+    }
+
+    /**
+     * pages/index 상단 네비바 메뉴: 레이아웃에서 고른 메뉴 중 상위(root) 메뉴이면서 사용자가 권한을 가진 것만, 메뉴 순서(orderNum)대로.
+     * 하위 메뉴는 담지 않는다 (누르면 사이드바가 /api/menu/tree 로 불러온다)
+     */
+    public List<MenuDto.NavbarMenu> getNavbarMenus(String applicationId, List<String> selectedMenuCds, AuthenticatedUser user) {
+        if(selectedMenuCds == null || selectedMenuCds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        Set<String> selected = new HashSet<>(selectedMenuCds);
+
+        return permittedMenus(applicationId, user).stream()
+                .filter(menu -> menu.getParentMenu() == null)
+                .filter(menu -> selected.contains(menu.getMenuCd()))
+                .sorted(Comparator.comparing(Menu::getOrderNum, Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(menu -> new MenuDto.NavbarMenu(menu.getMenuCd(), menu.getMenuNm()))
+                .toList();
+    }
+
+    // 사용자가 가진 권한 중 하나라도 걸린 이 애플리케이션의 메뉴
+    private List<Menu> permittedMenus(String applicationId, AuthenticatedUser user) {
         List<GrantedPermission> grantedPermissions = user.getGrantedPermissions();
         if(grantedPermissions == null || grantedPermissions.isEmpty()) {
             return new ArrayList<>();
@@ -51,10 +82,6 @@ public class MenuService {
             }
         }
 
-        List<Menu> menuList = new ArrayList<>(menus.values());
-
-        menuList.forEach(Menu::processing);
-
-        return MenuDto.of(menuList, applicationId);
+        return new ArrayList<>(menus.values());
     }
 }

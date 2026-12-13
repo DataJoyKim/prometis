@@ -169,10 +169,16 @@
                     selectRootMenu($(this).val());
                 });
 
-                // 상단 바 링크와 더보기 항목은 href="#" 이라 AdminLTE(iframe 모드)가 탭으로 열지 않는다
+                // 상단 바 링크와 더보기 항목은 href="#" 이라 AdminLTE(iframe 모드)가 탭으로 열지 않는다.
+                // 누르면 사이드바 선택 상자를 그 상위 메뉴로 바꾸고 change 이벤트를 일으켜 하위 메뉴 트리를 연다
                 $('#rootMenuNav').on('click', 'a[data-menu-cd]', function(e) {
                     e.preventDefault();
-                    selectRootMenu(String($(this).attr('data-menu-cd')));
+                    const menuCd = String($(this).attr('data-menu-cd'));
+                    const $select = $('#rootMenu');
+                    if($select.find('option').filter(function() { return this.value === menuCd; }).length === 0) {
+                        $select.append($('<option></option>').val(menuCd).text($(this).text()));
+                    }
+                    $select.val(menuCd).trigger('change');
                 });
                 $('#rootMenuNav').on('click', '.root-menu-more > a.dropdown-toggle', function(e) {
                     e.preventDefault();
@@ -358,7 +364,7 @@
                 return `/${APPLICATION_ID}/pages/` + menu.objectCode + '?menuCd=' + encodeURIComponent(menu.menuCd);
             }
 
-            // 상위 메뉴를 사이드바 선택 상자(#rootMenu)와 상단 바(#rootMenuNav) 두 곳에 채운다
+            // 사이드바 선택 상자(#rootMenu)에는 권한 있는 상위 메뉴 전체를, 상단 바(#rootMenuNav)에는 Site 설정에서 고른 상위 메뉴만 채운다
             function setRootMenu() {
                 $.ajax({
                   type: 'GET',
@@ -366,7 +372,29 @@
                   success: function(response) {
                     const rootMenus = response || [];
                     const $select = $("#rootMenu").empty();
+
+                    $select.append($('<option></option>').val('').text('선택'));
+                    rootMenus.forEach(function(menu) {
+                        $select.append($('<option></option>').val(menu.menuCd).text(menu.menuNm));
+                    });
+
+                    setNavbarMenu();
+                  },
+                  error: function(error) {
+                    alert('에러가 발생하였습니다.');
+                  },
+                });
+            }
+
+            // 상단 바 메뉴: 레이아웃에서 고른 상위 메뉴 중 사용자가 권한을 가진 것 (/api/menu/navbar)
+            function setNavbarMenu() {
+                $.ajax({
+                  type: 'GET',
+                  url: `/${APPLICATION_ID}/api/menu/navbar`,
+                  success: function(response) {
+                    const navMenus = response || [];
                     const $nav = $("#rootMenuNav").empty();
+                    if(navMenus.length === 0) return;
 
                     // 더보기: 모든 메뉴를 같은 순서로 넣어 두고, 바에 들어가지 않은 것만 보인다 (layoutRootMenuNav)
                     const $more = $(`
@@ -376,10 +404,7 @@
                         </li>
                     `);
 
-                    $select.append($('<option></option>').val('').text('선택'));
-                    rootMenus.forEach(function(menu) {
-                        $select.append($('<option></option>').val(menu.menuCd).text(menu.menuNm));
-
+                    navMenus.forEach(function(menu) {
                         const $link = $('<a class="nav-link" href="#"></a>')
                             .attr('data-menu-cd', menu.menuCd)
                             .text(menu.menuNm);
@@ -395,7 +420,7 @@
                     layoutRootMenuNav();
                   },
                   error: function(error) {
-                    alert('에러가 발생하였습니다.');
+                    $("#rootMenuNav").empty();
                   },
                 });
             }

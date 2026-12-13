@@ -81,4 +81,7 @@ public class MenuDto {
                 .children(children)
                 .build();
     }
+
+    /** pages/index 상단 네비바의 상위 메뉴 한 개 */
+    public record NavbarMenu(String menuCd, String menuNm) {}
 }

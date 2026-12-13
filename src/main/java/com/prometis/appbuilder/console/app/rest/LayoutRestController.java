@@ -2,6 +2,8 @@ package com.prometis.appbuilder.console.app.rest;
 
 import com.prometis.appbuilder.app.image.ImageService;
 import com.prometis.appbuilder.app.view.LayoutRepository;
+import com.prometis.appbuilder.app.view.MenuRepository;
+import com.prometis.appbuilder.app.view.domain.Menu;
 import com.prometis.appbuilder.app.view.domain.Layout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -10,20 +12,26 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController("console.LayoutRestController")
 @RequestMapping("/{applicationId}/console/api/layout")
 public class LayoutRestController {
     @Autowired
     private LayoutRepository repository;
+    @Autowired
+    private MenuRepository menuRepository;
 
     // pages/index 사이드바에 들어가는 크기라 너무 작거나 크지 않게 막는다
     private static final int MIN_PROFILE_IMG_SIZE = 16;
     private static final int MAX_PROFILE_IMG_SIZE = 200;
     // Layout.loginImgLogoLink 컬럼 길이
     private static final int MAX_LOGIN_IMG_LOGO_LINK_LENGTH = 500;
+    // Layout.navbarMenuCds 컬럼 길이
+    private static final int MAX_NAVBAR_MENU_CDS_LENGTH = 4000;
 
     @GetMapping("")
     public ResponseEntity<?> getList(@PathVariable("applicationId") String applicationId) {
@@ -50,9 +58,11 @@ public class LayoutRestController {
 
         Integer profileImgSize;
         String loginImgLogoLink;
+        String navbarMenuCds;
         try {
             profileImgSize = profileImgSizeOf(params);
             loginImgLogoLink = loginImgLogoLinkOf(params);
+            navbarMenuCds = navbarMenuCdsOf(applicationId, params);
         }
         catch (IllegalArgumentException e) {
             return error(e.getMessage());
@@ -74,6 +84,7 @@ public class LayoutRestController {
                 .profileImg(profileImg)
                 .profileImgSize(profileImgSize)
                 .loginImgLogoLink(loginImgLogoLink)
+                .navbarMenuCds(navbarMenuCds)
                 .build();
 
         return new ResponseEntity<>(repository.save(createdData), HttpStatus.OK);
@@ -92,9 +103,11 @@ public class LayoutRestController {
 
         Integer profileImgSize;
         String loginImgLogoLink;
+        String navbarMenuCds;
         try {
             profileImgSize = profileImgSizeOf(params);
             loginImgLogoLink = loginImgLogoLinkOf(params);
+            navbarMenuCds = navbarMenuCdsOf(applicationId, params);
         }
         catch (IllegalArgumentException e) {
             return error(e.getMessage());
@@ -114,7 +127,8 @@ public class LayoutRestController {
                 (String) params.get("faviconPath"),
                 profileImg,
                 profileImgSize,
-                loginImgLogoLink
+                loginImgLogoLink,
+                navbarMenuCds
         );
 
         repository.save(savedData);
@@ -185,6 +199,44 @@ public class LayoutRestController {
         }
 
         return text;
+    }
+
+    /**
+     * 상단 네비바 메뉴: 이 애플리케이션의 상위(root) 메뉴 menuCd 만 받는다. 중복은 한 번만, 비어 있으면 null (네비바 메뉴 없음)
+     */
+    private String navbarMenuCdsOf(String applicationId, Map<String,Object> params) {
+        Object value = params.get("navbarMenuCds");
+        if(value == null) {
+            return null;
+        }
+        if(!(value instanceof List<?> list)) {
+            throw new IllegalArgumentException("네비바 메뉴는 메뉴코드 목록으로 보내주세요.");
+        }
+
+        LinkedHashSet<String> menuCds = new LinkedHashSet<>();
+        for(Object item : list) {
+            String menuCd = item == null ? "" : String.valueOf(item).trim();
+            if(menuCd.isEmpty()) {
+                continue;
+            }
+
+            Optional<Menu> menu = menuRepository.findByApplicationIdAndMenuCd(applicationId, menuCd);
+            if(menu.isEmpty()) {
+                throw new IllegalArgumentException("네비바 메뉴 '" + menuCd + "' 가 없습니다. 메뉴 목록을 다시 불러와 주세요.");
+            }
+            if(menu.get().getParentMenu() != null) {
+                throw new IllegalArgumentException("네비바에는 상위(root) 메뉴만 둘 수 있습니다: " + menuCd);
+            }
+
+            menuCds.add(menuCd);
+        }
+
+        String json = Layout.navbarMenuCdsOf(new ArrayList<>(menuCds));
+        if(json != null && json.length() > MAX_NAVBAR_MENU_CDS_LENGTH) {
+            throw new IllegalArgumentException("네비바 메뉴가 너무 많습니다.");
+        }
+
+        return json;
     }
 
     private static ResponseEntity<?> error(String message) {

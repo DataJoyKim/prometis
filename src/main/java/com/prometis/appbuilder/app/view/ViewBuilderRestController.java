@@ -77,6 +77,26 @@ public class ViewBuilderRestController {
 
         return new ResponseEntity<>(menuList, HttpStatus.OK);
     }
+    /**
+     * 상단 네비바 메뉴: 레이아웃(Site 설정)에서 고른 상위 메뉴 중 사용자가 권한을 가진 것
+     */
+    @GetMapping("/api/menu/navbar")
+    public ResponseEntity<?> getMenuNavbar(
+            HttpServletRequest request,
+            @PathVariable("applicationId") String applicationId
+    ) {
+        AuthenticatedUser user;
+        try {
+            user = viewGuard.check(request, applicationId);
+        }
+        catch (SecurityBusinessException e) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        List<String> selectedMenuCds = layoutService.getLayout(applicationId).navbarMenuCdList();
+
+        return new ResponseEntity<>(menuService.getNavbarMenus(applicationId, selectedMenuCds, user), HttpStatus.OK);
+    }
     @GetMapping("/api/company")
     public ResponseEntity<?> getCompanyList(
             HttpServletRequest request,

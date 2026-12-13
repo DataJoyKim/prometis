@@ -667,6 +667,10 @@ public class DslExporter {
         d.put("profileImg", layout.getProfileImg());
         d.put("profileImgSize", layout.getProfileImgSize());
         d.put("loginImgLogoLink", layout.getLoginImgLogoLink());
+        // 네비바 메뉴를 고른 사이트만 담아, 고르지 않은 애플리케이션의 site.json 은 그대로 둔다
+        if(layout.getNavbarMenuCds() != null) {
+            d.put("navbarMenuCds", layout.getNavbarMenuCds());
+        }
         return d;
     }
 

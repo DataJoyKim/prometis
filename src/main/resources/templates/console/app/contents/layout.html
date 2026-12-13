@@ -181,6 +181,75 @@
         cursor: pointer;
         flex: 0 0 auto;
     }
+
+    #layout-app .ds-navbar-menu {
+        padding: 12px 14px 14px;
+    }
+
+    #layout-app .ds-navbar-menu-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        color: #6f6f6f;
+    }
+
+    #layout-app .ds-navbar-menu-toolbar a {
+        color: #6b6b6b;
+        cursor: pointer;
+    }
+
+    #layout-app .ds-navbar-menu-toolbar a:hover {
+        color: #242323;
+        text-decoration: underline;
+    }
+
+    #layout-app .ds-navbar-menu-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    #layout-app .ds-navbar-menu-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #d9d9d9;
+        border-radius: 7px;
+        padding: 5px 10px;
+        background: #fff;
+        font-size: 13px;
+        color: #3d3d3d;
+        cursor: pointer;
+        margin: 0;
+        user-select: none;
+    }
+
+    #layout-app .ds-navbar-menu-item:hover {
+        border-color: #c4c4c4;
+    }
+
+    #layout-app .ds-navbar-menu-item.checked {
+        border-color: #555555;
+        background: #f2f2f2;
+        font-weight: 600;
+    }
+
+    #layout-app .ds-navbar-menu-item input {
+        margin: 0;
+    }
+
+    #layout-app .ds-navbar-menu-item .ds-menu-cd {
+        font-size: 11px;
+        color: #8a8a8a;
+        font-weight: 400;
+    }
+
+    #layout-app .ds-navbar-menu-empty {
+        font-size: 12.5px;
+        color: #8a8a8a;
+    }
 </style>
 <script th:fragment="script">
         $( document ).ready(function() {
@@ -191,6 +260,9 @@
         // 프로필 이미지 링크: /{applicationId}/image/{storageType}/#{userId} (filename 자리는 항상 로그인한 사용자ID)
         const PROFILE_USER_ID_EXPRESSION = '#{userId}';
         let PROFILE_IMG = '';
+        // 상단 네비바에 보여줄 상위 메뉴 menuCd. 메뉴 목록과 레이아웃 중 어느 쪽이 먼저 와도 선택이 맞도록 따로 둔다
+        let NAVBAR_MENU_CDS = [];
+        let ROOT_MENUS = null;
 
         function init() {
             $("#useLogo").on('change', toggleLogoDetail);
@@ -200,7 +272,73 @@
             const appLoginPath = `/${encodeURIComponent(APPLICATION_ID)}/login`;
             $("#appLoginLink").attr('href', appLoginPath).text(appLoginPath);
             getStorageTypeList();
+            getRootMenuList();
             getList();
+        }
+
+        // 상위(root) 메뉴만 고를 수 있다: 메뉴 트리의 맨 윗단
+        function getRootMenuList() {
+            httpClient.get(`/${APPLICATION_ID}/console/api/menu/tree`, {},
+                function(response){
+                    ROOT_MENUS = (response || []).map(menu => ({ menuCd: menu.menuCd, menuNm: menu.menuNm }));
+                    renderNavbarMenus();
+                },
+                function(error){
+                    App.toast.fromError(error);
+                }
+            );
+        }
+
+        function renderNavbarMenus() {
+            const $list = $("#navbarMenuList").empty();
+            if(ROOT_MENUS === null) {
+                $list.append($('<span class="ds-navbar-menu-empty"></span>').text('메뉴를 불러오는 중입니다.'));
+                return;
+            }
+            if(ROOT_MENUS.length === 0) {
+                $list.append($('<span class="ds-navbar-menu-empty"></span>').text('상위 메뉴가 없습니다. Menu 화면에서 먼저 메뉴를 만들어 주세요.'));
+                updateNavbarMenuCount();
+                return;
+            }
+
+            const selected = new Set(NAVBAR_MENU_CDS);
+            ROOT_MENUS.forEach(function(menu) {
+                const checked = selected.has(menu.menuCd);
+                const $checkbox = $('<input type="checkbox">').val(menu.menuCd).prop('checked', checked);
+                const $item = $('<label class="ds-navbar-menu-item"></label>').toggleClass('checked', checked)
+                    .append($checkbox)
+                    .append($('<span></span>').text(menu.menuNm))
+                    .append($('<span class="ds-menu-cd"></span>').text(menu.menuCd));
+                $list.append($item);
+            });
+            updateNavbarMenuCount();
+        }
+
+        function onNavbarMenuChange(checkbox) {
+            $(checkbox).closest('.ds-navbar-menu-item').toggleClass('checked', checkbox.checked);
+            NAVBAR_MENU_CDS = selectedNavbarMenuCds();
+            updateNavbarMenuCount();
+        }
+
+        function checkAllNavbarMenus(checked) {
+            $("#navbarMenuList input[type=checkbox]").each(function() {
+                this.checked = checked;
+                $(this).closest('.ds-navbar-menu-item').toggleClass('checked', checked);
+            });
+            NAVBAR_MENU_CDS = selectedNavbarMenuCds();
+            updateNavbarMenuCount();
+        }
+
+        // 지금 있는 상위 메뉴 중 체크한 것만 (지워졌거나 하위로 옮겨진 메뉴는 저장할 때 빠진다)
+        function selectedNavbarMenuCds() {
+            if(ROOT_MENUS === null) return NAVBAR_MENU_CDS.slice();
+            return $("#navbarMenuList input[type=checkbox]:checked").map(function() { return this.value; }).get();
+        }
+
+        function updateNavbarMenuCount() {
+            const total = ROOT_MENUS ? ROOT_MENUS.length : 0;
+            const count = ROOT_MENUS ? selectedNavbarMenuCds().length : 0;
+            $("#navbarMenuCount").text(`${count} / ${total} 선택`);
         }
 
         // 사용 스위치가 켜졌을 때만 섹션의 세부 설정을 보여준다
@@ -350,7 +488,8 @@
                 faviconPath: $("#faviconPath").val(),
                 profileImg: PROFILE_IMG,
                 profileImgSize: ($("#profileImgSize").val() || '').trim(),
-                loginImgLogoLink: ($("#loginImgLogoLink").val() || '').trim()
+                loginImgLogoLink: ($("#loginImgLogoLink").val() || '').trim(),
+                navbarMenuCds: selectedNavbarMenuCds()
             }
         }
 
@@ -374,7 +513,21 @@
             setProfileImg(params.profileImg);
             $("#profileImgSize").val(params.profileImgSize == null ? '' : params.profileImgSize);
             $("#loginImgLogoLink").val(params.loginImgLogoLink || '');
+            NAVBAR_MENU_CDS = parseNavbarMenuCds(params.navbarMenuCds);
+            renderNavbarMenus();
           }
+
+        // 서버에는 JSON 배열 문자열로 저장된다
+        function parseNavbarMenuCds(value) {
+            if(isEmpty(value)) return [];
+            try {
+                const list = JSON.parse(value);
+                return Array.isArray(list) ? list.map(String) : [];
+            }
+            catch (e) {
+                return [];
+            }
+        }
     </script>
 <div id="layout-app" th:fragment="view">
     <div class="ds-detail-panel">
@@ -471,6 +624,20 @@
                         <label for="profileImgSize">프로필 이미지 크기 (px)</label>
                         <input type="number" class="form-control" id="profileImgSize" min="16" max="200" step="1" placeholder="비우면 기본 크기 (약 34px)" autocomplete="off">
                     </div>
+                </div>
+            </div>
+
+            <div class="ds-section">
+                <div class="ds-section-header">
+                    <i class="fas fa-bars"></i><span>상단 네비바 메뉴</span><span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">앱 화면 상단 바에 나열할 상위(root) 메뉴를 고릅니다. 사용자에게는 권한을 가진 메뉴만 보이며, 메뉴 순서는 Menu 화면의 순서를 따릅니다. 상단 바에서 메뉴를 누르면 사이드바의 메뉴 선택이 그 메뉴로 바뀌고 하위 메뉴가 나옵니다. 아무것도 고르지 않으면 상단 바에 메뉴가 나오지 않습니다.</span></span>
+                </div>
+                <div class="ds-navbar-menu">
+                    <div class="ds-navbar-menu-toolbar">
+                        <span id="navbarMenuCount"></span>
+                        <a onclick="checkAllNavbarMenus(true)">전체 선택</a>
+                        <a onclick="checkAllNavbarMenus(false)">전체 해제</a>
+                    </div>
+                    <div class="ds-navbar-menu-list" id="navbarMenuList" onchange="if(event.target.type === 'checkbox') onNavbarMenuChange(event.target)"></div>
                 </div>
             </div>
 
