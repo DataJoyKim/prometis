@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{brand/layout :: head('Prometis — 복잡한 업무 애플리케이션 개발, 더 쉽고 빠르게', 'Prometis는 업무 애플리케이션 개발에 필요한 화면, 워크플로우, REST API, 데이터 연결, 자동화, 대시보드와 운영 기능을 하나의 플랫폼으로 제공하는 Low-code Application Platform입니다.')}"></head>
+<head th:replace="~{brand/layout :: head('Prometis — 복잡한 업무 애플리케이션 개발, 더 쉽고 빠르게', 'Prometis는 업무 애플리케이션 개발에 필요한 화면, 워크플로우, REST API, 데이터 연결, 자동화와 공통 운영 기능을 하나의 플랫폼으로 제공하는 Low-code Application Platform입니다.')}"></head>
 <body>
 <header th:replace="~{brand/layout :: header('home')}"></header>
 
@@ -152,52 +152,191 @@
         </div>
     </section>
 
-    <!-- Problem -->
-    <section class="section">
+    <!-- Problem: def/BRAND_SITE_GUIDE.md 7.1. 번호는 Solution(7.2)과 1:1로 이어진다 -->
+    <section class="section" id="problem">
         <div class="container">
             <div class="section-head reveal">
                 <span class="eyebrow">Problem</span>
-                <h2>업무 애플리케이션은<br>화면만으로 완성되지 않습니다</h2>
-                <p>화면을 만들고, 데이터를 연결하고, 업무 로직을 구현하고, 시스템을 연동하고, 권한과 운영 환경까지 관리해야 합니다. 많은 시간이 매번 반복되는 기반 작업에 들어갑니다.</p>
+                <h2>애플리케이션 개발은 왜 여전히<br>복잡하고 반복적일까요?</h2>
+                <p>업무 애플리케이션을 개발하는 과정에는 핵심 업무 기능 외에도 수많은 반복 작업이 존재합니다. 화면을 구성하고, 데이터를 연결하고, 업무 처리 흐름을 구현하고, 외부 시스템과 연계하고, 인증과 권한을 관리하는 일까지. 비슷한 작업을 애플리케이션마다 반복하면서 개발 시간과 유지보수 비용이 늘어납니다.</p>
             </div>
-            <div class="compare reveal">
-                <div class="col">
-                    <h3><span class="tag">지금까지</span> 매번 처음부터</h3>
+            <div class="grid grid-3 problem-grid reveal">
+                <div class="card problem" id="problem-1">
+                    <span class="pnum">Problem 01</span>
+                    <span class="plabel">반복되는 개발 작업</span>
+                    <h3>비슷한 기능을 매번 처음부터 개발해야 합니다.</h3>
                     <ul>
-                        <li>애플리케이션마다 인증, 권한, 로그 같은 기반 기능을 다시 구현합니다.</li>
-                        <li>화면을 만드는 도구만으로는 데이터와 업무 로직, API, 자동화까지 다루기 어렵습니다.</li>
-                        <li>비슷한 조회 · 저장 · 연동 코드를 업무마다 새로 작성합니다.</li>
-                        <li>만든 뒤의 접근 제어와 문제 추적, 환경 간 이전이 또 다른 부담이 됩니다.</li>
+                        <li>CRUD, 검색, 데이터 관리, 권한 관리처럼 여러 애플리케이션에 공통으로 필요한 기능을 반복해서 구현합니다.</li>
+                        <li>애플리케이션마다 유사한 기능을 따로 개발하면서 개발 리소스가 낭비됩니다.</li>
+                        <li>핵심 업무 기능보다 반복적인 기반 기능 구현에 많은 시간을 씁니다.</li>
                     </ul>
                 </div>
-                <div class="col after">
-                    <h3><span class="tag tag-ember">Prometis</span> 하나의 플랫폼에서</h3>
+                <div class="card problem" id="problem-2">
+                    <span class="pnum">Problem 02</span>
+                    <span class="plabel">복잡해지는 시스템 구조</span>
+                    <h3>애플리케이션이 늘어날수록 관리해야 할 코드와 구조도 늘어납니다.</h3>
                     <ul>
-                        <li>인증 · 접근 제어와 실행 로그를 플랫폼 기반 기능으로 제공합니다.</li>
-                        <li>화면, 데이터, 워크플로우, API, 스케줄러를 연결해 애플리케이션을 구성합니다.</li>
-                        <li>한 번 만든 워크플로우를 화면과 API, 예약 작업에서 다시 씁니다.</li>
-                        <li>기본 구성으로 어려운 부분은 코드와 플러그인으로 확장합니다.</li>
+                        <li>애플리케이션마다 개발 방식과 코드 구조가 달라집니다.</li>
+                        <li>공통 기능도 각 애플리케이션에서 개별적으로 관리해야 합니다.</li>
+                        <li>기능 변경이나 장애가 생기면 각각의 구조를 파악하고 수정해야 해 유지보수 부담이 커집니다.</li>
+                    </ul>
+                </div>
+                <div class="card problem" id="problem-3">
+                    <span class="pnum">Problem 03</span>
+                    <span class="plabel">어려운 시스템 간 연계</span>
+                    <h3>서로 다른 시스템과 서비스를 연결하는 일은 여전히 복잡합니다.</h3>
+                    <ul>
+                        <li>API 호출, 데이터 변환, 인증, 예외 처리 등 연계에 필요한 작업을 직접 구현해야 합니다.</li>
+                        <li>여러 시스템 사이에서 데이터를 전달하고 처리하는 흐름을 관리하기 어렵습니다.</li>
+                        <li>연계 대상이 늘어날수록 개발과 유지보수의 복잡성이 커집니다.</li>
+                    </ul>
+                </div>
+                <div class="card problem" id="problem-4">
+                    <span class="pnum">Problem 04</span>
+                    <span class="plabel">반복적인 업무 처리</span>
+                    <h3>반복적인 업무도 자동화하려면 별도의 개발이 필요합니다.</h3>
+                    <ul>
+                        <li>정기적인 데이터 처리와 작업 실행을 위해 별도의 배치 프로그램을 개발해야 합니다.</li>
+                        <li>여러 단계로 이루어진 업무 처리 과정을 코드로 구현해야 합니다.</li>
+                        <li>업무 프로세스가 바뀔 때마다 개발자의 수정 작업이 생깁니다.</li>
+                    </ul>
+                </div>
+                <div class="card problem" id="problem-5">
+                    <span class="pnum">Problem 05</span>
+                    <span class="plabel">개별적으로 구축해야 하는 공통 환경</span>
+                    <h3>애플리케이션마다 필요한 기반 기능을 따로 구축해야 합니다.</h3>
+                    <ul>
+                        <li>인증, 접근 제어, 데이터 연결, 로깅 같은 공통 기능을 애플리케이션마다 구현해야 합니다.</li>
+                        <li>구현 방식이 제각각이라 일관된 관리 체계를 유지하기 어렵습니다.</li>
+                        <li>개발 환경과 운영 환경을 따로 구성하고 관리하는 부담이 생깁니다.</li>
+                    </ul>
+                </div>
+                <div class="card problem" id="problem-6">
+                    <span class="pnum">Problem 06</span>
+                    <span class="plabel">변화에 대응하기 어려운 개발 환경</span>
+                    <h3>작은 업무 변경에도 개발 작업이 반복됩니다.</h3>
+                    <ul>
+                        <li>업무 정책이나 요구사항이 바뀌면 소스코드를 수정하고 배포해야 하는 경우가 많습니다.</li>
+                        <li>새 기능을 추가하려면 기존 애플리케이션의 구조와 구현 방식부터 파악해야 합니다.</li>
+                        <li>업무 변화에 유연하게 대응하기 어렵고, 새 요구사항을 반영하는 데 시간이 걸립니다.</li>
                     </ul>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Solution -->
-    <section class="section section-dark">
+    <!-- Solution: def/BRAND_SITE_GUIDE.md 7.2. 각 항목은 같은 번호의 Problem을 해결한다 (7.3) -->
+    <section class="section section-dark" id="solution">
         <div class="container">
             <div class="section-head reveal">
                 <span class="eyebrow">Solution</span>
-                <h2>개발과 운영을 위한<br>통합 플랫폼</h2>
-                <p>Prometis는 업무 애플리케이션 개발에 필요한 기능과 기반을 하나의 플랫폼으로 연결합니다.</p>
+                <h2>개발의 복잡성을 줄이고<br>생산성을 높이는 하나의 플랫폼</h2>
+                <p>Prometis는 업무 애플리케이션 개발에 필요한 기능과 실행 환경을 하나의 플랫폼으로 제공합니다. 반복적인 개발 작업을 줄이고, 화면부터 데이터, 업무 처리 흐름, 시스템 연계와 자동화까지 유연하게 구성할 수 있도록 돕습니다.</p>
             </div>
-            <div class="diff-list reveal">
-                <div class="diff-item"><span class="num">01</span><h3>단순화합니다</h3><p>반복적이고 복잡한 개발 과정을 콘솔에서의 구성으로 바꿉니다. 정의한 내용은 런타임이 해석해 실제 화면과 API로 실행합니다.</p></div>
-                <div class="diff-item"><span class="num">02</span><h3>연결합니다</h3><p>화면, 데이터, 업무 로직, API와 자동화가 워크플로우를 중심으로 하나의 흐름이 됩니다.</p></div>
-                <div class="diff-item"><span class="num">03</span><h3>재사용합니다</h3><p>워크플로우, 쿼리, 코드, 데이터 소스를 이름으로 등록해 여러 화면과 워크플로우에서 함께 씁니다.</p></div>
-                <div class="diff-item"><span class="num">04</span><h3>확장합니다</h3><p>구성만으로 해결하기 어려운 요구사항은 JavaScript 코드와 플러그인으로 보완합니다.</p></div>
-                <div class="diff-item"><span class="num">05</span><h3>운영까지 고려합니다</h3><p>인증과 접근 제어, 실행 로그와 모니터링, 정의의 버전 관리와 배포를 같은 기반에서 다룹니다.</p></div>
+            <div class="diff-list solution-list reveal">
+                <div class="diff-item">
+                    <span class="num">01</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-1">반복되는 개발 작업</a>
+                        <h3>반복적인 개발 작업의 표준화와 자동화</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">필요한 기능을 더 쉽고 빠르게 구성합니다.</p>
+                        <ul>
+                            <li>UI Builder로 업무 화면을 시각적으로 구성합니다.</li>
+                            <li>공통 컴포넌트와 데이터 관리 기능을 재사용합니다.</li>
+                            <li>반복적으로 필요한 개발 작업을 플랫폼의 기능으로 대체합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 반복적인 개발 시간 단축과 핵심 업무 집중</p>
+                        <div class="sol-features"><a class="tag" href="/brand/features#ui-builder">UI Builder</a></div>
+                    </div>
+                </div>
+                <div class="diff-item">
+                    <span class="num">02</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-2">복잡해지는 시스템 구조</a>
+                        <h3>일관된 개발 구조와 공통 기능</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">애플리케이션마다 달랐던 개발 방식을 하나로 통합합니다.</p>
+                        <ul>
+                            <li>표준화된 개발 환경과 구성 방식을 제공합니다.</li>
+                            <li>공통 기능과 모듈을 여러 애플리케이션에서 재사용합니다.</li>
+                            <li>공통 기능을 플랫폼 차원에서 일관되게 개선하고 관리합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 유지보수 부담 감소와 개발 표준화</p>
+                    </div>
+                </div>
+                <div class="diff-item">
+                    <span class="num">03</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-3">어려운 시스템 간 연계</a>
+                        <h3>유연한 시스템 연계</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">다양한 시스템과 서비스를 손쉽게 연결합니다.</p>
+                        <ul>
+                            <li>REST API로 업무 기능을 외부 시스템에 제공합니다.</li>
+                            <li>DataSource로 데이터베이스와 외부 데이터 소스를 연결합니다.</li>
+                            <li>Workflow Builder로 시스템 간 데이터 전달과 처리 흐름을 구성합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 시스템 통합 개발의 복잡성 감소</p>
+                        <div class="sol-features"><a class="tag" href="/brand/features#rest-api">REST API</a><a class="tag" href="/brand/features#datasource">DataSource</a><a class="tag" href="/brand/features#workflow">Workflow Builder</a></div>
+                    </div>
+                </div>
+                <div class="diff-item">
+                    <span class="num">04</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-4">반복적인 업무 처리</a>
+                        <h3>Workflow 기반 업무 자동화</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">복잡한 업무 처리 과정을 시각적으로 구성합니다.</p>
+                        <ul>
+                            <li>Workflow Builder로 업무 처리 단계와 실행 흐름을 구성합니다.</li>
+                            <li>조건 분기, 데이터 처리, 외부 서비스 호출 등을 연결합니다.</li>
+                            <li>Scheduler로 정기적이고 반복적인 작업을 자동 실행합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 반복 업무 자동화와 업무 처리 효율 향상</p>
+                        <div class="sol-features"><a class="tag" href="/brand/features#workflow">Workflow Builder</a><a class="tag" href="/brand/features#scheduler">Scheduler</a></div>
+                    </div>
+                </div>
+                <div class="diff-item">
+                    <span class="num">05</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-5">개별적으로 구축해야 하는 공통 환경</a>
+                        <h3>통합된 공통 서비스 환경</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">애플리케이션 개발과 운영에 필요한 기반 기능을 제공합니다.</p>
+                        <ul>
+                            <li>Authentication &amp; Authorization으로 사용자 인증과 접근 제어를 관리합니다.</li>
+                            <li>공통 데이터 연결과 서비스 연계 환경을 제공합니다.</li>
+                            <li>Logging &amp; Monitoring으로 애플리케이션 실행 정보와 운영 상태를 확인합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 공통 기능의 중복 구현 방지와 운영 관리 일관성 확보</p>
+                        <div class="sol-features"><a class="tag" href="/brand/features#auth">Authentication &amp; Authorization</a><a class="tag" href="/brand/features#logging">Logging &amp; Monitoring</a></div>
+                    </div>
+                </div>
+                <div class="diff-item">
+                    <span class="num">06</span>
+                    <div class="sol-head">
+                        <a class="sol-problem" href="#problem-6">변화에 대응하기 어려운 개발 환경</a>
+                        <h3>유연한 구성과 확장</h3>
+                    </div>
+                    <div class="sol-body">
+                        <p class="sol-lead">변화하는 요구사항에 빠르게 대응할 수 있습니다.</p>
+                        <ul>
+                            <li>화면과 업무 처리 흐름을 유연하게 구성하고 변경합니다.</li>
+                            <li>Plugin으로 기본 제공 기능을 확장합니다.</li>
+                            <li>공통 기능과 구성 요소를 재사용해 새로운 업무 애플리케이션을 개발합니다.</li>
+                        </ul>
+                        <p class="sol-value"><b>핵심 가치</b> 변화 대응력 향상과 애플리케이션 확장성 확보</p>
+                        <div class="sol-features"><a class="tag" href="/brand/features#plugin">Plugin</a></div>
+                    </div>
+                </div>
             </div>
+            <p class="sol-closing reveal">반복적인 작업에 쓰던 시간을 줄이고, 핵심 업무와 문제 해결에 집중하세요.</p>
         </div>
     </section>
 

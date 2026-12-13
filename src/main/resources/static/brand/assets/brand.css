@@ -367,6 +367,31 @@ a.card:hover { border-color: var(--line-2); transform: translateY(-2px); box-sha
 .diff-item h3 { font-size: 20px; }
 .diff-item p { color: var(--dark-muted); font-size: 15.5px; }
 @media (max-width: 760px) { .diff-item { grid-template-columns: 40px 1fr; gap: 6px 12px; } .diff-item p { grid-column: 2; } }
+/* Home Problem ↔ Solution: 같은 번호끼리 이어진다 (def/BRAND_SITE_GUIDE.md 7.3) */
+.problem-grid .problem { display: flex; flex-direction: column; scroll-margin-top: 96px; }
+.problem .pnum { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+.problem .plabel { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ember); }
+.problem h3 { margin-top: 6px; font-size: 18px; line-height: 1.45; word-break: keep-all; }
+.problem ul { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.problem li { position: relative; padding-left: 18px; font-size: 14.5px; color: var(--muted); }
+.problem li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 8px; height: 2px; background: var(--faint); border-radius: 2px; }
+
+.solution-list .diff-item { padding: 36px 0; }
+.sol-problem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dark-muted); }
+.sol-problem::before { content: "Problem"; font-family: var(--mono); font-size: 11.5px; padding: 2px 7px; border: 1px solid var(--dark-line); border-radius: 5px; }
+.sol-problem:hover { color: #fff; }
+.sol-head h3 { margin-top: 10px; word-break: keep-all; }
+.solution-list .sol-lead { color: #fff; font-size: 17px; font-weight: 600; }
+.sol-body ul { margin-top: 14px; display: grid; gap: 8px; }
+.sol-body li { position: relative; padding-left: 18px; font-size: 15px; color: var(--dark-muted); }
+.sol-body li::before { content: ""; position: absolute; left: 3px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--ember); }
+.solution-list .sol-value { margin-top: 18px; font-size: 14.5px; color: var(--dark-text); }
+.sol-value b { margin-right: 10px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--ember); }
+.sol-features { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.section-dark .sol-features .tag { background: transparent; border: 1px solid var(--dark-line); color: var(--dark-text); }
+.section-dark .sol-features .tag:hover { border-color: var(--dark-muted); color: #fff; }
+.sol-closing { margin-top: 48px; font-size: 18px; font-weight: 600; color: #fff; }
+@media (max-width: 760px) { .solution-list .diff-item .sol-body { grid-column: 2; } }
 
 .deploy-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .deploy-flow .arch-box { position: relative; }
