@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
         <link rel="stylesheet" href="/dist/css/adminlte.min.css">
         <link rel="stylesheet" href="/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+        <link rel="stylesheet" href="/core/css/app-switcher.css">
         <style>
             /* 레이아웃의 프로필 이미지 크기(--profile-img-size). 정사각형으로 맞춰 원형이 찌그러지지 않게 한다 */
             #profile .user-panel img.profile-img-sized {
@@ -29,8 +30,12 @@
                 position: relative;
                 white-space: nowrap;
             }
+            /* 선택된 상위 메뉴: 파랑 대신 진한 회색 글자 + 회색 그라데이션 밑줄 */
+            .root-menu-nav > .nav-item > .nav-link:hover {
+                color: #3a3939;
+            }
             .root-menu-nav > .nav-item > .nav-link.active {
-                color: #007bff;
+                color: #242323;
                 font-weight: 600;
             }
             .root-menu-more .dropdown-menu {
@@ -45,7 +50,14 @@
                 bottom: 0;
                 height: 2px;
                 border-radius: 2px;
-                background: #007bff;
+                background: linear-gradient(90deg, #555555, #9a9a9a);
+            }
+            /* 더보기 드롭다운에서 선택된 항목도 파란 배경 대신 옅은 회색 */
+            .root-menu-more .dropdown-item.active,
+            .root-menu-more .dropdown-item:active {
+                background: #f2f2f2;
+                color: #242323;
+                font-weight: 600;
             }
             /* 사이드바를 접으면 폭(약 58px)보다 큰 이미지가 잘리므로 AdminLTE 기본 크기로 줄인다. 마우스를 올려 펼치면 다시 커진다 */
             .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) #profile .user-panel img.profile-img-sized {
@@ -68,6 +80,26 @@
                 <!-- 좁은 화면(md 미만)에서는 숨긴다. 사이드바의 상위 메뉴 선택 상자로 고른다 -->
                 <ul class="navbar-nav root-menu-nav d-none d-md-flex" id="rootMenuNav" aria-label="상위 메뉴"></ul>
                 <ul class="navbar-nav ml-auto">
+                    <!-- 애플리케이션 전환 (구글 앱 런처 형태, core/AppSwitcher.js). 안쪽 링크에 nav-link / dropdown-item 클래스를 쓰지 않는다 (AdminLTE iframe 모드가 탭으로 연다) -->
+                    <li class="nav-item dropdown app-switcher">
+                        <a class="nav-link" href="#" data-toggle="dropdown" role="button" title="애플리케이션 목록" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-th"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right app-switcher-menu">
+                            <div class="app-switcher-title">애플리케이션</div>
+                            <div class="app-switcher-body">
+                                <div class="app-switcher-message">불러오는 중...</div>
+                            </div>
+                            <div class="app-switcher-footer">
+                                <a class="app-switcher-footer-link app-switcher-manage" href="/applications/manage" style="display: none;">
+                                    <i class="fas fa-cog"></i> 애플리케이션 관리
+                                </a>
+                                <a class="app-switcher-footer-link" href="/applications">
+                                    <i class="fas fa-list"></i> 전체 목록
+                                </a>
+                            </div>
+                        </div>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#" onclick="logout(null, `/${APPLICATION_ID}/login`); return false;" role="button" title="로그아웃">
                             <i class="fas fa-sign-out-alt"></i>
@@ -158,6 +190,7 @@
         <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script src="/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
         <script src="/dist/js/adminlte.js?v=2"></script>
+        <script src="/core/AppSwitcher.js"></script>
         <script>
             $( document ).ready(function() {
                 console.log('version.0.0.1');

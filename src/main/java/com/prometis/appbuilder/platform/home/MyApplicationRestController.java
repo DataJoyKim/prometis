@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,6 +31,38 @@ public class MyApplicationRestController {
     private ApplicationManageService applicationManageService;
     @Autowired
     private AuthenticationService authenticationService;
+    @Autowired
+    private HomeService homeService;
+
+    /**
+     * 로그인한 사용자가 가입된(AppUser) 사용 중인 애플리케이션 목록. /applications 화면과 같은 목록이며,
+     * 애플리케이션 콘솔 상단의 애플리케이션 전환 드롭다운이 쓴다. 애플리케이션 관리자가 아니어도 쓸 수 있다.
+     */
+    @GetMapping("/joined")
+    public ResponseEntity<?> getJoinedList(HttpServletRequest httpRequest) {
+        AuthenticatedUser user;
+        try {
+            user = authenticationService.authentication(TokenCookie.resolveAccessToken(httpRequest));
+        }
+        catch (SecurityBusinessException e) {
+            return message(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
+        }
+
+        List<Map<String, Object>> applications = homeService.getJoinedApplications(user.getUserId()).stream()
+                .map(application -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("applicationId", application.getApplicationId());
+                    row.put("name", application.getName());
+                    row.put("description", application.getDescription());
+                    return row;
+                })
+                .toList();
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("applications", applications);
+        body.put("canManageApplications", applicationManageService.canCreateApplication(user.getUserId()));
+        return new ResponseEntity<>(body, HttpStatus.OK);
+    }
 
     @GetMapping("")
     public ResponseEntity<?> getList(HttpServletRequest httpRequest) {
