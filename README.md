@@ -71,7 +71,7 @@ gradlew.bat bootRun --args="--spring.profiles.active=dev"
 
 - 접속: http://localhost:8080
 - H2 콘솔: http://localhost:8080/h2-console
-- 최초 기동 시 플랫폼 관리자 계정이 생성됩니다 (`platform.sysadmin` 설정, 기본 `sysadmin` / `sysadmin1!`). 운영에서는 반드시 비밀번호를 바꾸세요.
+- 최초 기동 시 플랫폼 관리자 계정이 생성됩니다 (`dev` 프로필 기준 `sysadmin` / `sysadmin1!`). `dev` 프로필에는 로컬 전용 JWT·배포 토큰 키가 들어 있고, 기본(운영) 프로필에는 키 기본값이 없어 아래 환경변수가 필요합니다.
 
 ### 기본 프로필 (MariaDB)
 기본 설정은 MariaDB 메타데이터 DB(`app-builder-metadatadb:3306/metadatadb`)에 연결하며 아래 환경변수가 필요합니다.
@@ -80,7 +80,9 @@ gradlew.bat bootRun --args="--spring.profiles.active=dev"
 |----------|------|
 | `DB_USERNAME`, `DB_PASSWORD` | 메타데이터 DB 계정 |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | 가입 인증코드·초대 메일 발송 (`spring.mail.host`가 없으면 로그로 대체) |
-| `DEPLOY_TOKEN_SECRET_KEY` | GitHub 토큰 암호화 키 (운영 필수, 변경 시 저장된 토큰 재입력 필요) |
+| `JWT_SECRET_KEY` | 로그인 토큰(JWT) 서명 키. base64, 디코딩해서 32바이트 이상 (예: `openssl rand -base64 48`). **필수, 없으면 기동 실패.** 변경 시 전원 재로그인 |
+| `DEPLOY_TOKEN_SECRET_KEY` | GitHub 토큰 암호화 키. **필수, 없으면 기동 실패.** 변경 시 저장된 토큰 재입력 필요 |
+| `SYSADMIN_INITIAL_PASSWORD` | 플랫폼 관리자 계정이 아직 없을 때 만들 초기 비밀번호. 계정이 이미 있으면 쓰이지 않음 |
 
 ### 주요 설정 (`application.yml`의 `platform.*`)
 

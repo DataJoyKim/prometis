@@ -16,3 +16,12 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
+
+# 운영 설정에는 기본값이 없는 키와 초기 비밀번호 (테스트 전용 값)
+platform:
+  security:
+    token-jwt-secret-key: dGVzdC1vbmx5LWp3dC1zZWNyZXQta2V5LWZvci1wcm9tZXRpcy10ZXN0cw==
+  sysadmin:
+    initial-password: test-sysadmin-password
+  deploy:
+    token-secret-key: test-deploy-token-secret

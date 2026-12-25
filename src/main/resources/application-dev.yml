@@ -28,3 +28,13 @@ spring:
     root-path: C:/prometis
   view:
     root-path: C:/prometis
+
+# 로컬 개발 전용 키와 초기 비밀번호. 운영(기본 프로필)에는 기본값이 없어 환경변수로 넣어야 한다.
+# 예전 코드의 기본값과 같은 값이라 로컬에 이미 저장된 로그인 토큰/저장소 토큰을 그대로 쓸 수 있다. 운영에서 이 값을 쓰면 안 된다.
+platform:
+  security:
+    token-jwt-secret-key: mySuperSecureJwtSecretKeyThatIsAtLeast32Bytes
+  sysadmin:
+    initial-password: sysadmin1!
+  deploy:
+    token-secret-key: app-builder-deploy-dev-secret

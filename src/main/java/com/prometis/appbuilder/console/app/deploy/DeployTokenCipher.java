@@ -23,7 +23,6 @@ public class DeployTokenCipher {
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     private static final int IV_LENGTH = 12;
     private static final int TAG_BITS = 128;
-    private static final String DEV_SECRET_KEY = "app-builder-deploy-dev-secret";
 
     private final SecretKeySpec key;
     private final SecureRandom random = new SecureRandom();
@@ -31,8 +30,8 @@ public class DeployTokenCipher {
     public DeployTokenCipher(DeployProperties properties) {
         String secret = properties.tokenSecretKey();
         if(secret == null || secret.isBlank()) {
-            log.warn("platform.deploy.token-secret-key 가 없어 개발용 키로 저장소 토큰을 암호화합니다. 운영에서는 반드시 설정하세요.");
-            secret = DEV_SECRET_KEY;
+            throw new IllegalStateException("platform.deploy.token-secret-key 가 없습니다. DEPLOY_TOKEN_SECRET_KEY 환경변수를 설정해주세요. "
+                    + "이미 저장된 저장소 토큰을 계속 쓰려면 그 토큰을 암호화할 때 쓴 키와 같은 값이어야 합니다.");
         }
 
         try {
