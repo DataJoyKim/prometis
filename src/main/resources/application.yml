@@ -149,8 +149,8 @@ platform:
     # 초대 메일 링크의 앞부분 (예: https://builder.example.com). 비어 있으면 초대한 요청의 주소를 쓴다 (프록시 뒤라면 설정)
     public-base-url: ""
 
-  # AI 개발 지원 MCP 서버 (/mcp). 고객 PC 의 Claude Code 가 애플리케이션 콘솔 Setting > AI 연결에서 발급한 토큰으로 붙는다.
-  # 모든 도구는 읽기 전용이다. 애플리케이션별 허용(베타)은 플랫폼 콘솔에서 한다
+  # AI 개발 지원 MCP 서버 (/mcp). 고객 PC 의 Claude Code 가 애플리케이션 콘솔 MCP 화면에서 발급한 토큰으로 붙는다.
+  # 모든 도구는 읽기 전용이다. 애플리케이션별 사용 여부는 그 애플리케이션 관리자가 MCP 화면에서 켜고 끈다 (기본 꺼짐)
   mcp:
     # 요청 본문 최대 크기(바이트)
     max-request-bytes: 2097152

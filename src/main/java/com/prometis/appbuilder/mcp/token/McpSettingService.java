@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * 애플리케이션별 AI 연결 설정. 베타 허용(enabled)은 플랫폼 관리자, 스키마 조회 허용(schemaEnabled)은 애플리케이션 관리자가 바꾼다.
+ * 애플리케이션별 MCP 설정. 사용 여부(enabled, 기본 꺼짐)와 스키마 조회 허용(schemaEnabled)을 애플리케이션 관리자가 바꾼다.
  */
 @Service
 @RequiredArgsConstructor
@@ -37,27 +37,6 @@ public class McpSettingService {
         McpApplicationSetting setting = load(applicationId);
         setting.changeSchemaEnabled(schemaEnabled);
         return settingRepository.save(setting);
-    }
-
-    /**
-     * 플랫폼 콘솔: 애플리케이션마다 베타 허용 여부.
-     */
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> applications() {
-        Set<String> enabled = new HashSet<>();
-        settingRepository.findByEnabledTrue().forEach(setting -> enabled.add(setting.getApplicationId()));
-
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for(Application application : applicationRepository.findAll()) {
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("applicationId", application.getApplicationId());
-            row.put("name", application.getName());
-            row.put("status", application.getStatus());
-            row.put("enabled", enabled.contains(application.getApplicationId()));
-            rows.add(row);
-        }
-        rows.sort(Comparator.comparing(row -> String.valueOf(row.get("applicationId"))));
-        return rows;
     }
 
     private McpApplicationSetting load(String applicationId) {

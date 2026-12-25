@@ -18,10 +18,11 @@
     }
     #mcp-app .mc-hero h2 { margin: 0 0 3px; font-size: 17px; font-weight: 700; }
     #mcp-app .mc-hero p { margin: 0; font-size: 12.5px; color: #6f6f6f; }
-    #mcp-app .mc-beta {
-        display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px;
-        background: #fdeee6; color: #b3471f; font-size: 11px; font-weight: 600; vertical-align: 2px;
-    }
+    #mcp-app .mc-hero-text { flex: 1 1 auto; }
+    #mcp-app .mc-hero-switch { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    #mcp-app .mc-state { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; vertical-align: 2px; }
+    #mcp-app .mc-state.on { background: #eef7ef; color: #2f6b3a; }
+    #mcp-app .mc-state.off { background: #f2f2f2; color: #6b6b6b; }
     #mcp-app .mc-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     @media (max-width: 1100px) { #mcp-app .mc-grid { grid-template-columns: 1fr; } }
     #mcp-app .mc-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
@@ -65,15 +66,22 @@
 <div id="mcp-app" th:fragment="view">
     <div class="mc-hero">
         <div class="mc-hero-icon"><i class="fas fa-robot"></i></div>
-        <div>
-            <h2>AI 연결 <span class="mc-beta">베타</span></h2>
+        <div class="mc-hero-text">
+            <h2>MCP <span id="mcpState" class="mc-state off">꺼짐</span></h2>
             <p>Claude Code 같은 AI 도구가 이 애플리케이션의 정의를 읽고, DSL 저장소에서 화면과 워크플로우를 만들 수 있게 연결합니다.
-                AI 는 읽기와 검증만 하며 아무것도 저장하거나 실행하지 않습니다. 반영은 저장소에 커밋한 뒤 Deploy &gt; Deploy 에서 합니다.</p>
+                AI 는 읽기와 검증만 하며 아무것도 저장하지 않고 저장된 워크플로우를 실행하지 않습니다. 반영은 저장소에 커밋한 뒤 Deploy &gt; Deploy 에서 합니다.</p>
+        </div>
+        <div class="mc-hero-switch">
+            <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="mcpEnabled" disabled>
+                <label class="custom-control-label" for="mcpEnabled">MCP 사용</label>
+            </div>
+            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">켜면 이 화면에서 토큰을 발급해 AI 도구를 연결할 수 있습니다. 끄면 이미 발급한 토큰도 바로 멈춥니다(토큰은 남아 있어 다시 켜면 유효 기간 안의 토큰은 다시 쓸 수 있습니다). 애플리케이션 관리자만 바꿀 수 있습니다.</span></span>
         </div>
     </div>
 
     <div id="mcpDisabledNotice" class="mc-notice" style="display:none">
-        <i class="fas fa-lock mr-1"></i> 이 애플리케이션은 아직 AI 연결이 허용되지 않았습니다. 베타 기간에는 플랫폼 관리자가 애플리케이션별로 허용합니다.
+        <i class="fas fa-power-off mr-1"></i> MCP 가 꺼져 있습니다. 위쪽의 <b>MCP 사용</b> 스위치를 켜면 토큰을 발급해 AI 도구를 연결할 수 있습니다.
     </div>
 
     <div class="mc-grid">
@@ -123,7 +131,7 @@
                             <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">작성 가이드, 노드·컴포넌트 설명, 예시, 이 애플리케이션의 메타데이터(DSL), 데이터소스 이름, 권한 코드, 테이블 스키마를 읽습니다.</span></span>
                         </label>
                         <label><input type="checkbox" name="mcpScope" value="validate" checked> 검증
-                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">작성한 DSL 을 검사하고 반영하면 무엇이 바뀌는지 미리 봅니다. 저장하지 않습니다.</span></span>
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">작성한 DSL 을 검사하고, 반영하면 무엇이 바뀌는지 미리 봅니다. 워크플로우를 가짜 결과(mock)로 시뮬레이션하고, 화면을 일회용 주소로 미리 봅니다. 저장하지 않고 업무 DB·외부 시스템을 부르지 않습니다.</span></span>
                         </label>
                     </div>
                 </form>
@@ -207,6 +215,9 @@
             e.preventDefault();
             issueToken();
         });
+        $('#mcpEnabled').on('change', function() {
+            changeEnabled($(this).is(':checked'));
+        });
         $('#mcpSchemaEnabled').on('change', function() {
             changeSchema($(this).is(':checked'));
         });
@@ -231,15 +242,15 @@
         httpClient.get(`${MCP_API}/setting`, {},
             function(response) {
                 MCP_SETTING = response;
-                $('#mcpDisabledNotice').toggle(!response.enabled);
-                $('#mcpIssueForm :input').prop('disabled', !response.enabled);
+                renderEnabled(!!response.enabled);
+                $('#mcpEnabled').prop('disabled', false);
                 $('#mcpSchemaEnabled').prop('checked', !!response.schemaEnabled);
                 $('#mcpEndpoint').text(response.endpoint);
                 $('#mcpCommand').text(connectCommand('<토큰>'));
                 $('#mcpTokenDays').val(String(response.tokenDefaultDays));
             },
             function(error) {
-                App.toast.fromError(error, 'AI 연결 설정을 읽지 못했습니다');
+                App.toast.fromError(error, 'MCP 설정을 읽지 못했습니다');
             }
         );
     }
@@ -331,6 +342,39 @@
             },
             function(error) {
                 App.toast.fromError(error, '토큰을 폐기하지 못했습니다');
+            }
+        );
+    }
+
+    function renderEnabled(enabled) {
+        $('#mcpEnabled').prop('checked', enabled);
+        $('#mcpState').toggleClass('on', enabled).toggleClass('off', !enabled).text(enabled ? '사용 중' : '꺼짐');
+        $('#mcpDisabledNotice').toggle(!enabled);
+        $('#mcpIssueForm :input').prop('disabled', !enabled);
+    }
+
+    async function changeEnabled(enabled) {
+        if(!enabled && !(await App.confirm({
+            title: 'MCP 끄기',
+            message: '이 애플리케이션의 MCP 를 끕니다. 이미 발급한 토큰으로 연결한 AI 도구도 바로 접속할 수 없게 됩니다.',
+            confirmText: '끄기',
+            danger: true
+        }))) {
+            $('#mcpEnabled').prop('checked', true);
+            return;
+        }
+
+        $('#mcpEnabled').prop('disabled', true);
+        httpClient.put(`${MCP_API}/setting/enabled`, {}, { enabled: enabled },
+            function(response) {
+                $('#mcpEnabled').prop('disabled', false);
+                renderEnabled(!!response.enabled);
+                App.toast.success(response.enabled ? 'MCP 를 켰습니다' : 'MCP 를 껐습니다');
+            },
+            function(error) {
+                $('#mcpEnabled').prop('disabled', false);
+                renderEnabled(!enabled);
+                App.toast.fromError(error, 'MCP 사용 설정을 바꾸지 못했습니다');
             }
         );
     }

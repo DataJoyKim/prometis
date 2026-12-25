@@ -35,7 +35,7 @@ import java.util.Map;
  * AI 개발 지원 MCP 서버 (Model Context Protocol, Streamable HTTP 의 상태 없는 JSON 응답 방식).
  *
  * POST /mcp 에 JSON-RPC 요청을 받아 JSON 으로 바로 답한다. 서버가 먼저 보내는 메시지가 없으므로 GET(SSE)은 405 다.
- * 인증은 콘솔 Setting > AI 연결에서 발급한 토큰(Authorization: Bearer pmcp_...)이고, 다루는 애플리케이션은 토큰이 정한다.
+ * 인증은 애플리케이션 콘솔 MCP 화면에서 발급한 토큰(Authorization: Bearer pmcp_...)이고, 다루는 애플리케이션은 토큰이 정한다.
  * 브라우저에서 부르는 클라이언트는 없으므로 Origin 헤더가 있는 요청은 막는다 (DNS rebinding 방지).
  * 모든 도구는 읽기 전용이다.
  */

@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * 애플리케이션 콘솔 Setting > AI 연결 (/{applicationId}/console/api/mcp).
- * 콘솔 필터가 애플리케이션 관리자(또는 플랫폼 관리자)만 들여보내고, 토큰 발급은 그중 애플리케이션 관리자만 할 수 있다.
+ * 애플리케이션 콘솔 MCP (/{applicationId}/console/api/mcp).
+ * 콘솔 필터가 애플리케이션 관리자(또는 플랫폼 관리자)만 들여보내고, MCP 켜기/끄기, 스키마 조회 허용, 토큰 발급·폐기는 그중 애플리케이션 관리자만 할 수 있다.
  */
 @RestController
 @RequestMapping("/{applicationId}/console/api/mcp")
@@ -35,7 +35,7 @@ public class McpConsoleRestController {
     public record IssueRequest(String name, List<String> scopes, Integer days) {
     }
 
-    public record SchemaRequest(Boolean enabled) {
+    public record EnabledRequest(Boolean enabled) {
     }
 
     @GetMapping("/setting")
@@ -51,8 +51,18 @@ public class McpConsoleRestController {
         return ResponseEntity.ok(body);
     }
 
+    // MCP 사용 켜기/끄기. 끄면 이미 발급한 토큰도 바로 멈춘다 (토큰은 지우지 않으므로 다시 켜면 유효기간 안의 토큰은 다시 쓸 수 있다)
+    @PutMapping("/setting/enabled")
+    public ResponseEntity<?> changeEnabled(@PathVariable("applicationId") String applicationId, @RequestBody EnabledRequest request, HttpServletRequest httpRequest) {
+        return handle(() -> {
+            tokenService.requireAppAdmin(applicationId, userId(httpRequest));
+            McpApplicationSetting saved = settingService.changeEnabled(applicationId, Boolean.TRUE.equals(request.enabled()));
+            return Map.of("enabled", saved.isEnabled());
+        });
+    }
+
     @PutMapping("/setting/schema")
-    public ResponseEntity<?> changeSchema(@PathVariable("applicationId") String applicationId, @RequestBody SchemaRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> changeSchema(@PathVariable("applicationId") String applicationId, @RequestBody EnabledRequest request, HttpServletRequest httpRequest) {
         return handle(() -> {
             tokenService.requireAppAdmin(applicationId, userId(httpRequest));
             McpApplicationSetting saved = settingService.changeSchemaEnabled(applicationId, !Boolean.FALSE.equals(request.enabled()));

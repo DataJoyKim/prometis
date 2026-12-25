@@ -71,7 +71,7 @@ public class GetTableSchemaTool implements McpTool {
     public McpToolResult call(McpPrincipal principal, JsonNode arguments) {
         String applicationId = principal.applicationId();
         if(!settingService.get(applicationId).isSchemaEnabled()) {
-            throw new McpToolException("이 애플리케이션은 테이블 스키마 조회를 끄고 있습니다 (콘솔 Setting > AI 연결). 테이블과 컬럼은 사용자에게 확인하세요.");
+            throw new McpToolException("이 애플리케이션은 테이블 스키마 조회를 끄고 있습니다 (애플리케이션 콘솔 MCP 화면). 테이블과 컬럼은 사용자에게 확인하세요.");
         }
 
         String datasource = arguments.path("datasource").asText("").trim();

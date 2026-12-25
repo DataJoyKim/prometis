@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 /**
- * 애플리케이션별 AI 연결(MCP) 설정.
- * enabled       : 베타 허용 여부. 플랫폼 관리자만 바꾼다. 꺼져 있으면 토큰 발급도 MCP 요청도 막힌다. 행이 없으면 꺼짐
+ * 애플리케이션별 MCP 설정.
+ * enabled       : MCP 사용 여부. 애플리케이션 관리자가 켜고 끈다. 꺼져 있으면 토큰 발급도 MCP 요청도 막힌다. 행이 없으면 꺼짐
  * schemaEnabled : get_table_schema 사용 여부. 애플리케이션 관리자가 바꾼다. 행이 없으면 켜짐
  */
 @Getter

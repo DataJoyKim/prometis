@@ -21,8 +21,8 @@ import java.util.*;
 /**
  * MCP 토큰 발급/조회/폐기와 요청 인증.
  *
- * 발급: 베타가 허용된 애플리케이션에서, 그 애플리케이션의 관리자(AppUser APPLICATION_ADMIN)만 할 수 있다.
- * 인증: 토큰이 있고, 만료되지 않았고, 애플리케이션이 ACTIVE 이고 베타가 허용돼 있고,
+ * 발급: MCP 를 켠 애플리케이션에서, 그 애플리케이션의 관리자(AppUser APPLICATION_ADMIN)만 할 수 있다.
+ * 인증: 토큰이 있고, 만료되지 않았고, 애플리케이션이 ACTIVE 이고 MCP 가 켜져 있고,
  *       발급자가 아직 그 애플리케이션의 관리자일 때만 통과한다 (관리자에서 빠지면 그가 만든 토큰은 그 즉시 못 쓴다).
  */
 @Service
@@ -103,7 +103,7 @@ public class McpTokenService {
     @Transactional
     public McpPrincipal authenticate(String rawToken) {
         if(rawToken == null || rawToken.isBlank() || !rawToken.startsWith(TOKEN_PREFIX)) {
-            throw McpException.unauthorized("MCP 토큰이 필요합니다. 콘솔 Setting > AI 연결에서 발급한 토큰을 Authorization: Bearer 로 보내세요.");
+            throw McpException.unauthorized("MCP 토큰이 필요합니다. 애플리케이션 콘솔 MCP 화면에서 발급한 토큰을 Authorization: Bearer 로 보내세요.");
         }
 
         McpToken token = tokenRepository.findByTokenHash(hash(rawToken.trim()))
@@ -121,7 +121,7 @@ public class McpTokenService {
             throw McpException.forbidden("사용 중이 아닌 애플리케이션입니다.");
         }
         if(!settingService.get(applicationId).isEnabled()) {
-            throw McpException.forbidden("이 애플리케이션은 AI 연결이 허용되지 않았습니다.");
+            throw McpException.forbidden("이 애플리케이션은 MCP 를 사용하지 않습니다. 애플리케이션 관리자가 콘솔 MCP 화면에서 켤 수 있습니다.");
         }
         if(appUserRepository.findByUserIdAndApplicationIdAndAuthority(token.getIssuerUserId(), applicationId, AppUser.AUTHORITY_APPLICATION_ADMIN).isEmpty()) {
             throw McpException.unauthorized("토큰을 발급한 사용자가 더 이상 이 애플리케이션의 관리자가 아닙니다.");
@@ -133,7 +133,7 @@ public class McpTokenService {
 
     public void requireEnabled(String applicationId) {
         if(!settingService.get(applicationId).isEnabled()) {
-            throw McpException.forbidden("이 애플리케이션은 AI 연결(베타)이 허용되지 않았습니다. 플랫폼 관리자에게 요청하세요.");
+            throw McpException.forbidden("MCP 를 먼저 켜 주세요. 이 화면 위쪽의 MCP 사용 스위치입니다.");
         }
     }
 

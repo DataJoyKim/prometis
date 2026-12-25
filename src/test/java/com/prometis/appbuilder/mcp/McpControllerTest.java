@@ -13,6 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import com.prometis.appbuilder.security.domain.AuthenticatedUser;
+import com.prometis.appbuilder.security.exception.SecurityBusinessException;
+import com.prometis.appbuilder.security.exception.SecurityErrorMessage;
+import com.prometis.appbuilder.security.service.AuthenticationService;
+import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -49,6 +55,8 @@ class McpControllerTest {
     @Autowired McpTokenService tokenService;
     @Autowired McpSettingService settingService;
     @Autowired McpTokenRepository tokenRepository;
+    // 콘솔 API 는 로그인 쿠키로 사용자를 찾는다. 테스트에서는 쿠키 값으로 사용자를 정한다
+    @MockBean AuthenticationService authenticationService;
 
     @BeforeEach
     void setUp() {
@@ -59,6 +67,21 @@ class McpControllerTest {
         }
         tokenRepository.deleteAll();
         settingService.changeEnabled(APP, true);
+        try {
+            org.mockito.Mockito.when(authenticationService.authentication(org.mockito.ArgumentMatchers.any()))
+                    .thenThrow(new SecurityBusinessException(SecurityErrorMessage.INVALID_TOKEN));
+            org.mockito.Mockito.doReturn(AuthenticatedUser.builder().userId(ADMIN).build()).when(authenticationService).authentication("admin");
+            org.mockito.Mockito.doReturn(AuthenticatedUser.builder().userId(MEMBER).build()).when(authenticationService).authentication("member");
+        }
+        catch (SecurityBusinessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder putEnabled(String user, boolean enabled) {
+        return org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/" + APP + "/console/api/mcp/setting/enabled")
+                .cookie(new Cookie("accessToken", user))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":" + enabled + "}");
     }
 
     private String issue(List<String> scopes) {
@@ -156,7 +179,7 @@ class McpControllerTest {
     }
 
     @Test
-    void 베타가_꺼지면_403() throws Exception {
+    void MCP_가_꺼지면_403() throws Exception {
         String token = issue(List.of("read"));
         settingService.changeEnabled(APP, false);
         assertEquals(403, mockMvc.perform(rpc(token, call(1, "ping", null))).andReturn().getResponse().getStatus());
@@ -281,31 +304,36 @@ class McpControllerTest {
         assertTrue(appHtml.contains("id=\"mcpTokenRows\""), appHtml);
         assertTrue(appHtml.trim().endsWith("</html>"));
 
+        assertTrue(appHtml.contains("id=\"mcpEnabled\""), appHtml);
+
         MvcResult platform = mockMvc.perform(get("/console/application")).andReturn();
         assertEquals(200, platform.getResponse().getStatus());
         String platformHtml = platform.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertTrue(platformHtml.contains("id=\"mcpEnabled\""));
+        assertFalse(platformHtml.contains("mcpEnabled"));
         assertTrue(platformHtml.trim().endsWith("</html>"));
     }
 
+    // 애플리케이션 관리자만 켜고 끈다. 끄면 발급한 토큰이 멈추고, 다시 켜면 유효한 토큰은 다시 쓴다
     @Test
-    void 플랫폼_콘솔_베타_허용() throws Exception {
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/console/api/mcp/application/" + APP)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}")).andReturn();
-        assertFalse(settingService.get(APP).isEnabled());
+    void 애플리케이션_관리자가_MCP_를_켜고_끈다() throws Exception {
+        String token = issue(List.of("read"));
 
-        JsonNode list = json(mockMvc.perform(get("/console/api/mcp/application")).andReturn());
-        boolean found = false;
-        for(JsonNode row : list) {
-            if(APP.equals(row.path("applicationId").asText())) {
-                found = true;
-                assertFalse(row.path("enabled").asBoolean());
-            }
-        }
-        assertTrue(found);
+        assertEquals(403, mockMvc.perform(putEnabled("member", false)).andReturn().getResponse().getStatus());
+        assertEquals(401, mockMvc.perform(putEnabled("nobody", false)).andReturn().getResponse().getStatus());
+        assertTrue(settingService.get(APP).isEnabled());
 
-        assertEquals(404, mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/console/api/mcp/application/no-such-app")
-                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}")).andReturn().getResponse().getStatus());
+        MvcResult off = mockMvc.perform(putEnabled("admin", false)).andReturn();
+        assertEquals(200, off.getResponse().getStatus());
+        assertFalse(json(off).path("enabled").asBoolean());
+        assertEquals(403, mockMvc.perform(rpc(token, call(1, "ping", null))).andReturn().getResponse().getStatus());
+
+        assertTrue(json(mockMvc.perform(putEnabled("admin", true)).andReturn()).path("enabled").asBoolean());
+        assertEquals(200, mockMvc.perform(rpc(token, call(2, "ping", null))).andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void 플랫폼_콘솔에는_MCP_스위치가_없다() throws Exception {
+        assertEquals(404, mockMvc.perform(get("/console/api/mcp/application")).andReturn().getResponse().getStatus());
     }
 
     @Test
