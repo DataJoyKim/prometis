@@ -83,6 +83,7 @@ gradlew.bat bootRun --args="--spring.profiles.active=dev"
 | `JWT_SECRET_KEY` | 로그인 토큰(JWT) 서명 키. base64, 디코딩해서 32바이트 이상 (예: `openssl rand -base64 48`). **필수, 없으면 기동 실패.** 변경 시 전원 재로그인 |
 | `DEPLOY_TOKEN_SECRET_KEY` | GitHub 토큰 암호화 키. **필수, 없으면 기동 실패.** 변경 시 저장된 토큰 재입력 필요 |
 | `SYSADMIN_INITIAL_PASSWORD` | 플랫폼 관리자 계정이 아직 없을 때 만들 초기 비밀번호. 계정이 이미 있으면 쓰이지 않음 |
+| `MCP_PUBLIC_BASE_URL` | 선택. AI 연결(MCP) `preview_view` 미리보기 링크 앞에 붙일 외부 주소 (예: `https://app.example.com`). 비우면 요청이 들어온 주소. 리버스 프록시 뒤에서 링크가 내부 주소로 나오면 설정 |
 
 ### 주요 설정 (`application.yml`의 `platform.*`)
 

@@ -1,6 +1,6 @@
 ---
 name: prometis-dsl
-description: Prometis 애플리케이션의 화면, 워크플로우, 쿼리, 엔티티, 코드, REST API, 스케줄러, 메뉴를 DSL 저장소에서 새로 만들거나 고칠 때 사용한다. Prometis MCP 서버(prometis)의 도구로 규칙·예시·현재 정의·테이블 스키마를 읽고, 작성한 DSL 을 검증한다.
+description: Prometis 애플리케이션의 화면, 워크플로우, 쿼리, 엔티티, 코드, REST API, 스케줄러, 메뉴를 DSL 저장소에서 새로 만들거나 고칠 때 사용한다. Prometis MCP 서버(prometis)의 도구로 규칙·예시·현재 정의·테이블 스키마를 읽고, 작성한 DSL 을 검증·시뮬레이션·미리보기한다.
 ---
 
 # Prometis DSL 작성
@@ -20,12 +20,15 @@ MCP 서버 `prometis` 가 연결되어 있지 않으면 먼저 사용자에게 �
 5. 쓰는 노드마다 `get_node_spec`, 쓰는 화면 컴포넌트·액션마다 `get_view_component_spec` 을 읽는다. 가까운 `get_example` 이 있으면 거기서 시작한다.
 6. 참조되는 것부터 쓴다: 공통코드 → 쿼리/엔티티/코드/메시지/REST 클라이언트/알림 → 워크플로우 → REST API/스케줄러 → 화면 → 메뉴. 데이터소스 파일(`datasource/**`)은 쓰지 않는다.
 7. `validate_dsl` 에 바꾼 파일만 보내 ERROR 가 0 이 될 때까지 고친다. WARNING 은 사용자에게 그대로 전한다.
-8. `preview_changes` 로 CREATE/UPDATE/DELETE 를 확인하고 사용자에게 요약한다. 의도하지 않은 UPDATE/DELETE 가 있으면 멈추고 묻는다.
-9. 마무리: 반영은 사용자가 커밋·push 한 뒤 콘솔 Deploy > Deploy 에서 한다고 안내하고, 반영 후 확인할 것(워크플로우 빌더 실행 패널에서 보낼 요청 예시, 열어 볼 화면 주소 `/{애플리케이션ID}/pages/{화면코드}`)을 정리해 준다.
+8. 만든 워크플로우마다 `simulate_workflow` 를 돌린다. 정상 요청 하나와 예외 요청(빈 결과, 조건 불일치 등) 하나 이상. 외부 노드(SQL·엔티티·REST 호출·알림·파일·플러그인)는 `mocks` 로 결과 행을 준다 — 컬럼은 4단계에서 확인한 실제 컬럼·SELECT 별칭으로. 응답과 노드 실행 기록이 의도와 다르면 고치고 7단계부터 다시 한다. 조건식·스크립트·병합 설정이 까다로우면 `test_condition` / `test_script` / `test_merge` 로 따로 시험한다.
+9. 화면을 만들었으면 `preview_view` 로 미리보기 주소를 받아 사용자에게 열어 보라고 알린다. 화면이 부르는 워크플로우의 응답은 `workflowResponses` 에 넣는다 (8단계 시뮬레이션 응답의 contents). 주소는 한 번만 열리고 잠시 뒤 사라진다.
+10. `preview_changes` 로 CREATE/UPDATE/DELETE 를 확인하고 사용자에게 요약한다. 의도하지 않은 UPDATE/DELETE 가 있으면 멈추고 묻는다.
+11. 마무리: 반영은 사용자가 커밋·push 한 뒤 콘솔 Deploy > Deploy 에서 한다고 안내하고, 반영 후 확인할 것(시뮬레이션하지 못한 부분 — 실제 DB 결과, 외부 연동, 인증·권한 —, 워크플로우 빌더 실행 패널에서 보낼 요청 예시, 열어 볼 화면 주소 `/{애플리케이션ID}/pages/{화면코드}`)을 정리해 준다.
 
 ## 원칙
 
 - 사용자가 명시적으로 요청하지 않으면 커밋하거나 push 하지 않는다.
+- 시뮬레이션 결과는 mock 위에서의 동작이다. 실제 DB 결과로 확인한 것처럼 말하지 않는다.
 - 노드나 화면 동작이 불확실하면 추측하지 말고 `get_node_spec` / `get_view_component_spec` / `get_guide` 로 확인한다. 그래도 모르면 사용자에게 묻는다.
 - 비밀번호, 토큰, 접속 주소 같은 비밀값을 DSL 에 쓰지 않는다.
 - ID(워크플로우 코드, 쿼리 이름, 화면 코드 등)는 만든 뒤 바꿀 수 없다. 기존 ID 를 바꾸는 대신 새로 만들고 옛것을 지울지 사용자에게 묻는다.

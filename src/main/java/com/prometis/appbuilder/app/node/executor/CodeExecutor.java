@@ -49,7 +49,15 @@ public class CodeExecutor implements NodeExecutor {
             return failure("등록된 코드가 없습니다. [" + functionName + "] 노드의 상세 설정에서 코드를 만들어 주세요.");
         }
 
-        CodeRunResult run = run(code.getScript(), input.isAllMessages() ? input.messages() : input.rows());
+        return executeScript(functionName, code.getScript(), input);
+    }
+
+    /**
+     * 주어진 스크립트를 코드 노드 규칙(params, 돌려준 값 -> 행/메시지)으로 실행한다. 등록된 코드를 찾지 않는다.
+     * MCP 시뮬레이션이 저장하지 않은 초안 스크립트(코드, 메시지 처리)를 실행할 때도 쓴다.
+     */
+    public NodeResult executeScript(String functionName, String script, NodeInput input) {
+        CodeRunResult run = run(script, input.isAllMessages() ? input.messages() : input.rows());
         if(!run.success()) {
             log.warn("코드 실행 실패 [{}] {}", functionName, run.error());
             return failure(run.error());

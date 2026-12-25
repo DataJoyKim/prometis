@@ -120,7 +120,10 @@ class McpControllerTest {
         assertFalse(readOnly.contains("validate_dsl"));
 
         Set<String> all = toolNames(issue(List.of("read", "validate")));
-        assertTrue(all.containsAll(Set.of("validate_dsl", "preview_changes", "get_table_schema", "list_permissions")));
+        assertTrue(all.containsAll(Set.of("validate_dsl", "preview_changes", "get_table_schema", "list_permissions",
+                "simulate_workflow", "test_condition", "test_script", "test_merge", "preview_view")));
+        assertFalse(readOnly.contains("simulate_workflow"));
+        assertFalse(readOnly.contains("preview_view"));
 
         // 범위 밖 도구를 직접 부르면 거부
         String readToken = issue(List.of("read"));
@@ -192,6 +195,81 @@ class McpControllerTest {
         assertNotEquals(issued.token(), saved.getTokenHash());
         assertFalse(saved.getTokenHash().contains(issued.token()));
         assertTrue(issued.token().startsWith(saved.getTokenPrefix()));
+    }
+
+    private String toolText(String token, String name, String arguments) throws Exception {
+        JsonNode result = json(mockMvc.perform(rpc(token, call(7, "tools/call", "{\"name\":\"" + name + "\",\"arguments\":" + arguments + "}"))).andReturn());
+        assertFalse(result.path("result").path("isError").asBoolean(), result.toString());
+        return result.path("result").path("content").path(0).path("text").asText();
+    }
+
+    private static String previewPath(String text) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("/mcp/preview/[A-Za-z0-9_-]+").matcher(text);
+        assertTrue(matcher.find(), text);
+        return matcher.group();
+    }
+
+    // 미리보기 화면은 로그인 없이 토큰 주소로 한 번만 열리고, 템플릿이 끝까지 그려진다
+    @Test
+    void 화면_미리보기_주소가_열린다() throws Exception {
+        String token = issue(List.of("read", "validate"));
+        String meta = "{\\\"kind\\\":\\\"ViewObject\\\",\\\"version\\\":1,\\\"objectCode\\\":\\\"PV\\\",\\\"objectName\\\":\\\"미리보기\\\","
+                + "\\\"type\\\":\\\"FILE\\\",\\\"useAuthValidation\\\":true,\\\"usePermissionValidation\\\":false,\\\"useToolbar\\\":false,"
+                + "\\\"content\\\":null,\\\"codes\\\":[]}";
+        String files = "{\"files\":{\"" + APP + "/view/view-object/PV/metadata.json\":\"" + meta + "\","
+                + "\"" + APP + "/view/view-object/PV/page.html\":\"<div id=\\\"draft-marker\\\">초안</div>\"},"
+                + "\"objectCode\":\"PV\",\"workflowResponses\":{\"W1\":{\"rows\":[{\"a\":\"</script><b>x\"}]}}}";
+        String text = toolText(token, "preview_view", files);
+        assertTrue(text.startsWith("# 미리보기 (FILE)"), text);
+        String path = previewPath(text);
+
+        MvcResult page = mockMvc.perform(get(path)).andReturn();
+        assertEquals(200, page.getResponse().getStatus());
+        String html = page.getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(html.contains("<div id=\"draft-marker\">초안</div>"), html);
+        assertTrue(html.contains("App.workflowClient.execute = function"), html);
+        assertFalse(html.contains("</script><b>x"), "응답 값이 스크립트를 닫지 않는다");
+        assertTrue(html.trim().endsWith("</html>"));
+        assertEquals("no-store", page.getResponse().getHeader("Cache-Control"));
+
+        MvcResult again = mockMvc.perform(get(path)).andReturn();
+        assertEquals(410, again.getResponse().getStatus());
+        assertTrue(again.getResponse().getContentAsString(StandardCharsets.UTF_8).contains("미리보기를 열 수 없습니다"));
+        assertEquals(410, mockMvc.perform(get("/mcp/preview/nope")).andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void 화면빌더_미리보기는_정의를_따로_받는다() throws Exception {
+        String token = issue(List.of("read", "validate"));
+        String meta = "{\\\"kind\\\":\\\"ViewObject\\\",\\\"version\\\":1,\\\"objectCode\\\":\\\"PB\\\",\\\"objectName\\\":\\\"b\\\","
+                + "\\\"type\\\":\\\"VIEW_BUILDER\\\",\\\"useAuthValidation\\\":true,\\\"usePermissionValidation\\\":false,\\\"useToolbar\\\":false,"
+                + "\\\"content\\\":[{\\\"type\\\":\\\"layout\\\",\\\"id\\\":\\\"layout\\\",\\\"options\\\":{},\\\"children\\\":[]}],\\\"codes\\\":[]}";
+        String text = toolText(token, "preview_view", "{\"files\":{\"" + APP + "/view/view-object/PB/metadata.json\":\"" + meta + "\"},\"objectCode\":\"PB\"}");
+        String path = previewPath(text);
+
+        assertEquals(410, mockMvc.perform(get(path + "/definition")).andReturn().getResponse().getStatus());
+        MvcResult page = mockMvc.perform(get(path)).andReturn();
+        assertEquals(200, page.getResponse().getStatus());
+        String html = page.getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertTrue(html.contains("definitionUrl: \"" + path.replace("/", "\\/") + "\\/definition\"") || html.contains(path + "/definition"), html);
+        assertTrue(html.trim().endsWith("</html>"));
+
+        MvcResult definition = mockMvc.perform(get(path + "/definition")).andReturn();
+        assertEquals(200, definition.getResponse().getStatus());
+        JsonNode body = json(definition);
+        assertEquals("PB", body.path("viewObject").path("objectCode").asText());
+        assertTrue(body.path("viewObjectContent").path("content").asText().contains("layout"));
+    }
+
+    @Test
+    void 워크플로우_시뮬레이션을_부른다() throws Exception {
+        String token = issue(List.of("read", "validate"));
+        String text = toolText(token, "test_condition", "{\"expression\":\"params.length === 0\",\"params\":[]}");
+        assertTrue(text.contains("**true**"), text);
+
+        JsonNode missing = json(mockMvc.perform(rpc(token, call(8, "tools/call",
+                "{\"name\":\"simulate_workflow\",\"arguments\":{\"workflowCode\":\"NOPE\"}}"))).andReturn());
+        assertTrue(missing.path("result").path("isError").asBoolean(), missing.toString());
     }
 
     // 템플릿 오류는 응답이 시작된 뒤에 나므로 끝까지 그려지는지 본다

@@ -35,7 +35,7 @@ class LogCleanupServiceTest {
     private McpCallLogRepository mcpCallLogRepository;
 
     private LogCleanupService service(Integer retentionDays) {
-        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, workflowNodeExecutionLogRepository, mcpCallLogRepository, new LogProperties(retentionDays));
+        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, workflowNodeExecutionLogRepository, mcpCallLogRepository, new LogProperties(retentionDays), null);
     }
 
     private void logsOn(LocalDate date) {

@@ -35,10 +35,26 @@ public class DslCheckService {
         }
     }
 
+    /**
+     * 반영하면 이렇게 되는 DSL: 이 애플리케이션의 지금 정의(DslExporter)에 보낸 파일을 덮어쓰고 deletedPaths 를 지운 것.
+     *
+     * @param localFiles     지금 정의. 애플리케이션 폴더 아래 경로 -> 파일
+     * @param resultContents 반영 후 DSL. 애플리케이션 폴더 아래 경로 -> 내용
+     */
+    public record Overlay(Map<String, DslFile> localFiles, Map<String, String> resultContents) {
+    }
+
     public Result check(String applicationId, JsonNode arguments) {
+        return check(applicationId, overlay(applicationId, arguments, true));
+    }
+
+    /**
+     * @param requireChanges true 면 files/deletedPaths 가 하나도 없을 때 거부한다 (검증, 미리보기). 시뮬레이션은 지금 정의만으로도 돌릴 수 있다
+     */
+    public Overlay overlay(String applicationId, JsonNode arguments, boolean requireChanges) {
         Map<String, String> files = readFiles(applicationId, arguments.path("files"));
         Set<String> deletedPaths = readDeletedPaths(applicationId, arguments.path("deletedPaths"));
-        if(files.isEmpty() && deletedPaths.isEmpty()) {
+        if(requireChanges && files.isEmpty() && deletedPaths.isEmpty()) {
             throw new McpToolException("files 또는 deletedPaths 를 넣어주세요. files 는 {\"" + applicationId + "/workflow/workflow/EMP_LIST.json\": \"파일 내용\"} 형식입니다.");
         }
         if(files.size() + deletedPaths.size() > properties.maxFiles()) {
@@ -47,23 +63,25 @@ public class DslCheckService {
 
         String prefix = applicationId + "/";
 
-        // 이 환경: 지금 메타데이터의 DSL (애플리케이션 폴더 아래 경로 -> 파일)
         Map<String, DslFile> localFiles = new TreeMap<>();
         for(DslFile file : dslExporter.export(applicationId)) {
             localFiles.put(file.path().substring(prefix.length()), file);
         }
 
-        // 반영 후 DSL
         Map<String, String> resultContents = new TreeMap<>();
         localFiles.forEach((path, file) -> resultContents.put(path, file.content()));
         files.forEach((path, content) -> resultContents.put(path.substring(prefix.length()), content));
         deletedPaths.forEach(path -> resultContents.remove(path.substring(prefix.length())));
+        return new Overlay(localFiles, resultContents);
+    }
 
+    public Result check(String applicationId, Overlay overlay) {
+        String prefix = applicationId + "/";
         Map<String, String> validateFiles = new LinkedHashMap<>();
-        resultContents.forEach((path, content) -> validateFiles.put(prefix + path, content));
+        overlay.resultContents().forEach((path, content) -> validateFiles.put(prefix + path, content));
 
         List<DslIssue> issues = new ArrayList<>(dslValidator.validate(applicationId, validateFiles));
-        DslImportPlanner.Plan plan = DslImportPlanner.plan(applicationId, localFiles, resultContents, false);
+        DslImportPlanner.Plan plan = DslImportPlanner.plan(applicationId, overlay.localFiles(), overlay.resultContents(), false);
         issues.addAll(dslImporter.check(applicationId, plan.changes()));
         issues.sort(Comparator.comparing((DslIssue issue) -> issue.isError() ? 0 : 1)
                 .thenComparing(issue -> issue.path() == null ? "" : issue.path()));

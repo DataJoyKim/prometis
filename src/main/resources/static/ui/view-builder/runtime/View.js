@@ -18,7 +18,12 @@ class View {
     init(objectCode, viewData) {
         const self = this;
 
-        this.utils.httpClient.get(`/${APPLICATION_ID}/pages/${objectCode}/definition`,{},
+        // MCP 화면 미리보기(/mcp/preview/{token})는 초안 정의를 미리보기 주소에서 받는다
+        const definitionUrl = (window.VB_PREVIEW && window.VB_PREVIEW.definitionUrl)
+            ? window.VB_PREVIEW.definitionUrl
+            : `/${APPLICATION_ID}/pages/${objectCode}/definition`;
+
+        this.utils.httpClient.get(definitionUrl,{},
             function(response){
                 let view;
                 if(viewData) {

@@ -70,6 +70,7 @@ import com.prometis.appbuilder.app.workflow.WorkflowEdge;
 import com.prometis.appbuilder.app.workflow.WorkflowEdgeRepository;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponse;
 import com.prometis.appbuilder.app.workflow.WorkflowErrorResponseRepository;
+import com.prometis.appbuilder.app.workflow.WorkflowGraph;
 import com.prometis.appbuilder.app.workflow.WorkflowMerge;
 import com.prometis.appbuilder.app.workflow.WorkflowMergeRepository;
 import com.prometis.appbuilder.app.workflow.merge.MergeMode;
@@ -853,6 +854,25 @@ public class DslImporter {
 
     private static Iterable<JsonNode> iterable(JsonNode node) {
         return node == null || !node.isArray() ? List.of() : node;
+    }
+
+    /**
+     * 워크플로우 DSL 문서를 저장하지 않고 실행할 수 있는 그래프로 만든다 (apply 와 같은 변환). MCP 시뮬레이션이 쓴다.
+     * 엔티티는 영속성 컨텍스트에 붙지 않으므로 flush 되지 않는다.
+     */
+    public static WorkflowGraph graphOf(JsonNode workflowDocument) {
+        List<WorkflowNode> nodes = new ArrayList<>();
+        for(JsonNode node : iterable(workflowDocument.get("nodes"))) {
+            nodes.add(convert(node, WorkflowNode.class));
+        }
+        List<WorkflowEdge> edges = convertList(workflowDocument.get("edges"), WorkflowEdge.class);
+        List<WorkflowCondition> conditions = convertList(workflowDocument.get("conditions"), WorkflowCondition.class);
+        List<WorkflowErrorResponse> errors = convertList(workflowDocument.get("errorResponses"), WorkflowErrorResponse.class);
+        List<WorkflowMerge> merges = new ArrayList<>();
+        for(JsonNode merge : iterable(workflowDocument.get("merges"))) {
+            merges.add(WorkflowMerge.of(null, text(merge, "nodeId"), mergeSettingsOf(merge)));
+        }
+        return WorkflowGraph.of(nodes, edges, conditions, errors, merges);
     }
 
     /** DSL 의 merges 항목 하나. matchFields 는 [{input1Field, input2Field}] 배열이다 (DB 에는 JSON 문자열로 담는다) */

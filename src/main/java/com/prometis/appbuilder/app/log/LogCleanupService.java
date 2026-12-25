@@ -4,6 +4,7 @@ import com.prometis.appbuilder.app.view.log.ViewAccessLogRepository;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
 import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
 import com.prometis.appbuilder.mcp.log.McpCallLogRepository;
+import com.prometis.appbuilder.mcp.preview.ViewPreviewStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
  * 보관 기간(platform.log.retention-days)이 지난 워크플로우 실행 로그 / 노드 실행 로그 / 화면 접근 로그 / MCP 호출 로그를 매일 지운다.
  * 실행 시각은 platform.log.cleanup-cron (기본 매일 03:30, "-" 면 자동 정리를 끈다).
  * 서버를 여러 대 띄우면 각자 같은 삭제를 하지만, 지울 대상이 같아서 결과는 같다.
+ * 같은 때에 유효 시간이 지난 MCP 화면 미리보기(로그가 아니므로 보관 기간과 상관없이)도 지운다.
  */
 @Slf4j
 @Service
@@ -30,9 +32,16 @@ public class LogCleanupService {
     private final WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
     private final McpCallLogRepository mcpCallLogRepository;
     private final LogProperties logProperties;
+    private final ViewPreviewStore viewPreviewStore;
 
     @Scheduled(cron = "${platform.log.cleanup-cron:0 30 3 * * *}")
     public void scheduledCleanup() {
+        try {
+            viewPreviewStore.deleteExpired();
+        }
+        catch (RuntimeException e) {
+            log.warn("지난 MCP 화면 미리보기를 지우지 못했습니다: {}", e.toString());
+        }
         try {
             cleanup(LocalDate.now());
         }

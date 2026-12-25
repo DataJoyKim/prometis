@@ -11,7 +11,7 @@
       "name": "prometis",
       "source": "./plugins/prometis",
       "description": "Prometis DSL(화면, 워크플로우, 쿼리, REST API, 메뉴) 작성 절차. Prometis MCP 서버와 함께 쓴다.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

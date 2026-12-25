@@ -51,6 +51,28 @@ public final class Schemas {
         return schema;
     }
 
+    /** 형식을 정하지 않은 JSON 값 (객체, 배열 등). 설명에 형식을 적는다 */
+    public static Map<String, Object> any(String description) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("description", description);
+        return schema;
+    }
+
+    public static Map<String, Object> jsonObject(String description) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", "object");
+        schema.put("description", description);
+        return schema;
+    }
+
+    public static Map<String, Object> jsonArray(String description) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", "array");
+        schema.put("items", Map.of("type", "object"));
+        schema.put("description", description);
+        return schema;
+    }
+
     public static Map<String, Object> props(Object... keyValues) {
         Map<String, Object> map = new LinkedHashMap<>();
         for(int i = 0; i < keyValues.length; i += 2) {

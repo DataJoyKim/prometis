@@ -51,7 +51,7 @@ class McpDslToolsTest {
     static class Config {
         @Bean
         McpProperties mcpProperties() {
-            return new McpProperties(null, null, null, null, null, MAX_FILES);
+            return new McpProperties(null, null, null, null, null, MAX_FILES, null, null, null, null);
         }
     }
 

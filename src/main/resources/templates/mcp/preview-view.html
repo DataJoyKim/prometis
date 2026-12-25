@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>미리보기</title>
+    <meta name="robots" content="noindex, nofollow">
+    <!-- css -->
+    <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="/plugins/jsgrid/jsgrid.min.css">
+    <link rel="stylesheet" href="/plugins/jsgrid/jsgrid-theme.min.css">
+    <link rel="stylesheet" href="/plugins/jquery-flowchart/jquery.flowchart.css">
+    <link rel="stylesheet" href="/plugins/aggrid/ag-grid.css">
+    <link rel="stylesheet" href="/plugins/aggrid/ag-theme-quartz.css">
+    <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="/plugins/codemirror/codemirror.css">
+    <link rel="stylesheet" href="/plugins/codemirror/theme/darcula.css">
+    <link rel="stylesheet" href="/plugins/jstree/themes/default/style.min.css" />
+    <link rel="stylesheet" href="/plugins/daterangepicker/daterangepicker.css">
+    <link rel="stylesheet" href="/core/css/layout-theme.css" />
+    <link rel="stylesheet" href="/core/css/sheet-theme.css" />
+</head>
+<body>
+
+<section class="toolbar-section">
+</section>
+<section class="content-section">
+    <div id="canvas"></div>
+</section>
+
+<!-- script -->
+<script src="/plugins/jquery/jquery.min.js"></script>
+<script src="/plugins/jquery-ui/jquery-ui.min.js"></script>
+<script src="/plugins/jquery-flowchart/jquery.flowchart.js"></script>
+<script src="/plugins/jquery-moment/moment.min.js"></script>
+<script src="/plugins/daterangepicker/daterangepicker.js"></script>
+<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+<script src="/plugins/jsgrid/jsgrid.min.js"></script>
+<script src="/plugins/codemirror/codemirror.js"></script>
+<script src="/plugins/codemirror/mode/sql/sql.js"></script>
+<script src="/plugins/codemirror/mode/javascript/javascript.js"></script>
+<script src="/plugins/jstree/jstree.min.js"></script>
+<script src="/plugins/aggrid/ag-grid-community.min.js"></script>
+<script src="/plugins/echart/echarts.min.js"></script>
+
+<script src="/dist/js/adminlte.js?v=1"></script>
+<script src="/core/Application.js"></script>
+<script src="/core/Util.js"></script>
+<script src="/core/LoadingBar.js"></script>
+<script src="/core/HttpClient.js"></script>
+<script src="/core/Sheet.js"></script>
+<script src="/core/Grid.js"></script>
+<script src="/core/GridLegacy.js"></script>
+<script src="/core/WorkflowClient.js"></script>
+<script src="/core/Popup.js"></script>
+<script src="/core/ModalPopup.js"></script>
+<script src="/core/Chart.js"></script>
+<script th:inline="javascript">
+    /* MCP 미리보기: 저장 전 초안이다. 워크플로우는 실행하지 않고 preview_view 의 workflowResponses 를 돌려준다 */
+    (function () {
+        const responses = /*[[${workflowResponses}]]*/ {};
+        const calls = [];
+
+        function notice() {
+            let box = document.getElementById('mcp-preview-banner');
+            if(!box) {
+                box = document.createElement('div');
+                box.id = 'mcp-preview-banner';
+                box.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;max-width:360px;padding:8px 12px;'
+                    + 'background:#242323;color:#fff;font:12px/1.5 sans-serif;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.92';
+                document.body.appendChild(box);
+            }
+            const last = calls.length ? '<br>최근 호출: ' + calls[calls.length - 1] : '';
+            box.innerHTML = '<b>미리보기</b> · 저장 전 초안입니다. 워크플로우는 실행되지 않습니다.'
+                + '<br>워크플로우 호출 ' + calls.length + '건' + last.replace(/</g, '&lt;');
+        }
+
+        window.addEventListener('DOMContentLoaded', notice);
+
+        // 저장소에 쓰는 요청(GET 외)은 보내지 않는다
+        $.ajaxPrefilter(function (options, original, jqXHR) {
+            if((options.type || 'GET').toUpperCase() !== 'GET') {
+                console.warn('[미리보기] 보내지 않은 요청', options.type, options.url);
+                jqXHR.abort();
+            }
+        });
+        const originalFetch = window.fetch;
+        window.fetch = function (input, init) {
+            const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+            if(method !== 'GET') {
+                console.warn('[미리보기] 보내지 않은 요청', method, input);
+                return Promise.reject(new Error('미리보기에서는 보내지 않는 요청입니다.'));
+            }
+            return originalFetch.apply(this, arguments);
+        };
+
+        App.workflowClient.execute = function (workflowCode, requestBody, _success, _error) {
+            console.log('[미리보기] 워크플로우를 실행하지 않습니다', workflowCode, requestBody);
+            calls.push(workflowCode);
+            notice();
+            const contents = JSON.parse(JSON.stringify(responses[workflowCode] || {}));
+            setTimeout(function () {
+                _success({resultType: 'SUCCESS', status: 200, code: 'S-PREVIEW', message: '미리보기 응답', contents: contents});
+            }, 0);
+        };
+    })();
+</script>
+<script type="module" src="/ui/view-builder/runtime/app.js"></script>
+<!-- common script -->
+<script th:inline="javascript">
+    $.widget.bridge('uibutton', $.ui.button); // adminlte 버튼 충돌방지
+
+    const grid = new GridLegacy(App.grid);
+    App.loadingBar.render();
+    App.objectCode = [[${objectCode}]];
+    window.VB_PREVIEW = { definitionUrl: [[${definitionUrl}]] };
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "prometis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prometis DSL(화면, 워크플로우, 쿼리, REST API, 메뉴) 작성 절차. 규칙과 예시는 Prometis MCP 서버에서 읽는다.",
   "author": {
     "name": "Prometis"

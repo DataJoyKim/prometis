@@ -195,6 +195,14 @@ public class NodeExecutionTrace {
             return responseData;
         }
 
+        public String getFunctionType() {
+            return functionType;
+        }
+
+        public String getFunctionName() {
+            return functionName;
+        }
+
         public String getNodeId() {
             return nodeId;
         }

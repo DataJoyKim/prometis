@@ -143,6 +143,21 @@ public final class DslImportPlanner {
         return new Plan(changes, previewChanges);
     }
 
+    /**
+     * DSL 에서 메타데이터 하나(folder + id)의 파일들을 DslDocument 로 모은다. 없거나 metadata.json 을 읽지 못하면 null.
+     * MCP 화면 미리보기가 쓴다.
+     *
+     * @param contents 애플리케이션 폴더 아래 경로 -> 내용
+     */
+    public static DslImporter.DslDocument document(String source, DslFolder folder, String id, Map<String, String> contents) {
+        String prefix = source + "/";
+        Set<String> paths = new TreeSet<>();
+        contents.keySet().forEach(path -> DslFolder.locate(source, prefix + path)
+                .filter(location -> location.folder() == folder && location.id().equals(id))
+                .ifPresent(location -> paths.add(path)));
+        return paths.isEmpty() ? null : documentOf(new GroupKey(folder, id), source, paths, contents);
+    }
+
     // 메타데이터 하나의 파일들을 DslDocument 로 모은다. metadata.json 을 읽지 못하면 null
     private static DslImporter.DslDocument documentOf(GroupKey key, String source, Set<String> paths, Map<String, String> contents) {
         JsonNode metadata = null;

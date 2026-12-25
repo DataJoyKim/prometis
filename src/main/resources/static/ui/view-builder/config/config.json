@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "paths":{
     "module":"/ui/view-builder",
     "actions":"/actions",

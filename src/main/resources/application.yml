@@ -163,6 +163,13 @@ platform:
     max-tables: 500
     # validate_dsl / preview_changes 에 한 번에 보낼 수 있는 파일 수
     max-files: 500
+    # simulate_workflow 한 번의 전체 시간 제한(초)
+    simulation-timeout-seconds: 20
+    # preview_view 주소 유효 시간(분, 한 번만 열린다)과 동시에 살아 있는 미리보기 수
+    preview-ttl-minutes: 10
+    max-previews: 1000
+    # 미리보기 주소 앞에 붙일 외부 주소. 비우면 요청이 들어온 주소
+    public-base-url: ${MCP_PUBLIC_BASE_URL:}
 
   # 애플리케이션 콘솔 > Deploy : 메타데이터를 DSL(JSON)로 만들어 GitHub 저장소에 커밋한다
   deploy:
