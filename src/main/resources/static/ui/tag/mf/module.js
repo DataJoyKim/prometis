@@ -1,4 +1,4 @@
-import { View } from './view.js';
+import { View } from './View.js';
 import { ActionButton } from './components/ActionButton.js';
 import { Card } from './components/Card.js';
 import { Select } from './components/Select.js';
