@@ -225,7 +225,7 @@ public class DslImporter {
                 schedulerJobRepository.findByJobCode(change.id())
                         .filter(job -> !applicationId.equals(job.getApplicationId()))
                         .ifPresent(job -> issues.add(DslIssue.error(change.id(),
-                                "스케줄러 작업코드 '" + change.id() + "' 를 다른 애플리케이션(" + job.getApplicationId() + ")이 쓰고 있습니다. 작업코드는 서버 전체에서 하나만 쓸 수 있습니다.")));
+                                "스케줄러 작업코드 '" + change.id() + "' 는 이미 다른 곳에서 쓰고 있습니다. 작업코드는 서버 전체에서 하나만 쓸 수 있으니 다른 코드를 쓰세요.")));
             }
         }
 
@@ -544,7 +544,7 @@ public class DslImporter {
         Long savedId = schedulerJobRepository.findByJobCode(id)
                 .map(job -> {
                     if(!context.applicationId.equals(job.getApplicationId())) {
-                        throw DeployException.badRequest("스케줄러 작업코드 '" + id + "' 를 다른 애플리케이션(" + job.getApplicationId() + ")이 쓰고 있습니다.");
+                        throw DeployException.badRequest("스케줄러 작업코드 '" + id + "' 는 이미 다른 곳에서 쓰고 있습니다. 다른 코드를 쓰세요.");
                     }
                     return job.getId();
                 })

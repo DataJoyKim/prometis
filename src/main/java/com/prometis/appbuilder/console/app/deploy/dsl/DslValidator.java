@@ -318,7 +318,50 @@ public class DslValidator {
                 context.error(document.path, field + " 값이 없습니다.");
             }
         }
+
+        // 하위 행의 필수 값 (DB 의 NOT NULL). 여기서 막지 않으면 배포에서 반영할 때 DB 오류로 실패한다
+        Map<String, List<String>> children = CHILD_REQUIRED_FIELDS.getOrDefault(document.folder, Map.of());
+        children.forEach((arrayField, fields) -> {
+            int index = 0;
+            for(JsonNode item : array(document.node, arrayField)) {
+                for(String field : fields) {
+                    JsonNode value = item.get(field);
+                    if(value == null || value.isNull() || (value.isTextual() && value.asText().isBlank())) {
+                        context.error(document.path, arrayField + "[" + index + "] 의 " + field + " 값이 없습니다.");
+                    }
+                }
+                index++;
+            }
+        });
+
+        // 노드의 functionName 은 null 이 될 수 없다. 기능을 가리키지 않는 노드(조건분기, 반복 등)는 빈 문자열이다
+        if(document.folder == DslFolder.WORKFLOW) {
+            for(JsonNode workflowNode : array(document.node, "nodes")) {
+                JsonNode functionName = workflowNode.get("functionName");
+                if(functionName == null || functionName.isNull()) {
+                    context.error(document.path, "노드 [" + text(workflowNode, "nodeId") + "] 의 functionName 이 없습니다. 기능을 가리키지 않는 노드는 빈 문자열(\"\")로 둡니다.");
+                }
+            }
+        }
     }
+
+    // 종류별 하위 배열 -> 그 행마다 있어야 하는 필드
+    private static final Map<DslFolder, Map<String, List<String>>> CHILD_REQUIRED_FIELDS = Map.of(
+            DslFolder.QUERY, Map.of("params", List.of("paramName", "paramType", "autoValueType", "inOut")),
+            DslFolder.ENTITY, Map.of("columns", List.of("columnName", "displayName", "columnType")),
+            DslFolder.REST_CLIENT, Map.of(
+                    "queryParams", List.of("paramName", "valueType"),
+                    "headers", List.of("name", "valueType"),
+                    "body", List.of("paramName", "dataType", "valueType")),
+            DslFolder.REST_API, Map.of("parameters", List.of("paramIn", "paramKey", "name", "dataType", "required")),
+            DslFolder.WORKFLOW, Map.of(
+                    "nodes", List.of("functionType"),
+                    "edges", List.of("branchType"),
+                    "conditions", List.of("nodeId", "branchId"),
+                    "errorResponses", List.of("nodeId"),
+                    "merges", List.of("nodeId")),
+            DslFolder.COMMON_CODE, Map.of("codes", List.of("code", "name")),
+            DslFolder.SCHEDULER, Map.of("workflows", List.of("workflowCode")));
 
     // ---- 참조 ----
 

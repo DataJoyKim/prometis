@@ -1,0 +1,81 @@
+# 화면
+
+화면(View Object)은 `/{applicationId}/pages/{objectCode}` 주소로 열린다. 유형은 둘이다.
+
+- `VIEW_BUILDER`: 컴포넌트 JSON(`content`)으로 그리는 화면. 콘솔 화면빌더로 이어서 고칠 수 있다. 조회/저장 같은 표준 업무 화면에 쓴다.
+- `FILE`: HTML 소스(`page.html`)를 그대로 넣는 화면. 대시보드처럼 자유로운 화면에 쓴다.
+
+## 화면 문서
+
+`view/view-object/{objectCode}/metadata.json`
+
+```json
+{
+  "kind": "ViewObject", "version": 1,
+  "objectCode": "EMP_VIEW",
+  "objectName": "사원 관리",
+  "type": "VIEW_BUILDER",
+  "useAuthValidation": true,
+  "usePermissionValidation": false,
+  "useToolbar": false,
+  "content": [ ... 컴포넌트 ... ],
+  "codes": [ { "name": "GRADE", "target": "GRADE", "type": "COMMON_CODE" } ]
+}
+```
+
+- `objectCode`: 영문으로 시작, 영문·숫자·`_`·`-`. 만든 뒤 바꿀 수 없고, **유형(type)도 바꿀 수 없다**.
+- `codes`: 화면이 쓸 코드 목록. `type` COMMON_CODE(공통코드 kind 코드) 또는 SQL(쿼리 이름, 결과의 code/name 컬럼). 화면에서는 `target` 이름으로 쓴다 (Select 의 `codeName`, 시트 combo 컬럼의 `codeName`).
+- FILE 화면은 `content` 를 null 로 두고 같은 폴더에 `page.html` 을 둔다.
+
+## VIEW_BUILDER content
+
+`content` 는 컴포넌트 객체의 배열이고, 각 컴포넌트는 `{ "type": ..., 옵션..., "children": [...] }` 이다.
+타입별 옵션은 `get_view_component_spec(type)` 이 화면빌더 소스에서 그대로 보여준다. 모든 컴포넌트 `id` 는 화면 안에서 유일해야 한다.
+
+데이터 연결은 `dataProvider` 로 한다. 시트(`sheet`)의 `dataProvider` 가 메시지 ID 다:
+- 워크플로우 액션의 `requestMessages` 에 그 메시지 ID 를 넣으면 시트의 데이터(바뀐 행, `_status` 포함)를 보낸다.
+- 결과 처리 `DATA_BINDING` 으로 응답 메시지를 그 시트에 그린다.
+
+폼 입력(`input`, `select` 등)은 메시지에 자동으로 담기지 않는다. 검색 조건은 SCRIPT 액션에서 값을 읽어 메시지에 넣은 뒤 워크플로우 액션을 부른다 (예시 `list-search`).
+
+## 액션
+
+화면 폴더의 `actions/{actionName}/metadata.json`. 버튼의 `action` 에 actionName 을 적으면 누를 때 실행된다.
+
+```json
+{
+  "kind": "ViewAction", "version": 1,
+  "actionName": "search",
+  "displayName": "조회",
+  "type": "WORKFLOW",
+  "argsName": null,
+  "contents": {
+    "workflowCode": "EMP_LIST",
+    "confirmMsg": "",
+    "requestMessages": [ { "messageId": "searchParam", "columnSet": "" } ],
+    "resultHandler": [ { "orderNum": "1", "handlerType": "DATA_BINDING", "handlerContent": "{\"messageId\":\"empList\",\"dataProvider\":\"empList\"}" } ],
+    "failureHandler": [ { "orderNum": "1", "handlerType": "ALERT", "handlerContent": "" } ]
+  }
+}
+```
+
+- `type`: `WORKFLOW` 또는 `SCRIPT`. SCRIPT 는 `contents` 를 null 로 두고 같은 폴더에 `script.js` (함수 본문)를 둔다. `argsName` 은 쉼표로 구분한 인자 이름.
+- `requestMessages[].messageId`: 그 dataProvider 를 가진 시트가 있으면 시트 데이터, 없으면 화면 전역 메시지 `global._message[messageId]`(없으면 `[{}]`)를 보낸다. `columnSet` 은 모든 행에 덮어쓸 값의 JSON 문자열(`"{\"use_yn\":\"Y\"}"`).
+- 결과/실패 처리 `handlerType`: `DATA_BINDING`(`{messageId, dataProvider}` → 응답 메시지를 그 시트/폼에), `ALERT`(`{message}`, 비우면 서버 메시지), `ACTION`(`{actionName}` → 다른 액션을 응답 `contents` 를 인자로 실행). `handlerContent` 는 JSON 을 담은 문자열이다.
+- SCRIPT 액션 안에서: `global._message[id] = [ {...} ]` 로 메시지를 넣고, `VB.doAction('액션명', 인자)` 로 다른 액션을 부르고, jQuery(`$('#id').val()`)를 쓸 수 있다.
+
+## FILE 화면 (page.html)
+
+`<body>` 안에 그대로 들어간다(템플릿 해석 없음). jQuery, Bootstrap, AdminLTE, `HttpClient` 가 이미 로드되어 있다. 워크플로우는 이렇게 부른다:
+
+```js
+const httpClient = new HttpClient();
+httpClient.post('/' + APPLICATION_ID + '/workflow', null, {
+    header: { workflowCode: 'EMP_LIST', objectCode: 'EMP_DASHBOARD' },
+    body:   { searchParam: [ {} ] }
+}, function (response) {
+    const rows = response.contents.empList || [];
+}, function (error) { });
+```
+
+파일 업로드는 `httpClient.postFiles(url, requestMessage, files, success, error)` (워크플로우의 FILE 노드가 받는다).

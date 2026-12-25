@@ -16,12 +16,13 @@ public class TableSchemaReader {
             String metaTableName = resolveTableName(databaseKind, tableName);
 
             Set<String> primaryKeyColumns = readPrimaryKeys(conn, catalog, schema, metaTableName);
-            Map<String, String> comments = readComments(databaseKind, conn, schema, tableName);
+            Map<String, String> comments = readCommentsQuietly(databaseKind, conn, schema, tableName);
 
             List<ColumnSchema> columns = new ArrayList<>();
 
             DatabaseMetaData metaData = conn.getMetaData();
-            try (ResultSet rs = metaData.getColumns(catalog, schema, metaTableName, null)) {
+            // getColumns 의 테이블 이름은 LIKE 패턴이라 _ 와 % 를 이스케이프해야 정확히 그 테이블만 읽는다 (EMP_LIST 가 EMPXLIST 까지 읽지 않게)
+            try (ResultSet rs = metaData.getColumns(catalog, schema, escapePattern(metaData, metaTableName), null)) {
                 while (rs.next()) {
                     String columnName = rs.getString("COLUMN_NAME");
                     int jdbcType = rs.getInt("DATA_TYPE");
@@ -39,6 +40,70 @@ public class TableSchemaReader {
             }
 
             return columns;
+        }
+    }
+
+    /**
+     * 데이터소스 연결의 현재 catalog/schema(readColumns 와 같은 규칙) 안의 테이블·뷰 이름을 이름순으로 돌려준다.
+     * MySQL/MariaDB = 접속 URL 의 DB, Oracle = 접속 계정 스키마, MSSQL = 기본 스키마. 같은 계정으로 보이는 다른 DB/스키마는 읽지 않는다.
+     *
+     * @param contains 이름에 들어 있어야 하는 글자 (대소문자 무시, 와일드카드 아님). null 이면 전부
+     * @param limit    최대 개수. 더 있으면 limit + 1 개를 돌려주므로 호출한 쪽이 잘렸는지 알 수 있다
+     */
+    public static List<String> readTables(DatabaseKind databaseKind, DataSource dataSource, String contains, int limit) throws SQLException {
+        try (Connection conn = dataSource.getConnection()) {
+            String catalog = resolveCatalog(databaseKind, conn);
+            String schema = resolveSchema(databaseKind, conn);
+            String needle = contains == null || contains.isBlank() ? null : contains.trim().toLowerCase(Locale.ROOT);
+
+            TreeSet<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+            DatabaseMetaData metaData = conn.getMetaData();
+            try (ResultSet rs = metaData.getTables(catalog, schema, "%", null)) {
+                while (rs.next()) {
+                    String type = rs.getString("TABLE_TYPE");
+                    if(type == null || !(type.equalsIgnoreCase("TABLE") || type.equalsIgnoreCase("BASE TABLE") || type.equalsIgnoreCase("VIEW"))) {
+                        continue;
+                    }
+                    String name = rs.getString("TABLE_NAME");
+                    if(name != null && (needle == null || name.toLowerCase(Locale.ROOT).contains(needle))) {
+                        names.add(name);
+                    }
+                }
+            }
+
+            List<String> result = new ArrayList<>();
+            for(String name : names) {
+                if(result.size() > limit) {
+                    break;
+                }
+                result.add(name);
+            }
+            return result;
+        }
+    }
+
+    static String escapePattern(DatabaseMetaData metaData, String name) throws SQLException {
+        String escape = metaData.getSearchStringEscape();
+        if(name == null || escape == null || escape.isEmpty()) {
+            return name;
+        }
+        StringBuilder out = new StringBuilder();
+        for(char c : name.toCharArray()) {
+            if(c == '_' || c == '%' || escape.indexOf(c) == 0) {
+                out.append(escape);
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
+    // 컬럼 설명은 있으면 좋은 정보라, 읽지 못해도(권한, DB 차이) 컬럼 목록은 돌려준다
+    private static Map<String, String> readCommentsQuietly(DatabaseKind databaseKind, Connection conn, String schema, String tableName) {
+        try {
+            return readComments(databaseKind, conn, schema, tableName);
+        }
+        catch (SQLException e) {
+            return new HashMap<>();
         }
     }
 

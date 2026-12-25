@@ -3,6 +3,7 @@ package com.prometis.appbuilder.app.log;
 import com.prometis.appbuilder.app.view.log.ViewAccessLogRepository;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
 import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
+import com.prometis.appbuilder.mcp.log.McpCallLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * 보관 기간(platform.log.retention-days)이 지난 워크플로우 실행 로그 / 노드 실행 로그 / 화면 접근 로그를 매일 지운다.
+ * 보관 기간(platform.log.retention-days)이 지난 워크플로우 실행 로그 / 노드 실행 로그 / 화면 접근 로그 / MCP 호출 로그를 매일 지운다.
  * 실행 시각은 platform.log.cleanup-cron (기본 매일 03:30, "-" 면 자동 정리를 끈다).
  * 서버를 여러 대 띄우면 각자 같은 삭제를 하지만, 지울 대상이 같아서 결과는 같다.
  */
@@ -27,6 +28,7 @@ public class LogCleanupService {
     private final WorkflowExecutionLogRepository workflowExecutionLogRepository;
     private final ViewAccessLogRepository viewAccessLogRepository;
     private final WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
+    private final McpCallLogRepository mcpCallLogRepository;
     private final LogProperties logProperties;
 
     @Scheduled(cron = "${platform.log.cleanup-cron:0 30 3 * * *}")
@@ -53,9 +55,10 @@ public class LogCleanupService {
         int workflowLogs = workflowExecutionLogRepository.deleteByDateBefore(keepFrom);
         int viewLogs = viewAccessLogRepository.deleteByDateBefore(keepFrom);
         int nodeLogs = workflowNodeExecutionLogRepository.deleteByDateBefore(keepFrom);
+        int mcpLogs = mcpCallLogRepository.deleteByDateBefore(keepFrom);
 
-        if(workflowLogs > 0 || viewLogs > 0 || nodeLogs > 0) {
-            log.info("{} 이전 로그를 지웠습니다. 워크플로우 실행 로그 {}건, 노드 실행 로그 {}건, 화면 접근 로그 {}건", keepFrom, workflowLogs, nodeLogs, viewLogs);
+        if(workflowLogs > 0 || viewLogs > 0 || nodeLogs > 0 || mcpLogs > 0) {
+            log.info("{} 이전 로그를 지웠습니다. 워크플로우 실행 로그 {}건, 노드 실행 로그 {}건, 화면 접근 로그 {}건, MCP 호출 로그 {}건", keepFrom, workflowLogs, nodeLogs, viewLogs, mcpLogs);
         }
 
         return new CleanupResult(keepFrom, workflowLogs, viewLogs, nodeLogs);

@@ -1,0 +1,402 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<style th:fragment="style">
+    #mcp-app {
+        padding: 16px;
+        background: #f7f7f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #242323;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+    #mcp-app .mc-hero {
+        display: flex; align-items: center; gap: 14px;
+        padding: 18px 20px; background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; margin-bottom: 16px;
+    }
+    #mcp-app .mc-hero-icon {
+        width: 46px; height: 46px; border-radius: 12px; background: #242323; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 22px; flex: 0 0 auto;
+    }
+    #mcp-app .mc-hero h2 { margin: 0 0 3px; font-size: 17px; font-weight: 700; }
+    #mcp-app .mc-hero p { margin: 0; font-size: 12.5px; color: #6f6f6f; }
+    #mcp-app .mc-beta {
+        display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px;
+        background: #fdeee6; color: #b3471f; font-size: 11px; font-weight: 600; vertical-align: 2px;
+    }
+    #mcp-app .mc-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 1100px) { #mcp-app .mc-grid { grid-template-columns: 1fr; } }
+    #mcp-app .mc-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+    #mcp-app .mc-card h3 { font-size: 14px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
+    #mcp-app .mc-card h3 .mc-spacer { flex: 1 1 auto; }
+    #mcp-app .mc-muted { color: #6f6f6f; font-size: 12.5px; }
+    #mcp-app .mc-notice {
+        padding: 12px 14px; border-radius: 10px; background: #fff8e6; border: 1px solid #f3e2b3; color: #6b5310;
+        font-size: 13px; margin-bottom: 16px;
+    }
+    #mcp-app table.mc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    #mcp-app table.mc-table th { text-align: left; font-weight: 600; color: #6b6b6b; padding: 6px 8px; border-bottom: 1px solid #ececec; white-space: nowrap; }
+    #mcp-app table.mc-table td { padding: 7px 8px; border-bottom: 1px solid #f2f2f2; vertical-align: middle; }
+    #mcp-app table.mc-table tr:last-child td { border-bottom: 0; }
+    #mcp-app .mc-chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; margin-right: 3px; background: #eef2f7; color: #3c5a80; }
+    #mcp-app .mc-chip.validate { background: #eef7ef; color: #2f6b3a; }
+    #mcp-app .mc-chip.expired { background: #fbeaea; color: #a23b3b; }
+    #mcp-app .mc-result-SUCCESS { color: #2f6b3a; }
+    #mcp-app .mc-result-TOOL_ERROR { color: #8a6a12; }
+    #mcp-app .mc-result-PROTOCOL_ERROR, #mcp-app .mc-result-DENIED { color: #a23b3b; }
+    #mcp-app .mc-form { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end; }
+    #mcp-app .mc-form label { font-size: 12px; color: #6b6b6b; margin-bottom: 4px; display: block; }
+    #mcp-app .mc-scopes { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; }
+    #mcp-app .mc-scopes label { display: flex; align-items: center; gap: 5px; margin: 0; color: #242323; }
+    #mcp-app pre.mc-code {
+        background: #f6f6f6; border: 1px solid #e6e6e6; border-radius: 8px; padding: 10px 12px;
+        font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 0;
+    }
+    #mcp-app .mc-copy-row { display: flex; gap: 8px; align-items: flex-start; }
+    #mcp-app .mc-copy-row pre { flex: 1 1 auto; }
+    #mcp-app .mc-btn-dark { background: #242323; border-color: #242323; color: #fff; }
+    #mcp-app .mc-btn-dark:hover { background: #3a3939; border-color: #3a3939; color: #fff; }
+    #mcp-app ul.mc-list { margin: 0; padding-left: 18px; font-size: 13px; }
+    #mcp-app ul.mc-list li { margin-bottom: 4px; }
+    #mcp-app .mc-switch { display: flex; align-items: center; gap: 10px; font-size: 13px; padding-top: 10px; border-top: 1px solid #f0f0f0; margin-top: 12px; }
+    #mcp-app .mc-issued { border: 1px solid #c9dfcd; background: #f3faf4; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: none; }
+    #mcp-app .mc-issued strong { font-size: 13px; }
+    #mcp-app .mc-empty { text-align: center; color: #9a9a9a; padding: 18px 0; font-size: 12.5px; }
+</style>
+
+<div id="mcp-app" th:fragment="view">
+    <div class="mc-hero">
+        <div class="mc-hero-icon"><i class="fas fa-robot"></i></div>
+        <div>
+            <h2>AI 연결 <span class="mc-beta">베타</span></h2>
+            <p>Claude Code 같은 AI 도구가 이 애플리케이션의 정의를 읽고, DSL 저장소에서 화면과 워크플로우를 만들 수 있게 연결합니다.
+                AI 는 읽기와 검증만 하며 아무것도 저장하거나 실행하지 않습니다. 반영은 저장소에 커밋한 뒤 Deploy &gt; Deploy 에서 합니다.</p>
+        </div>
+    </div>
+
+    <div id="mcpDisabledNotice" class="mc-notice" style="display:none">
+        <i class="fas fa-lock mr-1"></i> 이 애플리케이션은 아직 AI 연결이 허용되지 않았습니다. 베타 기간에는 플랫폼 관리자가 애플리케이션별로 허용합니다.
+    </div>
+
+    <div class="mc-grid">
+        <div>
+            <div class="mc-card">
+                <h3>토큰
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">AI 도구가 이 애플리케이션에 접속할 때 쓰는 열쇠입니다. 토큰은 발급할 때 한 번만 보여주고 서버에는 해시만 남습니다. 발급한 관리자가 관리자 권한을 잃으면 그 토큰도 멈춥니다.</span></span>
+                    <span class="mc-spacer"></span>
+                </h3>
+
+                <div id="mcpIssued" class="mc-issued">
+                    <strong><i class="fas fa-key mr-1"></i>토큰을 발급했습니다. 이 화면을 벗어나면 다시 볼 수 없으니 지금 복사하세요.</strong>
+                    <div class="mc-copy-row mt-2">
+                        <pre class="mc-code" id="mcpIssuedToken"></pre>
+                        <button type="button" class="btn btn-sm btn-default" data-copy="mcpIssuedToken"><i class="far fa-copy"></i></button>
+                    </div>
+                    <div class="mc-muted mt-2">DSL 저장소 폴더에서 아래 명령으로 Claude Code 에 연결합니다.</div>
+                    <div class="mc-copy-row mt-1">
+                        <pre class="mc-code" id="mcpIssuedCommand"></pre>
+                        <button type="button" class="btn btn-sm btn-default" data-copy="mcpIssuedCommand"><i class="far fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <form id="mcpIssueForm" class="mb-3" autocomplete="off">
+                    <div class="mc-form">
+                        <div>
+                            <label for="mcpTokenName">이름</label>
+                            <input type="text" id="mcpTokenName" class="form-control form-control-sm" maxlength="100" placeholder="예: 홍길동 노트북">
+                        </div>
+                        <div>
+                            <label for="mcpTokenDays">유효 기간
+                                <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">무기한 토큰은 없습니다. 기간이 지나면 새로 발급하세요.</span></span>
+                            </label>
+                            <select id="mcpTokenDays" class="form-control form-control-sm">
+                                <option value="30">30일</option>
+                                <option value="90">90일</option>
+                                <option value="180">180일</option>
+                                <option value="365">1년</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" id="mcpIssueBtn" class="btn btn-sm mc-btn-dark"><i class="fas fa-plus mr-1"></i>발급</button>
+                        </div>
+                    </div>
+                    <div class="mc-scopes">
+                        <label><input type="checkbox" name="mcpScope" value="read" checked> 읽기
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">작성 가이드, 노드·컴포넌트 설명, 예시, 이 애플리케이션의 메타데이터(DSL), 데이터소스 이름, 권한 코드, 테이블 스키마를 읽습니다.</span></span>
+                        </label>
+                        <label><input type="checkbox" name="mcpScope" value="validate" checked> 검증
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">작성한 DSL 을 검사하고 반영하면 무엇이 바뀌는지 미리 봅니다. 저장하지 않습니다.</span></span>
+                        </label>
+                    </div>
+                </form>
+
+                <table class="mc-table">
+                    <thead><tr><th>이름</th><th>토큰</th><th>범위</th><th>발급</th><th>만료</th><th>마지막 사용</th><th></th></tr></thead>
+                    <tbody id="mcpTokenRows"></tbody>
+                </table>
+            </div>
+
+            <div class="mc-card">
+                <h3>최근 호출
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">최근 50건. 어떤 토큰이 어떤 도구를 불렀는지만 남기고 요청 내용은 남기지 않습니다. 로그 보관 기간이 지나면 지워집니다.</span></span>
+                    <span class="mc-spacer"></span>
+                    <a href="#" id="mcpReloadLog" class="mc-muted"><i class="fas fa-sync-alt"></i></a>
+                </h3>
+                <table class="mc-table">
+                    <thead><tr><th>시각</th><th>토큰</th><th>도구</th><th>결과</th><th>메시지</th><th>IP</th><th>ms</th></tr></thead>
+                    <tbody id="mcpLogRows"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="mc-card">
+                <h3>연결 방법</h3>
+                <ol class="mc-list" style="padding-left:18px">
+                    <li>왼쪽에서 토큰을 발급합니다.</li>
+                    <li>DSL 저장소(Deploy &gt; Repository 에 연결한 저장소)를 내려받은 폴더에서 연결 명령을 실행합니다.</li>
+                    <li>Claude Code 에 만들 화면이나 워크플로우를 설명합니다. 작성이 끝나면 직접 커밋하고 Deploy &gt; Deploy 에서 반영합니다.</li>
+                </ol>
+                <div class="mc-muted mt-3 mb-1">서버 주소</div>
+                <div class="mc-copy-row">
+                    <pre class="mc-code" id="mcpEndpoint"></pre>
+                    <button type="button" class="btn btn-sm btn-default" data-copy="mcpEndpoint"><i class="far fa-copy"></i></button>
+                </div>
+                <div class="mc-muted mt-3 mb-1">연결 명령 (토큰 자리에 발급한 토큰)</div>
+                <div class="mc-copy-row">
+                    <pre class="mc-code" id="mcpCommand"></pre>
+                    <button type="button" class="btn btn-sm btn-default" data-copy="mcpCommand"><i class="far fa-copy"></i></button>
+                </div>
+            </div>
+
+            <div class="mc-card">
+                <h3>AI 에게 보내는 정보</h3>
+                <ul class="mc-list">
+                    <li>작성 가이드, 노드·화면 컴포넌트 설명, 예시</li>
+                    <li>이 애플리케이션의 메타데이터 정의 (Deploy 가 저장소에 올리는 것과 같은 DSL)</li>
+                    <li>데이터소스 이름과 종류, 권한 코드와 이름</li>
+                    <li>테이블 이름과 컬럼 정의(이름, 타입, 키, 설명) — 아래에서 끌 수 있습니다</li>
+                </ul>
+                <div class="mc-muted mt-2 mb-1">보내지 않는 정보</div>
+                <ul class="mc-list">
+                    <li>업무 데이터(테이블의 행), 실행 로그, 사용자·조직 정보</li>
+                    <li>비밀번호, 토큰, 데이터소스 접속 주소와 계정</li>
+                    <li>다른 애플리케이션의 어떤 정보도</li>
+                </ul>
+                <div class="mc-muted mt-2">AI 도구가 받은 정보를 어떻게 다루는지는 그 도구의 데이터 정책을 따릅니다.</div>
+                <div class="mc-switch">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="mcpSchemaEnabled">
+                        <label class="custom-control-label" for="mcpSchemaEnabled">테이블 스키마 조회 허용</label>
+                    </div>
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">끄면 AI 가 테이블과 컬럼을 조회할 수 없어 사용자에게 직접 물어봅니다. 컬럼 설명(comment)에 민감한 내용이 있다면 끄세요. 데이터소스 연결의 기본 DB/스키마 안만 보며 행은 읽지 않습니다.</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:fragment="script">
+    const MCP_API = `/${APPLICATION_ID}/console/api/mcp`;
+    let MCP_SETTING = null;
+
+    $(document).ready(function() {
+        loadSetting();
+        loadTokens();
+        loadLogs();
+
+        $('#mcpIssueForm').on('submit', function(e) {
+            e.preventDefault();
+            issueToken();
+        });
+        $('#mcpSchemaEnabled').on('change', function() {
+            changeSchema($(this).is(':checked'));
+        });
+        $('#mcpReloadLog').on('click', function(e) {
+            e.preventDefault();
+            loadLogs();
+        });
+        $('#mcp-app').on('click', '[data-copy]', function() {
+            copyText($('#' + $(this).data('copy')).text());
+        });
+        $('#mcpTokenRows').on('click', '[data-revoke]', function() {
+            revokeToken($(this).data('revoke'), $(this).data('name'));
+        });
+    });
+
+    function connectCommand(token) {
+        const endpoint = MCP_SETTING ? MCP_SETTING.endpoint : '';
+        return `claude mcp add --transport http prometis ${endpoint} --header "Authorization: Bearer ${token}"`;
+    }
+
+    function loadSetting() {
+        httpClient.get(`${MCP_API}/setting`, {},
+            function(response) {
+                MCP_SETTING = response;
+                $('#mcpDisabledNotice').toggle(!response.enabled);
+                $('#mcpIssueForm :input').prop('disabled', !response.enabled);
+                $('#mcpSchemaEnabled').prop('checked', !!response.schemaEnabled);
+                $('#mcpEndpoint').text(response.endpoint);
+                $('#mcpCommand').text(connectCommand('<토큰>'));
+                $('#mcpTokenDays').val(String(response.tokenDefaultDays));
+            },
+            function(error) {
+                App.toast.fromError(error, 'AI 연결 설정을 읽지 못했습니다');
+            }
+        );
+    }
+
+    function loadTokens() {
+        httpClient.get(`${MCP_API}/token`, {},
+            function(rows) {
+                const $body = $('#mcpTokenRows').empty();
+                if(!rows.length) {
+                    $body.append('<tr><td colspan="7" class="mc-empty">발급한 토큰이 없습니다.</td></tr>');
+                    return;
+                }
+                const now = new Date();
+                for(const row of rows) {
+                    const expired = row.expiresAt && new Date(row.expiresAt) <= now;
+                    const $tr = $('<tr>');
+                    $tr.append($('<td>').text(row.name));
+                    $tr.append($('<td>').append($('<code>').text(row.tokenPrefix + '…')));
+                    const $scopes = $('<td>');
+                    for(const scope of row.scopes) {
+                        $scopes.append($('<span class="mc-chip">').addClass(scope).text(scope === 'read' ? '읽기' : '검증'));
+                    }
+                    $tr.append($scopes);
+                    $tr.append($('<td>').text(formatDate(row.createdAt)));
+                    const $expires = $('<td>').text(formatDate(row.expiresAt));
+                    if(expired) $expires.append(' ').append($('<span class="mc-chip expired">').text('만료'));
+                    $tr.append($expires);
+                    $tr.append($('<td>').text(row.lastUsedAt ? formatDateTime(row.lastUsedAt) : '-'));
+                    $tr.append($('<td class="text-right">').append(
+                        $('<button type="button" class="btn btn-xs btn-default">').attr('data-revoke', row.id).attr('data-name', row.name)
+                            .html('<i class="far fa-trash-alt"></i> 폐기')));
+                    $body.append($tr);
+                }
+            },
+            function(error) {
+                App.toast.fromError(error, '토큰 목록을 읽지 못했습니다');
+            }
+        );
+    }
+
+    function issueToken() {
+        const name = $('#mcpTokenName').val().trim();
+        const scopes = $('input[name="mcpScope"]:checked').map(function() { return this.value; }).get();
+        if(!name) {
+            App.toast.warning('이름을 넣어주세요', '누가 어디서 쓰는 토큰인지 알 수 있게 짓습니다.');
+            return;
+        }
+        if(!scopes.length) {
+            App.toast.warning('범위를 하나 이상 고르세요');
+            return;
+        }
+
+        // 원문 토큰이 브라우저 콘솔 로그에 남지 않도록 httpClient(요청/응답을 console.log 한다) 대신 직접 부른다
+        const restore = App.toast.busyButton(document.getElementById('mcpIssueBtn'));
+        $.ajax({
+            type: 'POST',
+            url: `${MCP_API}/token`,
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            data: JSON.stringify({ name: name, scopes: scopes, days: Number($('#mcpTokenDays').val()) }),
+            success: function(response) {
+                restore();
+                $('#mcpTokenName').val('');
+                $('#mcpIssuedToken').text(response.token);
+                $('#mcpIssuedCommand').text(connectCommand(response.token));
+                $('#mcpIssued').show();
+                loadTokens();
+            },
+            error: function(xhr) {
+                restore();
+                App.toast.fromError(xhr, '토큰을 발급하지 못했습니다');
+            }
+        });
+    }
+
+    async function revokeToken(id, name) {
+        if(!(await App.confirm({
+            title: '토큰 폐기',
+            message: `'${name}' 토큰을 폐기합니다. 이 토큰으로 연결한 AI 도구는 바로 접속할 수 없게 됩니다.`,
+            confirmText: '폐기',
+            danger: true
+        }))) return;
+
+        httpClient.delete(`${MCP_API}/token/${id}`, {},
+            function() {
+                App.toast.success('토큰을 폐기했습니다');
+                $('#mcpIssued').hide();
+                loadTokens();
+            },
+            function(error) {
+                App.toast.fromError(error, '토큰을 폐기하지 못했습니다');
+            }
+        );
+    }
+
+    function changeSchema(enabled) {
+        httpClient.put(`${MCP_API}/setting/schema`, {}, { enabled: enabled },
+            function(response) {
+                App.toast.success(response.schemaEnabled ? '테이블 스키마 조회를 허용했습니다' : '테이블 스키마 조회를 껐습니다');
+            },
+            function(error) {
+                $('#mcpSchemaEnabled').prop('checked', !enabled);
+                App.toast.fromError(error, '설정을 바꾸지 못했습니다');
+            }
+        );
+    }
+
+    function loadLogs() {
+        httpClient.get(`${MCP_API}/log`, {},
+            function(rows) {
+                const $body = $('#mcpLogRows').empty();
+                if(!rows.length) {
+                    $body.append('<tr><td colspan="7" class="mc-empty">호출 기록이 없습니다.</td></tr>');
+                    return;
+                }
+                for(const row of rows) {
+                    const $tr = $('<tr>');
+                    $tr.append($('<td>').text(formatDateTime(row.calledAt)));
+                    $tr.append($('<td>').text(row.tokenId == null ? '-' : '#' + row.tokenId));
+                    $tr.append($('<td>').text(row.toolName || row.method || '-'));
+                    $tr.append($('<td>').append($('<span>').addClass('mc-result-' + row.result).text(row.result)));
+                    $tr.append($('<td>').text(row.message || ''));
+                    $tr.append($('<td>').text(row.clientIp || ''));
+                    $tr.append($('<td>').text(row.durationMs == null ? '' : row.durationMs));
+                    $body.append($tr);
+                }
+            },
+            function(error) {
+                App.toast.fromError(error, '호출 기록을 읽지 못했습니다');
+            }
+        );
+    }
+
+    function copyText(text) {
+        if(navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(
+                () => App.toast.success('복사했습니다'),
+                () => App.toast.warning('복사하지 못했습니다', '직접 선택해서 복사하세요.'));
+            return;
+        }
+        const $tmp = $('<textarea>').val(text).css({ position: 'fixed', left: '-9999px' }).appendTo('body');
+        $tmp[0].select();
+        try {
+            document.execCommand('copy');
+            App.toast.success('복사했습니다');
+        } catch (e) {
+            App.toast.warning('복사하지 못했습니다', '직접 선택해서 복사하세요.');
+        }
+        $tmp.remove();
+    }
+
+    function formatDate(value) {
+        return value ? String(value).substring(0, 10) : '-';
+    }
+
+    function formatDateTime(value) {
+        return value ? String(value).replace('T', ' ').substring(0, 19) : '-';
+    }
+</script>
+</html>

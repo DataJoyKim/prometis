@@ -1,0 +1,34 @@
+# 화면빌더 컴포넌트
+
+VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는 `{ "type": 타입, ...옵션, "children": [ ... ] }` 이고, 옵션의 기본값은 타입별 `componentOptions()` 에 있다.
+
+## 뼈대
+
+맨 위는 `layout` 하나이고 그 안에 `row` → `col`/`card` 를 둔다.
+
+```json
+[ { "type": "layout", "id": "layout", "children": [
+    { "type": "row", "id": "row1", "children": [
+      { "type": "card", "id": "card1", "size": "col-12", "title": "사원 목록", "useCardHeader": true, "children": [
+        { "type": "button", "id": "button1", "label": "조회", "icon": "fas fa-search", "action": "search" },
+        { "type": "card-body", "id": "card-body1", "children": [ ... ] }
+      ] }
+    ] }
+] } ]
+```
+
+- `card` 의 children 에는 `button`/`custom-html`(헤더 오른쪽 도구 영역)과 `card-body`(본문)만 둔다.
+- `size` 는 Bootstrap 그리드 클래스 (`col-12`, `col-6`, `col-auto`).
+- `id` 는 화면 안에서 유일하게. 시트 `id` 는 전역 변수 이름이 되므로 영문·숫자만 (`empSheet`).
+
+## 데이터 연결
+
+- `sheet`: `dataProvider` = 메시지 ID. 워크플로우 결과를 `DATA_BINDING` 으로 그리고, 요청에 그 메시지 ID 를 넣으면 바뀐 행(`_status` C/U/D 포함)만 보낸다.
+  `columns[]`: `{field, label, type(text/number/combo/check/date), width, align(left/center/right), hide, editable, required, codeName, useFirstItem, firstItemLabel, firstItemValue}`. `field` 는 메시지 필드명(쿼리 컬럼명)과 같아야 한다.
+- `input`/`select`/`date-input`/... 는 값을 화면에 보여줄 뿐 메시지에 자동으로 담기지 않는다. 값은 SCRIPT 액션에서 `$('#id').val()` 로 읽는다.
+- `select`/combo 컬럼의 `codeName` 은 화면 `codes[].target`.
+- `button` 의 `action` = 화면 액션 이름.
+
+## 타입
+
+`get_view_component_spec(type)` 으로 타입별 옵션 기본값, 컨테이너 규칙, 옵션 패널을 화면빌더 소스 그대로 본다. 액션(`WORKFLOW`, `SCRIPT`, `NEW_DATA`)도 같은 도구로 본다.

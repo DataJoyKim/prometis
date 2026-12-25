@@ -8,6 +8,7 @@ import com.prometis.appbuilder.app.workflow.log.NodeExecutionResult;
 import com.prometis.appbuilder.app.workflow.log.WorkflowExecutionLogRepository;
 import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLog;
 import com.prometis.appbuilder.app.workflow.log.WorkflowNodeExecutionLogRepository;
+import com.prometis.appbuilder.mcp.log.McpCallLogRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -30,9 +31,11 @@ class LogCleanupServiceTest {
     private ViewAccessLogRepository viewAccessLogRepository;
     @Autowired
     private WorkflowNodeExecutionLogRepository workflowNodeExecutionLogRepository;
+    @Autowired
+    private McpCallLogRepository mcpCallLogRepository;
 
     private LogCleanupService service(Integer retentionDays) {
-        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, workflowNodeExecutionLogRepository, new LogProperties(retentionDays));
+        return new LogCleanupService(workflowExecutionLogRepository, viewAccessLogRepository, workflowNodeExecutionLogRepository, mcpCallLogRepository, new LogProperties(retentionDays));
     }
 
     private void logsOn(LocalDate date) {

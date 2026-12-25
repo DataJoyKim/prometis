@@ -1,0 +1,18 @@
+{
+  "kind": "CommonCodeKind",
+  "version": 1,
+  "code": "USE_YN",
+  "name": "사용 여부",
+  "codes": [
+    {
+      "code": "Y",
+      "name": "사용",
+      "orderNum": 1
+    },
+    {
+      "code": "N",
+      "name": "미사용",
+      "orderNum": 2
+    }
+  ]
+}

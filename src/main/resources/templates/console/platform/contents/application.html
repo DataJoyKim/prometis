@@ -697,7 +697,50 @@
             CURRENT_APPLICATION = isEmpty(params.id) ? null : params;
             renderApplicationActions();
             getAdminList();
+            getMcpEnabled();
           }
+
+        // ---- AI 연결 (베타) ----
+        function getMcpEnabled() {
+            $("#mcpEnabled").prop('checked', false).prop('disabled', true);
+            if(CURRENT_APPLICATION === null) return;
+
+            const applicationId = CURRENT_APPLICATION.applicationId;
+            httpClient.get(`/console/api/mcp/application`, {},
+                function(rows) {
+                    if(CURRENT_APPLICATION === null || CURRENT_APPLICATION.applicationId !== applicationId) return;
+                    const row = rows.find(r => r.applicationId === applicationId);
+                    $("#mcpEnabled").prop('checked', !!(row && row.enabled)).prop('disabled', false);
+                },
+                function(error) {
+                    App.toast.fromError(error, 'AI 연결 설정을 읽지 못했습니다');
+                }
+            );
+        }
+
+        async function changeMcpEnabled(enabled) {
+            if(CURRENT_APPLICATION === null) return;
+            const applicationId = CURRENT_APPLICATION.applicationId;
+            if(!enabled && !(await App.confirm({
+                title: 'AI 연결 허용 해제',
+                message: `${applicationId} 의 AI 연결 허용을 해제합니다. 이미 발급한 토큰도 바로 멈춥니다.`,
+                confirmText: '해제',
+                danger: true
+            }))) {
+                $("#mcpEnabled").prop('checked', true);
+                return;
+            }
+
+            httpClient.put(`/console/api/mcp/application/${encodeURIComponent(applicationId)}`, {}, {enabled: enabled},
+                function() {
+                    App.toast.success(enabled ? 'AI 연결을 허용했습니다' : 'AI 연결 허용을 해제했습니다', applicationId);
+                },
+                function(error) {
+                    $("#mcpEnabled").prop('checked', !enabled);
+                    App.toast.fromError(error, 'AI 연결 설정을 바꾸지 못했습니다');
+                }
+            );
+        }
 
         // ---- 애플리케이션 / 애플리케이션 콘솔 접속 ----
         function renderApplicationActions() {
@@ -994,6 +1037,16 @@
                             <label for="description">설명</label>
                             <textarea class="form-control" id="description" maxlength="1000"></textarea>
                         </div>
+                    </div>
+                </div>
+
+                <div class="ds-section">
+                    <div class="ds-section-header">
+                        <i class="fas fa-robot"></i><span>AI 연결 (베타)</span><span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">허용하면 이 애플리케이션의 관리자가 콘솔 Setting &gt; AI 연결에서 토큰을 발급해 Claude Code 같은 AI 도구를 연결할 수 있습니다. AI 는 읽기와 검증만 합니다. 허용을 끄면 이미 발급한 토큰도 바로 멈춥니다.</span></span>
+                    </div>
+                    <div class="custom-control custom-switch" style="margin: 4px 2px 2px">
+                        <input type="checkbox" class="custom-control-input" id="mcpEnabled" disabled onchange="changeMcpEnabled(this.checked)">
+                        <label class="custom-control-label" for="mcpEnabled">이 애플리케이션에 AI 연결 허용</label>
                     </div>
                 </div>
 

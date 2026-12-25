@@ -1,0 +1,15 @@
+{
+  "kind": "Query",
+  "version": 1,
+  "queryName": "EMP_DETAIL",
+  "displayName": "사원 상세",
+  "dataSourceName": "MAIN_DB",
+  "params": [
+    {
+      "paramName": "emp_id",
+      "paramType": "STRING",
+      "autoValueType": "DEFAULT",
+      "inOut": "IN"
+    }
+  ]
+}

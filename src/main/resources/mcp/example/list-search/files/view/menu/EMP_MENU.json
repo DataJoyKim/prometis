@@ -1,0 +1,13 @@
+{
+  "kind": "Menu",
+  "version": 1,
+  "menuCd": "EMP_MENU",
+  "menuNm": "사원 관리",
+  "parentMenuCd": null,
+  "orderNum": 1,
+  "icon": "fas fa-users",
+  "objectCode": "EMP_VIEW",
+  "permissions": [
+    "HR_USER"
+  ]
+}

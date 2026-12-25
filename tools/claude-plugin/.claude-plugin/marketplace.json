@@ -1,0 +1,17 @@
+{
+  "name": "prometis",
+  "owner": {
+    "name": "Prometis"
+  },
+  "metadata": {
+    "description": "Prometis 애플리케이션의 화면과 워크플로우를 DSL 저장소에서 만드는 Claude Code 플러그인"
+  },
+  "plugins": [
+    {
+      "name": "prometis",
+      "source": "./plugins/prometis",
+      "description": "Prometis DSL(화면, 워크플로우, 쿼리, REST API, 메뉴) 작성 절차. Prometis MCP 서버와 함께 쓴다.",
+      "version": "0.1.0"
+    }
+  ]
+}

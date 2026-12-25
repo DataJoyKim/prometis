@@ -1,0 +1,37 @@
+{
+  "kind": "ViewAction",
+  "version": 1,
+  "actionName": "save",
+  "displayName": "저장",
+  "type": "WORKFLOW",
+  "argsName": null,
+  "contents": {
+    "workflowCode": "EMP_SAVE",
+    "confirmMsg": "저장하시겠습니까?",
+    "requestMessages": [
+      {
+        "messageId": "empList",
+        "columnSet": ""
+      }
+    ],
+    "resultHandler": [
+      {
+        "orderNum": "1",
+        "handlerType": "ALERT",
+        "handlerContent": ""
+      },
+      {
+        "orderNum": "2",
+        "handlerType": "ACTION",
+        "handlerContent": "{\"actionName\": \"search\"}"
+      }
+    ],
+    "failureHandler": [
+      {
+        "orderNum": "1",
+        "handlerType": "ALERT",
+        "handlerContent": ""
+      }
+    ]
+  }
+}

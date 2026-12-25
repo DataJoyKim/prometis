@@ -1,0 +1,9 @@
+{
+  "kind": "ViewAction",
+  "version": 1,
+  "actionName": "search",
+  "displayName": "조회",
+  "type": "SCRIPT",
+  "argsName": null,
+  "contents": null
+}

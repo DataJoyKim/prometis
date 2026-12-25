@@ -1,0 +1,9 @@
+{
+  "kind": "ViewAction",
+  "version": 1,
+  "actionName": "addRow",
+  "displayName": "행 추가",
+  "type": "SCRIPT",
+  "argsName": null,
+  "contents": null
+}

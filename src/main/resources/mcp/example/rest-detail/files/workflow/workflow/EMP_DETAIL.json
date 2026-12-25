@@ -1,0 +1,88 @@
+{
+  "kind": "Workflow",
+  "version": 1,
+  "workflowCode": "EMP_DETAIL",
+  "displayName": "사원 상세 조회",
+  "note": null,
+  "useAuthValidation": false,
+  "permissions": [],
+  "ipGroups": [],
+  "domains": [],
+  "nodes": [
+    {
+      "nodeId": "n1",
+      "functionType": "SQL",
+      "functionName": "EMP_DETAIL",
+      "errorResolveType": null,
+      "orderNum": 1,
+      "isLogging": null,
+      "requestMessageId": "detailParam",
+      "responseMessageId": "empDetail",
+      "requestMessageType": "SELECT",
+      "responseMessageType": "SELECT",
+      "positionX": 80,
+      "positionY": 120
+    },
+    {
+      "nodeId": "c1",
+      "functionType": "CONDITION",
+      "functionName": "",
+      "errorResolveType": null,
+      "orderNum": 2,
+      "isLogging": null,
+      "requestMessageId": "empDetail",
+      "responseMessageId": null,
+      "requestMessageType": "SELECT",
+      "responseMessageType": "NONE",
+      "positionX": 320,
+      "positionY": 120
+    },
+    {
+      "nodeId": "e1",
+      "functionType": "ERROR_MESSAGE",
+      "functionName": "",
+      "errorResolveType": null,
+      "orderNum": 3,
+      "isLogging": null,
+      "requestMessageId": "detailParam",
+      "responseMessageId": null,
+      "requestMessageType": "SELECT",
+      "responseMessageType": "NONE",
+      "positionX": 560,
+      "positionY": 280
+    }
+  ],
+  "edges": [
+    {
+      "sourceNodeId": "n1",
+      "targetNodeId": "c1",
+      "branchType": "DEFAULT",
+      "branchId": null,
+      "orderNum": 1
+    },
+    {
+      "sourceNodeId": "c1",
+      "targetNodeId": "e1",
+      "branchType": "ELSE",
+      "branchId": null,
+      "orderNum": 2
+    }
+  ],
+  "conditions": [
+    {
+      "nodeId": "c1",
+      "branchId": "found",
+      "conditionExpression": "params.length > 0",
+      "orderNum": 1
+    }
+  ],
+  "errorResponses": [
+    {
+      "nodeId": "e1",
+      "status": 404,
+      "code": "E-EMP-404",
+      "message": "사원이 없습니다.",
+      "contents": null
+    }
+  ]
+}

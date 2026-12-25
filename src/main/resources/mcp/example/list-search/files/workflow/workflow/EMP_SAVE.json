@@ -1,0 +1,32 @@
+{
+  "kind": "Workflow",
+  "version": 1,
+  "workflowCode": "EMP_SAVE",
+  "displayName": "사원 저장",
+  "note": null,
+  "useAuthValidation": true,
+  "permissions": [
+    "VALID_PASS"
+  ],
+  "ipGroups": [],
+  "domains": [],
+  "nodes": [
+    {
+      "nodeId": "n1",
+      "functionType": "ENTITY",
+      "functionName": "EMP",
+      "errorResolveType": null,
+      "orderNum": 1,
+      "isLogging": null,
+      "requestMessageId": "empList",
+      "responseMessageId": "empSaved",
+      "requestMessageType": "SELECT",
+      "responseMessageType": "SELECT",
+      "positionX": 80,
+      "positionY": 120
+    }
+  ],
+  "edges": [],
+  "conditions": [],
+  "errorResponses": []
+}

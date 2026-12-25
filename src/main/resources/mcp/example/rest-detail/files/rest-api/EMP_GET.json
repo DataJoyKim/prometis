@@ -1,0 +1,37 @@
+{
+  "kind": "RestApi",
+  "version": 1,
+  "apiCode": "EMP_GET",
+  "displayName": "사원 조회",
+  "httpMethod": "GET",
+  "path": "/employees/{empId}",
+  "workflowCode": "EMP_DETAIL",
+  "bodyDataType": null,
+  "bodyMessageId": null,
+  "description": "사번으로 사원 한 명을 조회한다.",
+  "enabled": true,
+  "responseType": "JSON",
+  "responseMessageId": "empDetail",
+  "responseDataType": "OBJECT",
+  "fileMessageId": null,
+  "fileContentKey": null,
+  "fileContentEncoding": null,
+  "fileNameKey": null,
+  "fileName": null,
+  "fileContentTypeKey": null,
+  "parameters": [
+    {
+      "paramIn": "PATH",
+      "paramKey": "p1",
+      "parentKey": null,
+      "name": "empId",
+      "dataType": "STRING",
+      "required": true,
+      "defaultValue": null,
+      "messageId": "detailParam",
+      "mappingKey": "emp_id",
+      "description": "사번",
+      "orderNum": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "Workflow",
+  "version": 1,
+  "workflowCode": "EMP_LIST",
+  "displayName": "사원 목록 조회",
+  "note": null,
+  "useAuthValidation": true,
+  "permissions": [
+    "VALID_PASS"
+  ],
+  "ipGroups": [],
+  "domains": [],
+  "nodes": [
+    {
+      "nodeId": "n1",
+      "functionType": "SQL",
+      "functionName": "EMP_LIST",
+      "errorResolveType": null,
+      "orderNum": 1,
+      "isLogging": null,
+      "requestMessageId": "searchParam",
+      "responseMessageId": "empList",
+      "requestMessageType": "SELECT",
+      "responseMessageType": "SELECT",
+      "positionX": 80,
+      "positionY": 120
+    }
+  ],
+  "edges": [],
+  "conditions": [],
+  "errorResponses": []
+}
