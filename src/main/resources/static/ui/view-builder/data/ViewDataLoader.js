@@ -20,6 +20,10 @@ class ViewDataLoader {
         if (children.length > 0) {
             data.children = children;
         }
+        else {
+            // options 에는 불러온 DSL 의 children 이 남아 있으므로, 비워진 컨테이너는 지워준다
+            delete data.children;
+        }
 
         return data;
     }
