@@ -138,6 +138,51 @@ class OptionPanel {
         return formGroupEl;
     }
 
+    // 아이콘 입력칸. 클래스를 직접 적거나 [선택]으로 목록(core/IconPresets.js)에서 고른다.
+    // 고르면 입력칸의 input 이벤트를 일으키므로 값 처리는 inputEvent() 하나로 받는다.
+    // 이벤트는 groupSections() 의 $panel.empty() 에 지워지지 않도록 jQuery 가 아닌 addEventListener 로 건다.
+    // 옵션 섹션이 overflow:hidden 이라 목록은 띄우지 않고 입력칸 아래에 펼친다.
+    iconInput(id, option) {
+        const $formGroup = this.input(id, option).addClass('vb-opt-icon');
+        const $input = $formGroup.find('input');
+        const $preview = $(`<span class="vb-opt-icon-preview"><i></i></span>`);
+        const $pickBtn = $(`<button type="button" class="vb-opt-icon-pick" aria-expanded="false"><i class="fas fa-icons"></i><span>선택</span></button>`);
+        const $list = $(`<div class="vb-opt-icon-list"></div>`);
+
+        const toggle = (open) => {
+            $list.toggleClass('show', open);
+            $pickBtn.attr('aria-expanded', $list.hasClass('show'));
+        };
+
+        for(const iconClass of ICON_PRESETS) {
+            const $option = $(`
+                <button type="button" title="${iconClass}">
+                    <i class="${iconClass}"></i>
+                    <span>${iconClass.split(' ').pop().replace('fa-', '')}</span>
+                </button>
+            `);
+            $option[0].addEventListener('click', () => {
+                $input.val(iconClass);
+                $input[0].dispatchEvent(new Event('input', {bubbles: true}));
+                toggle(false);
+            });
+            $list.append($option);
+        }
+
+        $pickBtn[0].addEventListener('click', () => toggle());
+        $formGroup[0].addEventListener('input', () => $preview.children('i').attr('class', $input.val()));
+
+        $input.wrap(`<div class="vb-opt-icon-row"></div>`).after($preview, $pickBtn);
+        $formGroup.append($list);
+
+        return $formGroup;
+    }
+
+    setIconValue(id, value) {
+        this.setValue(id, value);
+        $('#'+this.elementId(id)).siblings('.vb-opt-icon-preview').children('i').attr('class', value || '');
+    }
+
     codeEditor(id, option) {
         option.size = option.size || 'col-12';
 

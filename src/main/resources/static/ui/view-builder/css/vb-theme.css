@@ -599,7 +599,14 @@
 }
 
 #app-container .selected[data-type="card"] > .card {
-    box-shadow: 0 0 0 1px #7fa6d6;
+    border-color: #7fa6d6;
+    box-shadow: none;
+}
+
+/* Button 은 스타일 색을 그대로 두고 바깥에 선만 두른다 (반투명 배경이 덮으면 흰 글자가 안 보인다) */
+#app-container .selected[data-type="button"] {
+    background-color: var(--ui-btn-bg);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #7fa6d6;
 }
 
 /* Metric 은 흰 카드 모양을 그대로 보여준다 */
@@ -1050,6 +1057,92 @@
         font-size: 14px;
     }
 
+}
+
+/* ============ 옵션패널 아이콘 선택 (OptionPanel.iconInput) ============ */
+
+#app-container .vb-opt-icon-row {
+    display: flex;
+    gap: 6px;
+}
+
+#app-container .vb-opt-icon-row > input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#app-container .vb-opt-icon-preview,
+#app-container .vb-opt-icon-pick {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #d9d9d9;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: #3d3d3d;
+}
+
+#app-container .vb-opt-icon-preview {
+    width: 32px;
+    background: #f8f8f8;
+}
+
+#app-container .vb-opt-icon-pick {
+    padding: 0 10px;
+    background: #fff;
+    white-space: nowrap;
+}
+
+#app-container .vb-opt-icon-pick:hover {
+    background: #f2f2f2;
+}
+
+#app-container .vb-opt-icon-list {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 4px;
+    max-height: 240px;
+    margin-top: 6px;
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+}
+
+#app-container .vb-opt-icon-list.show {
+    display: grid;
+}
+
+#app-container .vb-opt-icon-list button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #555555;
+}
+
+#app-container .vb-opt-icon-list button:hover {
+    background: #f2f2f2;
+    color: #242323;
+}
+
+#app-container .vb-opt-icon-list i {
+    font-size: 15px;
+}
+
+#app-container .vb-opt-icon-list span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9.5px;
 }
 
 /* ============ Component picker modal ============

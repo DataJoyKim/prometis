@@ -32,7 +32,7 @@ class Checkbox extends ViewObject {
  * 체크됐을 때의 값은 checkedValue(input의 value)로 지정한다.
  * ======================================= */
     element(options, isBuilder) {
-        let $el = $(`<div class="form-group ${options.size}"></div>`);
+        let $el = $(`<div class="form-group ui-field ${options.size}"></div>`);
         if(isBuilder) {
             $el.addClass('component');
             $el.addClass('vb-item');

@@ -27,6 +27,8 @@ VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는
 - `input`/`select`/`date-input`/... 는 값을 화면에 보여줄 뿐 메시지에 자동으로 담기지 않는다. 값은 SCRIPT 액션에서 `$('#id').val()` 로 읽는다.
 - `select`/combo 컬럼의 `codeName` 은 화면 `codes[].target`.
 - `button` 의 `action` = 화면 액션 이름.
+- `button` 의 `variant` = 스타일. `default`(기본: 조회, 엑셀), `primary`(강조 먹색: 저장, 등록), `primary-blue`(강조 파란색), `secondary`(보조: 행 추가, 초기화), `danger`(위험: 삭제). 생략하면 `default`. 강조는 카드에 하나만, 한 화면에서는 먹색과 파란색 중 하나만 쓴다.
+- `card` 의 `icon` = 제목 앞 아이콘, Font Awesome 5 클래스 (선택). `description` = 제목 아래 작은 설명 (선택). `useHeaderDivider` = 헤더 구분선 (생략하면 보임, `false` 면 없앰).
 
 ## 타입
 

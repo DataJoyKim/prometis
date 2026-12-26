@@ -13,8 +13,16 @@ class Card extends ViewObject {
            id:this.componentId() + super.getComponentIdNumber(),
            size:"col-12",
            title:"Title",
-           useCardHeader:true
+           icon:"",
+           description:"",
+           useCardHeader:true,
+           useHeaderDivider:true
        };
+    }
+
+    // 헤더 구분선은 기본으로 보이고, 끈 카드만 없앤다 (옵션이 없는 예전 카드도 보인다)
+    dividerClass(options) {
+        return options.useHeaderDivider === false ? '' : 'ui-card-divided';
     }
 
 /* =======================================
@@ -25,7 +33,10 @@ class Card extends ViewObject {
         if(options.useCardHeader) {
             carHeaderHtml = `
                <div class="card-header">
-                    <h3 class="card-title">${options.title}</h3>
+                    <div class="ui-card-heading">
+                        <h3 class="card-title"><i class="ui-card-icon"></i><span class="ui-card-title-text">${options.title}</span></h3>
+                        <p class="ui-card-desc"></p>
+                    </div>
                     <div class="card-tools">
                     </div>
                </div>
@@ -34,13 +45,15 @@ class Card extends ViewObject {
 
         let el = $(`
             <div class="${options.size}">
-                 <div id="${options.id}" class="card">
+                 <div id="${options.id}" class="card ui-card ${this.dividerClass(options)}">
                      ${carHeaderHtml}
                  </div>
             </div>
         `);
 
         const cardEl = el.children(".card");
+        cardEl.find(".ui-card-icon").addClass(options.icon || '');
+        cardEl.find(".ui-card-desc").text(options.description || '');
 
         if (children && children.cardHeader) {
             cardEl.children(".card-header").children(".card-tools").append(children.cardHeader);
@@ -67,9 +80,12 @@ class Card extends ViewObject {
         let el = `
             <div id="${options.id}" class="component ${options.size} vb-item" data-type="${this.componentId()}">
                 ${super.componentDeleteBtn()}
-                 <div class="card">
+                 <div class="card ui-card ${this.dividerClass(options)}">
                     <div class="card-header ${cardHeaderClass}">
-                        <h3 class="card-title">${options.title}</h3>
+                        <div class="ui-card-heading">
+                            <h3 class="card-title"><i class="ui-card-icon"></i><span class="ui-card-title-text">${options.title}</span></h3>
+                            <p class="ui-card-desc"></p>
+                        </div>
                         <div class="card-tools vb-container">
                         </div>
                     </div>
@@ -77,24 +93,34 @@ class Card extends ViewObject {
             </div>
         `;
 
-        return $(el);
+        const $el = $(el);
+        const {cardIconEl, cardDescEl} = this.getElement($el);
+        cardIconEl.addClass(options.icon || '');
+        cardDescEl.text(options.description || '');
+
+        return $el;
     }
 
     styleBuilder() {
         return `
             .vb-item[data-type="${this.componentId()}"] .card-tools {
-                padding-left: 60px;
-                min-width: 140px;
-                width: auto;
-                min-height: 34px;
-                height: auto;
-                border: 1px dashed #cacaca;
-                border-radius: 6px;
-                background-color: #fafafa;
+                padding: 3px 3px 3px 32px;
+                min-height: 40px;
+                border: 1px dashed transparent;
+                border-radius: 10px;
                 transition: border-color .12s ease, background-color .12s ease;
             }
+            /* 버튼 영역 점선은 비어 있거나 카드를 가리키거나 선택했을 때만 보인다 */
+            .vb-item[data-type="${this.componentId()}"] .card-tools:not(:has(> *)) {
+                min-width: 150px;
+                border-color: #cacaca;
+                background-color: #fafafa;
+            }
+            .vb-item[data-type="${this.componentId()}"]:hover > .card > .card-header > .card-tools,
+            .vb-item[data-type="${this.componentId()}"].selected > .card > .card-header > .card-tools {
+                border-color: #cacaca;
+            }
             .vb-item[data-type="${this.componentId()}"] .card-tools:hover {
-                border-color: #9a9a9a;
                 background-color: #f4f4f4;
             }
         `;
@@ -135,7 +161,9 @@ class Card extends ViewObject {
         return {
             cardEl:cardEl,
             cardHeaderEl:cardHeaderEl,
-            cardTitleEl:cardHeaderEl.children(".card-title"),
+            cardIconEl:cardHeaderEl.find("> .ui-card-heading > .card-title > .ui-card-icon"),
+            cardTitleEl:cardHeaderEl.find("> .ui-card-heading > .card-title > .ui-card-title-text"),
+            cardDescEl:cardHeaderEl.find("> .ui-card-heading > .ui-card-desc"),
             cardToolsEl:cardHeaderEl.children(".card-tools")
         }
     }
@@ -151,7 +179,10 @@ class Card extends ViewObject {
 
         $panel.append(this.optionPanel.sectionTitle('헤더'));
         $panel.append(this.optionPanel.toggle('header-use',{label:'Card Header 사용', size:'col-12'}));
+        $panel.append(this.optionPanel.toggle('header-divider',{label:'헤더 구분선', size:'col-12'}));
+        $panel.append(this.optionPanel.iconInput('icon',{label:'Card Header 아이콘', size:'col-12', placeholder:'fas fa-building'}));
         $panel.append(this.optionPanel.input('title-input',{label:'Card Header 제목', size:'col-12'}));
+        $panel.append(this.optionPanel.input('description-input',{label:'Card Header 설명', size:'col-12', placeholder:'제목 아래에 작게 보입니다 (선택)'}));
         $panel.append(this.optionPanel.button('button-add',{label:'헤더 버튼 추가', size:'col-12', btnLabel:'추가',icon:'fas fa-plus'}));
 
         $panel.append(this.optionPanel.sectionTitle('내용'));
@@ -161,13 +192,16 @@ class Card extends ViewObject {
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
+        this.optionPanel.setIconValue('icon',options.icon);
         this.optionPanel.setValue('title-input',options.title);
+        this.optionPanel.setValue('description-input',options.description);
         this.optionPanel.setValue('size',options.size);
         this.optionPanel.check('header-use',options.useCardHeader);
+        this.optionPanel.check('header-divider',options.useHeaderDivider !== false);
     }
 
     optionPanelEvent($el, options, componentFactory) {
-        const {cardEl, cardHeaderEl, cardTitleEl, cardToolsEl} = this.getElement($el);
+        const {cardEl, cardHeaderEl, cardIconEl, cardTitleEl, cardDescEl, cardToolsEl} = this.getElement($el);
 
         this.optionPanel.inputEvent('id',(e) => {
             super.changeOptionValue($el, options, 'id', $(e.target).val());
@@ -178,9 +212,20 @@ class Card extends ViewObject {
             super.changeSize($el, options.size);
         });
 
+        this.optionPanel.inputEvent('icon',(e) => {
+            cardIconEl.removeClass(options.icon || '');
+            super.changeOptionValue($el, options, 'icon', $(e.target).val().trim());
+            cardIconEl.addClass(options.icon);
+        });
+
         this.optionPanel.inputEvent('title-input',(e) => {
             super.changeOptionValue($el, options, 'title', $(e.target).val());
             cardTitleEl.text(options.title);
+        });
+
+        this.optionPanel.inputEvent('description-input',(e) => {
+            super.changeOptionValue($el, options, 'description', $(e.target).val());
+            cardDescEl.text(options.description);
         });
 
         this.optionPanel.clickEvent('button-add',(e) => {
@@ -189,6 +234,11 @@ class Card extends ViewObject {
 
         this.optionPanel.clickEvent('body-add',(e) => {
             super.addComponentByType(componentFactory, 'card-body', cardEl);
+        });
+
+        this.optionPanel.clickEvent('header-divider',(e) => {
+            super.changeOptionValue($el, options, 'useHeaderDivider', $(e.target).is(':checked'));
+            cardEl.toggleClass('ui-card-divided', options.useHeaderDivider);
         });
 
         this.optionPanel.clickEvent('header-use',(e) => {

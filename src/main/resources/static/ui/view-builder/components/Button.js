@@ -14,6 +14,7 @@ class Button extends ViewObject {
             id:this.componentId() + super.getComponentIdNumber(),
             label:'Button',
             icon:'fas fa-search',
+            variant:'default',
             action:''
        };
     }
@@ -24,17 +25,17 @@ class Button extends ViewObject {
     element(options, isBuilder) {
         let $el;
         if(isBuilder) {
-            $el = $(`<div id="${options.id}" type="button" class="btn btn-default btn-sm" ></div>`);
+            $el = $(`<div id="${options.id}" type="button" class="btn btn-sm ui-btn" ></div>`);
             $el.addClass('component');
             $el.addClass('vb-item');
             $el.attr('data-type', this.componentId());
             $el.append(super.componentDeleteBtn());
         }
         else {
-            $el = $(`<button id="${options.id}" type="button" class="btn btn-default btn-sm" onclick="VB.doAction('${options.action}')"></button>`);
+            $el = $(`<button id="${options.id}" type="button" class="btn btn-sm ui-btn" onclick="VB.doAction('${options.action}')"></button>`);
         }
 
-        $el.css('margin-left', '2px');
+        $el.addClass(this.variantClass(options.variant));
 
         let $iconEl = $(`<i class="btn-icon"></i>`);
         $iconEl.addClass(options.icon);
@@ -44,6 +45,13 @@ class Button extends ViewObject {
         $el.append($labelEl);
 
         return $el;
+    }
+
+    // 버튼 스타일 클래스 (core/css/component-theme.css). 지정하지 않은 예전 화면의 버튼은 기본으로 보인다
+    variantClass(variant) {
+        const variants = ['primary', 'primary-blue', 'secondary', 'danger'];
+
+        return variants.includes(variant) ? `ui-btn-${variant}` : 'ui-btn-default';
     }
 
 /* =======================================
@@ -85,6 +93,13 @@ class Button extends ViewObject {
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
 
         $panel.append(this.optionPanel.sectionTitle('표시'));
+        $panel.append(this.optionPanel.select('variant',{label:'스타일', size:'col-12', options:`
+            <option value="default">기본</option>
+            <option value="primary">강조(먹색)</option>
+            <option value="primary-blue">강조(파란색)</option>
+            <option value="secondary">보조</option>
+            <option value="danger">위험</option>
+        `}));
         $panel.append(this.optionPanel.input('icon',{label:'아이콘', size:'col-12'}));
         $panel.append(this.optionPanel.input('text',{label:'라벨', size:'col-12'}));
 
@@ -96,6 +111,7 @@ class Button extends ViewObject {
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
+        this.optionPanel.setValue('variant',options.variant || 'default');
         this.optionPanel.setValue('icon',options.icon);
         this.optionPanel.setValue('text',options.label);
         this.optionPanel.setValue('action',options.action);
@@ -106,6 +122,12 @@ class Button extends ViewObject {
 
         this.optionPanel.inputEvent('id',(e) => {
             super.changeOptionValue($el, options, 'id', $(e.target).val());
+        });
+
+        this.optionPanel.changeEvent('variant',(e) => {
+            $el.removeClass(this.variantClass(options.variant));
+            super.changeOptionValue($el, options, 'variant', $(e.target).val());
+            $el.addClass(this.variantClass(options.variant));
         });
 
         this.optionPanel.inputEvent('text',(e) => {

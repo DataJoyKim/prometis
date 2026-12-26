@@ -46,7 +46,7 @@ class Radio extends ViewObject {
  * (name이 같아야 브라우저가 하나만 선택되도록 묶어준다.)
  * ======================================= */
     element(options, isBuilder) {
-        let $el = $(`<div class="form-group ${options.size}"></div>`);
+        let $el = $(`<div class="form-group ui-field ${options.size}"></div>`);
         if(isBuilder) {
             $el.addClass('component');
             $el.addClass('vb-item');

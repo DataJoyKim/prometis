@@ -29,7 +29,7 @@ class Select extends ViewObject {
  * Element Define
  * ======================================= */
     element(options, isBuilder) {
-        let $el = $(`<div class="form-group ${options.size}"></div>`);
+        let $el = $(`<div class="form-group ui-field ${options.size}"></div>`);
         if(isBuilder) {
             $el.addClass('component');
             $el.addClass('vb-item');

@@ -33,7 +33,7 @@ class Toggle extends ViewObject {
  * (문구가 없어도 스위치를 그리는 건 custom-control-label이므로 항상 붙여둔다.)
  * ======================================= */
     element(options, isBuilder) {
-        let $el = $(`<div class="form-group ${options.size}"></div>`);
+        let $el = $(`<div class="form-group ui-field ${options.size}"></div>`);
         if(isBuilder) {
             $el.addClass('component');
             $el.addClass('vb-item');

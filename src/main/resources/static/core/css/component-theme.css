@@ -1,0 +1,227 @@
+/*
+ * 화면빌더 컴포넌트(Card, Button, 입력 필드) 모양. 빌더 캔버스와 실제 화면이 같은 파일을 쓴다.
+ * 콘솔 화면과 FILE 화면의 .card / .btn 은 바뀌지 않도록 ui- 클래스가 붙은 것만 꾸민다.
+ */
+
+/* ============ Card ============ */
+
+.ui-card {
+    border: 1px solid #e6e8eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+.ui-card > .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px 0;
+    border-bottom: 0;
+}
+
+/* AdminLTE 의 clearfix 가 flex 항목으로 끼어들지 않게 한다 */
+.ui-card > .card-header::after {
+    display: none;
+}
+
+.ui-card-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-card-heading > .card-title {
+    float: none;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: -.01em;
+    color: #1f2328;
+}
+
+.ui-card-icon {
+    margin-right: 8px;
+    font-size: 14px;
+    color: #656d76;
+}
+
+/* 아이콘을 비워 두면 제목 앞 간격도 없앤다 */
+.ui-card-icon:not([class*="fa-"]) {
+    display: none;
+}
+
+.ui-card-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 19px;
+    color: #656d76;
+}
+
+.ui-card-desc:empty {
+    display: none;
+}
+
+.ui-card > .card-header > .card-tools {
+    float: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 0 0 auto;
+}
+
+.ui-card > .card-body:not(.vb-item) {
+    padding: 12px 16px 16px;
+}
+
+/* 헤더 구분선 (Card 의 useHeaderDivider) */
+.ui-card-divided > .card-header {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e6e8eb;
+}
+
+.ui-card-divided > .card-body:not(.vb-item) {
+    padding-top: 16px;
+}
+
+/* 헤더를 끈 카드 */
+.ui-card > .card-body:not(.vb-item):first-child {
+    padding-top: 16px;
+}
+
+/* 카드 본문에 바로 놓인 필드는 제목과 왼쪽 선을 맞추고, 아래 여백이 두 번 들어가지 않게 한다 */
+.ui-card > .card-body:not(.vb-item) > .ui-field {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.ui-card > .card-body:not(.vb-item) > .ui-field:last-child {
+    margin-bottom: 0;
+}
+
+/* ============ 입력 필드 (Input, Select, DateInput, TextArea, Checkbox, Radio, Toggle) ============ */
+
+.ui-field {
+    margin-bottom: 14px;
+}
+
+/* 라벨은 카드 제목(15px)보다 작게 */
+.ui-field.form-group > label {
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 19px;
+    color: #57606a;
+}
+
+/* 수평배치: 라벨 첫 줄을 입력칸(31px) 가운데에 맞추고, 지정한 라벨 너비가 줄지 않게 한다 */
+.ui-field.form-group.d-flex > label {
+    flex-shrink: 0;
+    margin-bottom: 0;
+    padding-top: 6px;
+}
+
+.ui-field.d-flex > .custom-control,
+.ui-field.d-flex > .vb-radio-group {
+    padding-top: 3px;
+}
+
+/* 체크박스, 라디오, 토글 옆 문구 */
+.ui-field .custom-control > .custom-control-label {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 24px;
+}
+
+/* ============ Button ============ */
+
+.ui-btn {
+    --ui-btn-bg: #ffffff;
+    --ui-btn-bg-hover: #f6f7f9;
+    --ui-btn-border: #d5d9de;
+    --ui-btn-color: #24292f;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--ui-btn-border);
+    border-radius: 8px;
+    background-color: var(--ui-btn-bg);
+    color: var(--ui-btn-color);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+
+.ui-btn:hover {
+    background-color: var(--ui-btn-bg-hover);
+    color: var(--ui-btn-color);
+}
+
+.ui-btn:focus {
+    box-shadow: none;
+}
+
+.ui-btn:focus-visible {
+    outline: 2px solid #7fa6d6;
+    outline-offset: 2px;
+}
+
+.ui-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.ui-btn > .btn-icon {
+    font-size: 12px;
+}
+
+/* 아이콘을 비워 두면 글자 앞 간격도 없앤다 */
+.ui-btn > .btn-icon:not([class*="fa-"]) {
+    display: none;
+}
+
+.ui-btn + .ui-btn {
+    margin-left: 8px;
+}
+
+.card-tools > .ui-btn + .ui-btn {
+    margin-left: 0;
+}
+
+/* 강조 (먹색) */
+.ui-btn-primary {
+    --ui-btn-bg: #242323;
+    --ui-btn-bg-hover: #3f3e3e;
+    --ui-btn-border: transparent;
+    --ui-btn-color: #ffffff;
+}
+
+/* 강조 (파란색) */
+.ui-btn-primary-blue {
+    --ui-btn-bg: #2563eb;
+    --ui-btn-bg-hover: #1d4fd0;
+    --ui-btn-border: transparent;
+    --ui-btn-color: #ffffff;
+}
+
+/* 보조 */
+.ui-btn-secondary {
+    --ui-btn-bg: #f1f3f5;
+    --ui-btn-bg-hover: #e6e9ed;
+    --ui-btn-border: #dfe3e7;
+    --ui-btn-color: #3d444d;
+}
+
+/* 위험 */
+.ui-btn-danger {
+    --ui-btn-bg-hover: #fdf0f0;
+    --ui-btn-border: #f1b5b5;
+    --ui-btn-color: #c62828;
+}
