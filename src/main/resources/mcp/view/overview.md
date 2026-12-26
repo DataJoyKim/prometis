@@ -4,19 +4,18 @@ VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는
 
 ## 뼈대
 
-맨 위는 `layout` 하나이고 그 안에 `row` → `col`/`card` 를 둔다.
+맨 위에는 `row` 를 둔다(여러 개 가능). 그 안에 `col`/`card` 를 둔다.
 
 ```json
-[ { "type": "layout", "id": "layout", "children": [
-    { "type": "row", "id": "row1", "children": [
-      { "type": "card", "id": "card1", "size": "col-12", "title": "사원 목록", "useCardHeader": true, "children": [
-        { "type": "button", "id": "button1", "label": "조회", "icon": "fas fa-search", "action": "search" },
-        { "type": "card-body", "id": "card-body1", "children": [ ... ] }
-      ] }
+[ { "type": "row", "id": "row1", "children": [
+    { "type": "card", "id": "card1", "size": "col-12", "title": "사원 목록", "useCardHeader": true, "children": [
+      { "type": "button", "id": "button1", "label": "조회", "icon": "fas fa-search", "action": "search" },
+      { "type": "card-body", "id": "card-body1", "children": [ ... ] }
     ] }
 ] } ]
 ```
 
+- `layout` 은 `content` 에 넣지 않는다. 화면빌더가 편집할 때 자동으로 씌우는 바깥 틀이고 저장되지 않는다. 넣으면 실제 화면에서 그 안의 컴포넌트가 그려지지 않는다.
 - `card` 의 children 에는 `button`/`custom-html`(헤더 오른쪽 도구 영역)과 `card-body`(본문)만 둔다.
 - `size` 는 Bootstrap 그리드 클래스 (`col-12`, `col-6`, `col-auto`).
 - `id` 는 화면 안에서 유일하게. 시트 `id` 는 전역 변수 이름이 되므로 영문·숫자만 (`empSheet`).

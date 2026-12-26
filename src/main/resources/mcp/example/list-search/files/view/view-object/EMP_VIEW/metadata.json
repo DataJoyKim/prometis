@@ -9,130 +9,124 @@
   "useToolbar": false,
   "content": [
     {
-      "type": "layout",
-      "id": "layout",
+      "type": "row",
+      "id": "row1",
       "children": [
         {
-          "type": "row",
-          "id": "row1",
+          "type": "card",
+          "id": "card1",
+          "size": "col-12",
+          "title": "사원 검색",
+          "useCardHeader": true,
           "children": [
             {
-              "type": "card",
-              "id": "card1",
-              "size": "col-12",
-              "title": "사원 검색",
-              "useCardHeader": true,
-              "children": [
-                {
-                  "type": "button",
-                  "id": "button1",
-                  "label": "조회",
-                  "icon": "fas fa-search",
-                  "action": "search"
-                },
-                {
-                  "type": "card-body",
-                  "id": "card-body1",
-                  "children": [
-                    {
-                      "type": "input",
-                      "id": "keyword",
-                      "size": "col-auto",
-                      "width": "350px",
-                      "label": "이름",
-                      "labelWidth": "80px",
-                      "horizontal": true,
-                      "editable": true,
-                      "hidden": false
-                    }
-                  ]
-                }
-              ]
+              "type": "button",
+              "id": "button1",
+              "label": "조회",
+              "icon": "fas fa-search",
+              "action": "search"
             },
             {
-              "type": "card",
-              "id": "card2",
-              "size": "col-12",
-              "title": "사원 목록",
-              "useCardHeader": true,
+              "type": "card-body",
+              "id": "card-body1",
               "children": [
                 {
-                  "type": "button",
-                  "id": "button2",
-                  "label": "행 추가",
-                  "icon": "fas fa-plus",
-                  "action": "addRow"
-                },
+                  "type": "input",
+                  "id": "keyword",
+                  "size": "col-auto",
+                  "width": "350px",
+                  "label": "이름",
+                  "labelWidth": "80px",
+                  "horizontal": true,
+                  "editable": true,
+                  "hidden": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "card",
+          "id": "card2",
+          "size": "col-12",
+          "title": "사원 목록",
+          "useCardHeader": true,
+          "children": [
+            {
+              "type": "button",
+              "id": "button2",
+              "label": "행 추가",
+              "icon": "fas fa-plus",
+              "action": "addRow"
+            },
+            {
+              "type": "button",
+              "id": "button3",
+              "label": "저장",
+              "icon": "fas fa-save",
+              "action": "save"
+            },
+            {
+              "type": "card-body",
+              "id": "card-body2",
+              "children": [
                 {
-                  "type": "button",
-                  "id": "button3",
-                  "label": "저장",
-                  "icon": "fas fa-save",
-                  "action": "save"
-                },
-                {
-                  "type": "card-body",
-                  "id": "card-body2",
-                  "children": [
+                  "type": "sheet",
+                  "id": "empSheet",
+                  "dataProvider": "empList",
+                  "width": "100%",
+                  "height": "500px",
+                  "useSeq": true,
+                  "useStatus": true,
+                  "useDelete": true,
+                  "useDnd": false,
+                  "useExpendLastColumn": true,
+                  "offCellFocus": false,
+                  "offDisableColumnColor": false,
+                  "columns": [
                     {
-                      "type": "sheet",
-                      "id": "empSheet",
-                      "dataProvider": "empList",
-                      "width": "100%",
-                      "height": "500px",
-                      "useSeq": true,
-                      "useStatus": true,
-                      "useDelete": true,
-                      "useDnd": false,
-                      "useExpendLastColumn": true,
-                      "offCellFocus": false,
-                      "offDisableColumnColor": false,
-                      "columns": [
-                        {
-                          "field": "emp_id",
-                          "label": "사번",
-                          "type": "text",
-                          "width": 120,
-                          "align": "center",
-                          "hide": false,
-                          "editable": true,
-                          "required": true
-                        },
-                        {
-                          "field": "emp_name",
-                          "label": "이름",
-                          "type": "text",
-                          "width": 150,
-                          "align": "left",
-                          "hide": false,
-                          "editable": true,
-                          "required": true
-                        },
-                        {
-                          "field": "dept_name",
-                          "label": "부서",
-                          "type": "text",
-                          "width": 150,
-                          "align": "left",
-                          "hide": false,
-                          "editable": true,
-                          "required": false
-                        },
-                        {
-                          "field": "use_yn",
-                          "label": "사용",
-                          "type": "combo",
-                          "width": 100,
-                          "align": "center",
-                          "hide": false,
-                          "editable": true,
-                          "required": false,
-                          "codeName": "USE_YN",
-                          "useFirstItem": false,
-                          "firstItemLabel": "",
-                          "firstItemValue": ""
-                        }
-                      ]
+                      "field": "emp_id",
+                      "label": "사번",
+                      "type": "text",
+                      "width": 120,
+                      "align": "center",
+                      "hide": false,
+                      "editable": true,
+                      "required": true
+                    },
+                    {
+                      "field": "emp_name",
+                      "label": "이름",
+                      "type": "text",
+                      "width": 150,
+                      "align": "left",
+                      "hide": false,
+                      "editable": true,
+                      "required": true
+                    },
+                    {
+                      "field": "dept_name",
+                      "label": "부서",
+                      "type": "text",
+                      "width": 150,
+                      "align": "left",
+                      "hide": false,
+                      "editable": true,
+                      "required": false
+                    },
+                    {
+                      "field": "use_yn",
+                      "label": "사용",
+                      "type": "combo",
+                      "width": 100,
+                      "align": "center",
+                      "hide": false,
+                      "editable": true,
+                      "required": false,
+                      "codeName": "USE_YN",
+                      "useFirstItem": false,
+                      "firstItemLabel": "",
+                      "firstItemValue": ""
                     }
                   ]
                 }
