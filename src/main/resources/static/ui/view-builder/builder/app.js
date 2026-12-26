@@ -1,5 +1,11 @@
 // 컴포넌트 랜더링
+// 준비가 끝나거나 실패하면 document 에 vb:builder-ready / vb:builder-failed 를 알린다 (view-builder.html 의 BUILDER_READY)
 $(function () {
+    const fail = function(error) {
+        console.error('화면빌더를 불러오지 못했습니다.', error);
+        $(document).trigger('vb:builder-failed');
+    };
+
     $.getJSON('/ui/view-builder/config/config.json', function(configs) {
         console.log('configs', configs);
         window.VB = window.VB || {};
@@ -22,9 +28,11 @@ $(function () {
 
                     window.VB.builder = new ViewBuilder('canvas', VB.actionsFactory, VB.componentFactory, VB.dropComponent, VB.viewDataLoader);
                     VB.builder.init();
-                });
-            });
-    });
+                    $(document).trigger('vb:builder-ready');
+                }).fail(fail);
+            })
+            .fail(fail);
+    }).fail(fail);
 });
 
 // 옵션패널

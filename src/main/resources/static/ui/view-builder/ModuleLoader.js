@@ -67,7 +67,7 @@ class ModuleLoader {
     }
 
     load(_callback) {
-        this.loadSequential(this.createModuleUrl(this.commonModules))
+        return this.loadSequential(this.createModuleUrl(this.commonModules))
             .then(() => this.loadSequential(this.createModuleUrl(this.beforeModules)))
             .then(() => this.loadParallel(this.createModuleUrl(this.actionsModules)))
             .then(() => this.loadParallel(this.createModuleUrl(this.componentsModules)))

@@ -394,6 +394,11 @@
         transition: background-color .25s ease, border-color .25s ease;
     }
 
+    #app-container #saveBtn:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
     #app-container #saveBtn.is-saved,
     #app-container #saveBtn.is-saved:hover {
         background: #28a745;
@@ -837,11 +842,25 @@
     // 편집기에 값을 넣는 중에는 change 이벤트를 변경으로 치지 않는다
     let JSON_SETTING = false;
 
+    // 화면빌더 모듈(builder/app.js)은 비동기로 로드되어 오브젝트 목록보다 늦게 준비될 수 있다.
+    // 캔버스는 이 준비가 끝난 뒤에 그린다
+    const BUILDER_READY = $.Deferred();
+    $(document).one('vb:builder-ready', () => BUILDER_READY.resolve());
+    $(document).one('vb:builder-failed', () => BUILDER_READY.reject());
+    // 지금 오브젝트의 내용이 편집기에 다 채워졌는지. 그 전에 저장하면 빈 화면이나 이전 오브젝트의 내용으로 덮어쓴다
+    let CONTENT_READY = false;
+    // 불러오기 순번. 늦게 도착한 이전 요청의 응답은 버린다
+    let LOAD_SEQ = 0;
+
     const OBJECT_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
     const TYPE_LABELS = {VIEW_BUILDER: '화면빌더', FILE: '소스코드'};
 
     $( document ).ready(function() {
         togglePreviewBtn(true);
+
+        BUILDER_READY.fail(function() {
+            App.toast.error('화면빌더를 불러오지 못했습니다. 페이지를 새로고침해주세요.');
+        });
 
         App.modalPopup.receiveParam('OBJECT_RESULT',async function(data){
             if(data.objectCode) {
@@ -1246,6 +1265,10 @@
         }
 
         if(tab === 'JSON') {
+            if(!CONTENT_READY) {
+                App.toast.warning('오브젝트 내용을 불러온 뒤에 사용할 수 있습니다.');
+                return;
+            }
             ensureJsonEditor();
             setJsonContent(VB.builder.getViewData());
             setBuilderTab('JSON');
@@ -1330,6 +1353,11 @@
             return;
         }
 
+        if(!CONTENT_READY) {
+            App.toast.warning('오브젝트 내용을 불러오지 못했거나 아직 불러오는 중이라 저장할 수 없습니다.');
+            return;
+        }
+
         if(EDITOR_MODE === 'FILE') {
             saveSource();
             return;
@@ -1399,6 +1427,23 @@
         $("#objectUpdatedAt").text(text).attr('title', text);
     }
 
+    // 내용을 새로 불러오기 시작한다. 끝날 때까지 저장을 막고, 이 불러오기의 순번을 돌려준다
+    function beginLoad() {
+        setContentReady(false);
+        $("#objectUpdatedAt").text('불러오는 중...').attr('title', '');
+        return ++LOAD_SEQ;
+    }
+
+    // 불러오지 못했다. 편집기에 남은 내용은 이 오브젝트의 것이 아니므로 저장은 계속 막아 둔다
+    function failLoad() {
+        $("#objectUpdatedAt").text('불러오지 못함').attr('title', '');
+    }
+
+    function setContentReady(ready) {
+        CONTENT_READY = ready;
+        $("#saveBtn").prop('disabled', !ready);
+    }
+
     // http 접속 등으로 클립보드 API 를 쓸 수 없으면 직접 복사하도록 보여준다
     function copyObjectCode() {
         const objectCode = $("#objectCode").val();
@@ -1439,8 +1484,12 @@
             return;
         }
 
+        const seq = beginLoad();
         httpClient.get(`/${APPLICATION_ID}/console/api/object`, {objectCode:objectCode},
             function(response){
+                if(seq !== LOAD_SEQ) {
+                    return;
+                }
                 if(response && response[0]){
                     CURRENT_OBJECT = {
                         objectCode: response[0].objectCode,
@@ -1464,6 +1513,10 @@
                 }
             },
             function(error){
+                if(seq !== LOAD_SEQ) {
+                    return;
+                }
+                failLoad();
                 App.toast.fromError(error);
             }
         );
@@ -1546,25 +1599,43 @@
         }
 
         const objectCode = CURRENT_OBJECT.objectCode;
-        setUpdatedAt(objectCode, null);
+        const seq = beginLoad();
 
         if(CURRENT_OBJECT.type === 'FILE') {
-            loadSource();
+            loadSource(seq);
             return;
         }
 
         App.httpClient.get(`/${APPLICATION_ID}/console/api/object-content`,{objectCode:objectCode},
             function(response){
-                if(response[0]) {
-                    setUpdatedAt(objectCode, response[0].updatedAt);
-                    loadEditor(JSON.parse(response[0].content));
-                }
-                else {
-                    // 만든 뒤 아직 저장하지 않은 화면빌더 오브젝트
-                    loadEditor([]);
-                }
+                // 빌더가 아직 준비 전이면 기다렸다가 그린다
+                BUILDER_READY.done(function() {
+                    if(seq !== LOAD_SEQ) {
+                        return;
+                    }
+                    try {
+                        // 만든 뒤 아직 저장하지 않은 화면빌더 오브젝트는 내용이 없다
+                        loadEditor(response[0] ? JSON.parse(response[0].content) : []);
+                    }
+                    catch(e) {
+                        console.error(e);
+                        failLoad();
+                        App.toast.error('저장된 내용으로 화면을 그리지 못했습니다.\n' + e.message);
+                        return;
+                    }
+                    setUpdatedAt(objectCode, response[0] && response[0].updatedAt);
+                    setContentReady(true);
+                }).fail(function() {
+                    if(seq === LOAD_SEQ) {
+                        failLoad();
+                    }
+                });
             },
             function(error){
+                if(seq !== LOAD_SEQ) {
+                    return;
+                }
+                failLoad();
                 App.toast.error("에러가 발생되었습니다.");
             }
         );
@@ -1598,10 +1669,13 @@
 
     /* ================= FILE: HTML 소스 ================= */
 
-    function loadSource() {
+    function loadSource(seq) {
         const objectCode = CURRENT_OBJECT.objectCode;
         App.httpClient.get(`/${APPLICATION_ID}/console/api/object-source`, {objectCode:objectCode},
             function(response){
+                if(seq !== LOAD_SEQ) {
+                    return;
+                }
                 setUpdatedAt(objectCode, response.updatedAt);
                 if(response.exists) {
                     setSourceContent(response.content, true, response.path);
@@ -1609,9 +1683,14 @@
                 else {
                     setSourceContent(defaultSource(CURRENT_OBJECT), false, response.path);
                 }
+                setContentReady(true);
                 SOURCE_EDITOR.focus();
             },
             function(error){
+                if(seq !== LOAD_SEQ) {
+                    return;
+                }
+                failLoad();
                 alertError(error, '소스를 불러오지 못했습니다.');
             }
         );
@@ -1675,6 +1754,7 @@
             success: function(response) {
                 setSourceContent(response.content, true, response.path);
                 setUpdatedAt(response.objectCode, response.updatedAt);
+                setContentReady(true);
                 App.toast.success('업로드한 파일로 소스를 저장했습니다.');
             },
             error: function(error) {
