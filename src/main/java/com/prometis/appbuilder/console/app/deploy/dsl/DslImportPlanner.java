@@ -114,7 +114,7 @@ public final class DslImportPlanner {
                 else if(remote == null) {
                     fileChanges.add(new DeployImportChange.FileChange(path, "DELETED", withContent ? local.content() : null, null));
                 }
-                else if(!remote.equals(local.content())) {
+                else if(!DslJson.sameContent(path, remote, local.content())) {
                     fileChanges.add(new DeployImportChange.FileChange(path, "MODIFIED",
                             withContent ? local.content() : null, withContent ? remote : null));
                 }

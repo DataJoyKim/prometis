@@ -99,6 +99,15 @@ class DeployServiceTest {
     }
 
     @Test
+    void 저장소_JSON의_표기만_다르면_바뀐_파일로_보지_않는다() {
+        when(gitHubClient.getBlobText(any(), eq("old-sha"))).thenReturn(changed.content().replace(" ", "").replace("\n", ""));
+
+        DeployCompareResult result = deployService.compare(APP);
+
+        assertEquals(List.of("C003", "C999"), result.changes().stream().map(DeployChange::id).sorted().toList());
+    }
+
+    @Test
     void 바뀐_파일만_커밋하고_브랜치를_옮긴다() {
         when(gitHubClient.createTree(any(), eq("tree-sha"), anyList(), anyInt())).thenReturn("new-tree");
         when(gitHubClient.createCommit(any(), anyString(), eq("new-tree"), eq(HEAD))).thenReturn(new GitHubClient.CommitInfo("new-commit", "https://github.com/acme/dsl/commit/new-commit"));

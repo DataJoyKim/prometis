@@ -4,6 +4,7 @@ import com.prometis.appbuilder.console.app.deploy.dsl.DslExporter;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslFile;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslFolder;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslIssue;
+import com.prometis.appbuilder.console.app.deploy.dsl.DslJson;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslValidator;
 import com.prometis.appbuilder.console.app.deploy.dto.*;
 import com.prometis.appbuilder.console.app.deploy.github.GitHubClient;
@@ -229,6 +230,10 @@ public class DeployService {
             }
             else if(!remoteSha.equals(file.gitBlobSha())) {
                 String before = withContent ? gitHubClient.getBlobText(target, remoteSha) : null;
+                if(withContent && DslJson.sameContent(file.path(), before, file.content())) {
+                    // 띄어쓰기 같은 JSON 표기만 다르다. 커밋할 때는 비교 화면에서 고른 파일만 올리므로 다시 내려받아 확인하지 않는다
+                    continue;
+                }
                 changes.add(new DeployChange(file.path(), file.folder().kind(), file.id(), DeployChange.Status.MODIFIED, before, file.content()));
             }
         }
