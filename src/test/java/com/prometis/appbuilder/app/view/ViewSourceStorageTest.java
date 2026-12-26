@@ -9,6 +9,10 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +44,20 @@ class ViewSourceStorageTest {
         try(var files = Files.list(file.getParent())) {
             assertEquals(1, files.count());
         }
+    }
+
+    @Test
+    void 마지막_수정_시각은_저장할_때_바뀌고_없는_소스는_empty_이다() throws Exception {
+        assertEquals(Optional.empty(), storage.lastModifiedAt("ehr", "V1"));
+
+        storage.write("ehr", "V1", "first");
+        Path file = root.resolve("ehr").resolve("views").resolve("V1.html");
+        Files.setLastModifiedTime(file, FileTime.from(Instant.parse("2020-01-01T00:00:00Z")));
+        assertEquals(LocalDateTime.ofInstant(Instant.parse("2020-01-01T00:00:00Z"), ZoneId.systemDefault()),
+                storage.lastModifiedAt("ehr", "V1").orElseThrow());
+
+        storage.write("ehr", "V1", "second");
+        assertTrue(storage.lastModifiedAt("ehr", "V1").orElseThrow().isAfter(LocalDateTime.now().minusMinutes(1)));
     }
 
     @Test

@@ -3,7 +3,7 @@ package com.prometis.appbuilder.app.view.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -24,7 +24,17 @@ public class ViewObjectContent {
     @Column
     private String content;
 
+    // 마지막 저장 시각. 이 컬럼이 생기기 전에 저장한 화면은 다시 저장할 때까지 null 이다
+    @Column
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    void onCreate() {
+        if(updatedAt == null) updatedAt = LocalDateTime.now();
+    }
+
     public void update(String content) {
         this.content = content;
+        this.updatedAt = LocalDateTime.now();
     }
 }

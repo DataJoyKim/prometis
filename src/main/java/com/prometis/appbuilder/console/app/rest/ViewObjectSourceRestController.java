@@ -109,11 +109,12 @@ public class ViewObjectSourceRestController {
         return null;
     }
 
-    private static Map<String, Object> result(String applicationId, String objectCode, boolean exists, String content) {
+    private Map<String, Object> result(String applicationId, String objectCode, boolean exists, String content) {
         Map<String, Object> result = new HashMap<>();
         result.put("objectCode", objectCode);
         result.put("exists", exists);
         result.put("path", ViewSourceStorage.displayPath(applicationId, objectCode));
+        result.put("updatedAt", viewSourceStorage.lastModifiedAt(applicationId, objectCode).orElse(null));
         if(content != null) {
             result.put("content", content);
         }

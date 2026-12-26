@@ -312,8 +312,9 @@
 
     /* ---- 상단바: 오브젝트 선택 (이름/코드/유형 + 바꾸기) ---- */
     #app-container .vb-object-switch {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 360px;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -346,6 +347,64 @@
         color: #6b6b6b;
         font-weight: 600;
         white-space: nowrap;
+    }
+
+    /* 코드가 길면 선택 영역 안에서 줄인다 (전체 코드는 title 로 보인다) */
+    #app-container .vb-object-switch .vb-title-code {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #app-container .vb-object-switch .vb-type-badge {
+        flex: 0 0 auto;
+    }
+
+    /* ---- 상단바: 오브젝트 선택 옆의 코드 복사, 다시 불러오기 ---- */
+    /* 자리가 모자라면 오브젝트 선택보다 마지막 수정일이 먼저 줄어든다 */
+    #app-container .vb-object-tools {
+        flex: 0 1000 auto;
+        min-width: 56px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    #app-container .vb-updated-at {
+        min-width: 0;
+        margin-left: 6px;
+        font-size: 11.5px;
+        color: #6f6f6f;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #app-container .vb-object-tools .vb-sidebar-toggle {
+        flex: 0 0 auto;
+        font-size: 13px;
+    }
+
+    #app-container .vb-topbar-actions {
+        margin-left: auto;
+    }
+
+    /* ---- 저장 버튼: 저장되면 잠깐 초록색으로 바뀌었다가 돌아온다 ---- */
+    #app-container #saveBtn {
+        transition: background-color .25s ease, border-color .25s ease;
+    }
+
+    #app-container #saveBtn.is-saved,
+    #app-container #saveBtn.is-saved:hover {
+        background: #28a745;
+        border-color: #28a745;
+    }
+
+    @media (max-width: 991.98px) {
+        #app-container .vb-updated-at,
+        #app-container .vb-object-switch-hint {
+            display: none;
+        }
     }
 
     /* ---- 상단바: 메뉴 연결 드롭다운 ---- */
@@ -577,6 +636,15 @@
                     <i class="fas fa-chevron-down vb-object-switch-caret vb-object-only d-none"></i>
                     <span class="vb-object-switch-hint vb-object-only d-none">변경</span>
                 </button>
+                <div class="vb-object-tools vb-object-only d-none">
+                    <button type="button" class="vb-sidebar-toggle" onclick="copyObjectCode()" title="오브젝트 코드 복사" aria-label="오브젝트 코드 복사">
+                        <i class="far fa-copy"></i>
+                    </button>
+                    <button type="button" class="vb-sidebar-toggle" onclick="reloadObject()" title="저장된 내용 다시 불러오기" aria-label="저장된 내용 다시 불러오기">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span class="vb-updated-at" id="objectUpdatedAt"></span>
+                </div>
                 <div class="vb-topbar-actions">
                     <button type="button" class="vb-btn vb-object-only d-none" onclick="openPage()" title="저장된 화면을 새 탭으로 엽니다">
                         <i class="fas fa-external-link-alt"></i><span>View</span>
@@ -614,7 +682,7 @@
                     <button type="button" class="vb-btn vb-builder-only d-none" onclick="openPopupAction()" title="액션 설정">
                         <i class="fas fa-layer-group"></i><span>Action</span>
                     </button>
-                    <button type="button" class="vb-btn vb-btn-primary vb-object-only d-none" onclick="save()" title="저장 (Ctrl+S)">
+                    <button type="button" class="vb-btn vb-btn-primary vb-object-only d-none" id="saveBtn" onclick="save()" title="저장 (Ctrl+S)">
                         <i class="fas fa-save"></i><span>저장</span>
                     </button>
                 </div>
@@ -972,6 +1040,7 @@
 
         $("#topbarObjectName").text(objectName || (objectCode ? '(이름없음)' : '오브젝트를 선택하세요'));
         $("#topbarObjectCode").text(objectCode || '');
+        $("#objectSwitch").attr('title', objectCode ? `${objectName || '(이름없음)'} (${objectCode}) - 다른 오브젝트 선택` : '다른 오브젝트 선택');
 
         const type = CURRENT_OBJECT && CURRENT_OBJECT.objectCode === objectCode ? CURRENT_OBJECT.type : null;
         const $badge = $("#topbarObjectType");
@@ -1285,6 +1354,7 @@
                 content:JSON.stringify(json, null, 2)
             },
             function(response){
+                setUpdatedAt(objectCode, response.updatedAt);
                 // 저장한 JSON 으로 캔버스도 맞춰 둔다 (화면 탭으로 돌아가도 같은 내용)
                 if(fromJsonTab && BUILDER_TAB === 'JSON') {
                     try {
@@ -1297,12 +1367,66 @@
                         updateJsonStatus('저장은 됐지만 화면을 그리지 못했습니다: ' + e.message);
                     }
                 }
+                showSaved();
                 App.toast.success("저장에성공하였습니다.");
             },
             function(error){
                 App.toast.error("에러가 발생되었습니다.");
             }
         );
+    }
+
+    const SAVED_MS = 1500;
+    let SAVED_TIMER = null;
+
+    // 저장된 것을 알아보기 쉽게 저장 버튼을 잠깐 초록색 체크로 바꿨다가 되돌린다
+    function showSaved() {
+        const $btn = $("#saveBtn");
+        clearTimeout(SAVED_TIMER);
+        $btn.addClass('is-saved').children('i').attr('class', 'fas fa-check');
+        SAVED_TIMER = setTimeout(function() {
+            $btn.removeClass('is-saved').children('i').attr('class', 'fas fa-save');
+        }, SAVED_MS);
+    }
+
+    // 상단바의 마지막 수정일. 값이 없으면(아직 저장 전) 비워 둔다.
+    // 응답이 오기 전에 다른 오브젝트로 바꿨으면 무시한다
+    function setUpdatedAt(objectCode, value) {
+        if(!CURRENT_OBJECT || CURRENT_OBJECT.objectCode !== objectCode) {
+            return;
+        }
+        const text = value ? `마지막 수정 ${String(value).replace('T', ' ').substring(0, 19)}` : '';
+        $("#objectUpdatedAt").text(text).attr('title', text);
+    }
+
+    // http 접속 등으로 클립보드 API 를 쓸 수 없으면 직접 복사하도록 보여준다
+    function copyObjectCode() {
+        const objectCode = $("#objectCode").val();
+        if(!objectCode) {
+            return;
+        }
+
+        const manualCopy = () => prompt('오브젝트 코드를 복사해주세요.', objectCode);
+        if(navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(objectCode)
+                .then(() => App.toast.success(`'${objectCode}' 코드를 복사했습니다.`))
+                .catch(manualCopy);
+            return;
+        }
+        manualCopy();
+    }
+
+    // 지금 오브젝트를 서버에 저장된 내용으로 다시 불러온다.
+    // 캔버스는 변경 여부를 알 수 없으므로 화면빌더에서는 항상 묻는다
+    async function reloadObject() {
+        if(!CURRENT_OBJECT) {
+            return;
+        }
+        if((EDITOR_MODE !== 'FILE' || SOURCE_DIRTY)
+            && !(await App.confirm('저장된 내용으로 다시 불러옵니다. 저장하지 않은 변경사항은 사라집니다. 계속할까요?'))) {
+            return;
+        }
+        load();
     }
 
     // 오브젝트를 찾아 유형에 맞는 편집기로 내용을 불러온다.
@@ -1421,14 +1545,18 @@
             return;
         }
 
+        const objectCode = CURRENT_OBJECT.objectCode;
+        setUpdatedAt(objectCode, null);
+
         if(CURRENT_OBJECT.type === 'FILE') {
             loadSource();
             return;
         }
 
-        App.httpClient.get(`/${APPLICATION_ID}/console/api/object-content`,{objectCode:CURRENT_OBJECT.objectCode},
+        App.httpClient.get(`/${APPLICATION_ID}/console/api/object-content`,{objectCode:objectCode},
             function(response){
                 if(response[0]) {
+                    setUpdatedAt(objectCode, response[0].updatedAt);
                     loadEditor(JSON.parse(response[0].content));
                 }
                 else {
@@ -1474,6 +1602,7 @@
         const objectCode = CURRENT_OBJECT.objectCode;
         App.httpClient.get(`/${APPLICATION_ID}/console/api/object-source`, {objectCode:objectCode},
             function(response){
+                setUpdatedAt(objectCode, response.updatedAt);
                 if(response.exists) {
                     setSourceContent(response.content, true, response.path);
                 }
@@ -1494,16 +1623,19 @@
             return;
         }
 
+        const objectCode = CURRENT_OBJECT.objectCode;
         const content = SOURCE_EDITOR.getValue();
         App.httpClient.put(`/${APPLICATION_ID}/console/api/object-source`, {}, {
-                objectCode: CURRENT_OBJECT.objectCode,
+                objectCode: objectCode,
                 content: content
             },
             function(response){
+                setUpdatedAt(objectCode, response.updatedAt);
                 // 저장 요청을 보낸 뒤에 고친 내용이 있으면 계속 변경 상태로 둔다
                 SOURCE_SAVED = true;
                 SOURCE_DIRTY = SOURCE_EDITOR.getValue() !== content;
                 updateSourceStatus();
+                showSaved();
                 App.toast.success("저장에성공하였습니다.");
             },
             function(error){
@@ -1542,6 +1674,7 @@
             beforeSend: function() { App.loadingBar.show(); },
             success: function(response) {
                 setSourceContent(response.content, true, response.path);
+                setUpdatedAt(response.objectCode, response.updatedAt);
                 App.toast.success('업로드한 파일로 소스를 저장했습니다.');
             },
             error: function(error) {

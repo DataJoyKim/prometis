@@ -10,6 +10,8 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -52,6 +54,23 @@ public class ViewSourceStorage {
 
         try {
             return Optional.of(decode(Files.readAllBytes(file)));
+        }
+        catch (IOException e) {
+            throw new ViewSourceException("화면 소스를 읽지 못했습니다. [" + objectCode + "]", e);
+        }
+    }
+
+    /**
+     * 소스 파일의 마지막 수정 시각. 저장된 소스가 없으면 empty
+     */
+    public Optional<LocalDateTime> lastModifiedAt(String applicationId, String objectCode) {
+        Path file = fileOf(applicationId, objectCode);
+        if(!Files.isRegularFile(file)) {
+            return Optional.empty();
+        }
+
+        try {
+            return Optional.of(LocalDateTime.ofInstant(Files.getLastModifiedTime(file).toInstant(), ZoneId.systemDefault()));
         }
         catch (IOException e) {
             throw new ViewSourceException("화면 소스를 읽지 못했습니다. [" + objectCode + "]", e);
