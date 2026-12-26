@@ -1,7 +1,7 @@
 /**
  * 상단 바의 애플리케이션 전환 드롭다운 (.app-switcher: 애플리케이션 콘솔 console/app/layout/navbar.html, 생성 화면 pages/index.html).
  * 처음 열 때 GET /api/my-applications/joined 로 가입된 애플리케이션 목록을 불러와 구글 앱 런처처럼 타일로 보여준다.
- * 타일을 누르면 /applications 화면처럼 현재 탭이 그 애플리케이션(/{applicationId})으로 이동한다.
+ * 타일과 아래쪽 링크를 누르면 새 탭으로 연다 (보고 있던 화면은 그대로 둔다).
  * jQuery + Bootstrap(dropdown) 뒤에 로드한다.
  */
 (function($) {
@@ -38,7 +38,7 @@
         applications.forEach(function(app) {
             const id = app.applicationId;
             const $tile = $('<a class="app-switcher-tile">')
-                .attr('href', '/' + encodeURIComponent(id))
+                .attr({href: '/' + encodeURIComponent(id), target: '_blank', rel: 'noopener'})
                 .attr('title', app.description ? app.name + '\n' + app.description : app.name + ' (/' + id + ')')
                 .toggleClass('current', id === current);
 
@@ -73,12 +73,6 @@
                         $switcher.find('.app-switcher-body').empty()
                             .append($('<div class="app-switcher-message">').text(message));
                     });
-            });
-
-            // 드롭다운 안의 링크는 iframe 탭이 아니라 현재 탭(최상위 창)을 옮긴다
-            $switcher.on('click', '.app-switcher-tile, .app-switcher-footer-link', function(e) {
-                e.preventDefault();
-                window.top.location.href = $(this).attr('href');
             });
         });
     });
