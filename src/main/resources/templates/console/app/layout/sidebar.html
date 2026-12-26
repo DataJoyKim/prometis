@@ -181,27 +181,9 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-rocket"></i>
-                        <p>Deploy<i class="right fas fa-angle-left"></i></p>
+                    <a th:href="|/${applicationId}/console/deploy|" class="nav-link">
+                        <i class="nav-icon fas fa-rocket"></i><p>Deploy</p>
                     </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a th:href="|/${applicationId}/console/deploy-repository|" class="nav-link">
-                                <i class="fab fa-github nav-icon"></i><p>Repository</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a th:href="|/${applicationId}/console/deploy-commit|" class="nav-link">
-                                <i class="fas fa-code-branch nav-icon"></i><p>Commit</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a th:href="|/${applicationId}/console/deploy-import|" class="nav-link">
-                                <i class="fas fa-cloud-download-alt nav-icon"></i><p>Deploy</p>
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
                 <li class="nav-item">

@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * 애플리케이션 콘솔 > Deploy > Commit 화면(console/app/contents/deploy-commit.html)의 API.
+ * 애플리케이션 콘솔 > Deploy 화면(console/app/contents/deploy.html, 저장소 설정 팝업은 deploy-repository.html)의 API.
  * GitHub 저장소 연동 설정, 지금 메타데이터의 DSL 보기, 저장소와 비교, 커밋(push).
  */
 @Slf4j
@@ -64,7 +64,7 @@ public class DeployRestController {
         return ResponseEntity.ok(deployService.commit(applicationId, request, loginUserNameOf(httpRequest)));
     }
 
-    // ---- 저장소 DSL 배포 (Deploy > Deploy 화면) ----
+    // ---- 저장소 DSL 배포 (Deploy 화면의 배포 탭) ----
 
     @PostMapping("/import/preview")
     public ResponseEntity<?> importPreview(@PathVariable("applicationId") String applicationId, @RequestBody DeployImportRequest request) {

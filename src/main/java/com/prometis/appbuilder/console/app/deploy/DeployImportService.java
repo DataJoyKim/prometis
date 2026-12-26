@@ -246,7 +246,7 @@ public class DeployImportService {
 
     private DeployGitSetting requireSetting(String applicationId) {
         return settingRepository.findByApplicationId(applicationId)
-                .orElseThrow(() -> DeployException.badRequest("GitHub 저장소 연동 설정을 먼저 저장해주세요. [Deploy > Repository]"));
+                .orElseThrow(() -> DeployException.badRequest("GitHub 저장소 연동 설정을 먼저 저장해주세요. [Deploy > 저장소 설정]"));
     }
 
     private GitHubTarget targetOf(DeployGitSetting setting) {

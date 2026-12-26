@@ -20,7 +20,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 12wpx 16px;
+        padding: 12px 16px;
         background: #fafafa;
         border-bottom: 1px solid #ebebeb;
         flex-wrap: wrap;
@@ -524,9 +524,110 @@
         color: #15803d;
         font-weight: 600;
     }
+
+    /* 배포 탭 */
+    #deploy-app .dp-import-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    #deploy-app .dp-import-form .form-group {
+        margin: 0;
+        flex: 0 1 220px;
+        min-width: 160px;
+    }
+
+    #deploy-app .dp-import-form label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #3d3d3d;
+        margin-bottom: 4px;
+    }
+
+    #deploy-app .dp-import-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+    }
+
+    #deploy-app .dp-import-note {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6f6f6f;
+        line-height: 1.6;
+    }
+
+    #deploy-app .dp-import-note strong {
+        color: #b91c1c;
+    }
+
+    #deploy-app .dp-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-bottom: 1px solid #f2f2f2;
+        background: #fafafa;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #3d3d3d;
+        cursor: pointer;
+    }
+
+    #deploy-app .dp-group .dp-group-kind {
+        font-weight: 500;
+        color: #999999;
+        font-size: 11.5px;
+    }
+
+    #deploy-app .dp-group .dp-item-name {
+        flex: 1 1 auto;
+    }
+
+    #deploy-app .dp-group-caret {
+        width: 10px;
+        color: #a0a0a0;
+        font-size: 11px;
+    }
+
+    #deploy-app .dp-group.collapsed + .dp-group-files {
+        display: none;
+    }
+
+    #deploy-app .dp-group-files .dp-item {
+        padding-left: 34px;
+    }
+
+    #deploy-app .dp-group .dp-check {
+        margin: 0;
+        cursor: pointer;
+    }
+
+    #deploy-app .dp-group.unchecked .dp-item-name {
+        color: #a0a0a0;
+        font-weight: 500;
+    }
+
+    #deploy-app #importResult {
+        white-space: pre-line;
+    }
+
+    #deploy-app .dp-result.is-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    #deploy-app .dp-result ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        color: #92400e;
+    }
 </style>
 <script th:fragment="script">
-    // 비교/커밋은 GitHub 를 여러 번 부르므로 기본 10초로는 모자랄 수 있다
+    // 비교/커밋/배포는 GitHub 를 여러 번 부르므로 기본 10초로는 모자랄 수 있다
     httpClient.timeout = 180000;
 
     const DEPLOY_API = `/${APPLICATION_ID}/console/api/deploy`;
@@ -534,6 +635,12 @@
     const MAX_LINE_LENGTH = 400;
     // 같은 줄이 이보다 길게 이어지면 접어서 보여준다
     const DIFF_CONTEXT = 3;
+
+    const ACTION_LABELS = {CREATE: '추가', UPDATE: '수정', DELETE: '삭제'};
+    const ACTION_BADGES = {CREATE: 'dp-badge-added', UPDATE: 'dp-badge-modified', DELETE: 'dp-badge-deleted'};
+    const FILE_LABELS = {ADDED: '추가', MODIFIED: '수정', DELETED: '삭제'};
+    const FILE_BADGES = {ADDED: 'dp-badge-added', MODIFIED: 'dp-badge-modified', DELETED: 'dp-badge-deleted'};
+
 
     let SETTING = null;
     let DSL_FOLDERS = [];
@@ -547,8 +654,17 @@
     // 커밋할 파일 (DeployChange.path). 비교할 때마다 전부 선택된 상태로 시작한다
     const CHECKED_CHANGE_PATHS = new Set();
 
+    // ---- 배포 탭 ----
+    let PREVIEW = null;
+    let SELECTED_FILE_KEY = null;
+    // 접은 메타데이터 묶음 (kind/id)
+    const COLLAPSED_GROUPS = new Set();
+    // 배포할 메타데이터 (kind/id). 비교할 때마다 전부 고른 상태로 시작한다
+    const CHECKED_KEYS = new Set();
+
     $(document).ready(function() {
         renderCompare();
+        renderPreview();
         getSetting();
         getDsl();
     });
@@ -574,7 +690,31 @@
         $(`#deployTab-${name}`).addClass('active');
     }
 
-    // ---- 저장소 연동 상태 (설정은 deploy-repository 화면) ----
+    // ---- 저장소 연동 상태 (설정은 deploy-repository 화면을 팝업으로 띄운다) ----
+
+    function openRepositorySetting() {
+        App.modalPopup.open(`/${APPLICATION_ID}/console/deploy-repository`, {title: '저장소 설정'}, {});
+        App.modalPopup.receiveParam('DEPLOY_SETTING_RESULT', function() {
+            // 저장소나 브랜치가 바뀌었을 수 있으니 이전 저장소와 비교한 결과는 버린다
+            resetCompare();
+            resetPreview();
+            getSetting();
+        });
+    }
+
+    function resetCompare() {
+        COMPARE_RESULT = null;
+        SELECTED_CHANGE_PATH = null;
+        resetCheckedChanges();
+        renderCompare();
+    }
+
+    function resetPreview() {
+        PREVIEW = null;
+        SELECTED_FILE_KEY = null;
+        CHECKED_KEYS.clear();
+        renderPreview();
+    }
 
     function getSetting() {
         httpClient.get(`${DEPLOY_API}/setting`, {},
@@ -603,11 +743,16 @@
         }
         else {
             $status.append($('<span class="dp-badge">연동 안 됨</span>'));
-            $status.append($('<span></span>').text('Deploy > Repository 에서 저장소를 연동하면 DSL 을 비교하고 커밋할 수 있습니다.'));
+            $status.append($('<span></span>').text('[저장소 설정] 에서 저장소를 연동하면 DSL 을 비교하고 커밋하거나 배포할 수 있습니다.'));
         }
 
         $('#btnCompare').prop('disabled', !configured);
         updateCommitButton();
+
+        $('#importBranch').attr('placeholder', configured ? SETTING.branch : '');
+        $('#importSource').attr('placeholder', APPLICATION_ID);
+        $('#btnPreview').prop('disabled', !configured);
+        updateImportButton();
     }
 
     // ---- 현재 DSL ----
@@ -628,7 +773,7 @@
                 $('#dslFileCount').text(`${DSL_FILES.length}개 파일`);
 
                 if(SELECTED_DSL_PATH) {
-                    selectDslFile(SELECTED_DSL_PATH);
+                    showDslFile(SELECTED_DSL_PATH);
                 }
                 else {
                     renderEmptyViewer('#dslViewer', '#dslViewerPath', '왼쪽에서 파일을 선택하세요.');
@@ -767,11 +912,15 @@
     }
 
     function selectDslFile(path) {
+        if(showDslFile(path)) showTab('dsl');
+    }
+
+    // 보고 있는 탭은 바꾸지 않고 현재 DSL 탭의 파일 내용만 바꾼다
+    function showDslFile(path) {
         const file = DSL_FILES.find(f => f.path === path);
-        if(!file) return;
+        if(!file) return false;
 
         SELECTED_DSL_PATH = path;
-        showTab('dsl');
 
         // 검증 결과에서 접힌 폴더의 파일을 눌렀으면 그 폴더를 펼친다
         if(COLLAPSED_FOLDERS.delete(folderOf(path))) {
@@ -783,13 +932,14 @@
 
         $('#dslViewerPath').text(path);
         renderPlain('#dslViewer', file.content);
+        return true;
     }
 
     // ---- 비교 / 커밋 ----
 
     function compare() {
         if(!(SETTING && SETTING.configured)) {
-            App.toast.warning('Deploy > Repository 에서 저장소 연동을 먼저 저장해주세요.');
+            App.toast.warning('[저장소 설정] 에서 저장소 연동을 먼저 저장해주세요.');
             return;
         }
 
@@ -941,7 +1091,7 @@
         $('#btnCommit').prop('disabled', !enabled);
 
         let hint = '';
-        if(!(SETTING && SETTING.configured)) hint = 'Deploy > Repository 에서 저장소를 연동해주세요.';
+        if(!(SETTING && SETTING.configured)) hint = '[저장소 설정] 에서 저장소를 연동해주세요.';
         else if(!COMPARE_RESULT) hint = '먼저 저장소와 비교해주세요.';
         else if((COMPARE_RESULT.issues || []).some(i => i.level === 'ERROR')) hint = '검증 오류를 고친 뒤 다시 비교해주세요.';
         else if((COMPARE_RESULT.changes || []).length === 0) hint = '커밋할 변경사항이 없습니다.';
@@ -973,6 +1123,8 @@
                 }
                 $result.show();
                 $('#commitMessage').val('');
+                // 저장소가 바뀌었으므로 배포 탭의 비교 결과는 옛것이다
+                resetPreview();
 
                 // 커밋 뒤 저장소 상태로 다시 비교해 둔다
                 httpClient.post(`${DEPLOY_API}/compare`, {}, {},
@@ -994,6 +1146,221 @@
                 }
             }
         );
+    }
+
+    // ---- 배포 탭: 저장소와 비교 ----
+
+    function requestBody() {
+        return {
+            branch: ($('#importBranch').val() || '').trim() || null,
+            sourceApplicationId: ($('#importSource').val() || '').trim() || null
+        };
+    }
+
+    function preview() {
+        const $btn = $('#btnPreview').prop('disabled', true);
+        httpClient.post(`${DEPLOY_API}/import/preview`, {}, requestBody(),
+            function(response) {
+                $btn.prop('disabled', false);
+                PREVIEW = response;
+                SELECTED_FILE_KEY = null;
+                CHECKED_KEYS.clear();
+                (PREVIEW.changes || []).forEach(c => CHECKED_KEYS.add(keyOf(c)));
+                renderPreview();
+            },
+            function(error) {
+                $btn.prop('disabled', false);
+                alertError(error);
+            }
+        );
+    }
+
+    function renderPreview() {
+        const $summary = $('#previewSummary').empty();
+        const $list = $('#importList').empty();
+
+        if(!PREVIEW) {
+            $summary.append($('<span class="dp-help"></span>').text('[저장소와 비교] 로 저장소의 DSL 과 이 애플리케이션의 메타데이터를 비교합니다.'));
+            renderIssues('#previewIssues', '#previewIssueCount', [], () => {});
+            $list.append(emptyBox('저장소와 비교를 실행하세요.'));
+            renderEmptyViewer('#importDiffViewer', '#importDiffViewerPath', '왼쪽에서 파일을 선택하세요.');
+            updateImportButton();
+            return;
+        }
+
+        // 저장소에 있는 애플리케이션 폴더를 고를 수 있게 한다
+        const $sources = $('#sourceApplications').empty();
+        (PREVIEW.sourceApplications || []).forEach(id => $sources.append($('<option></option>').attr('value', id)));
+
+        const changes = PREVIEW.changes || [];
+        const count = action => changes.filter(c => c.action === action).length;
+
+        $summary.append($('<span class="dp-badge"></span>').text(PREVIEW.branch));
+        $summary.append($('<a target="_blank" rel="noopener"></a>')
+            .attr('href', PREVIEW.repositoryUrl ? `${PREVIEW.repositoryUrl}/tree/${PREVIEW.commitSha}/${PREVIEW.sourceApplicationId}` : '#')
+            .text(PREVIEW.commitSha.substring(0, 7)));
+        $summary.append($('<span></span>').text(`${PREVIEW.sourceApplicationId}/ · 파일 ${PREVIEW.fileCount}개`));
+        $summary.append($('<span class="dp-badge dp-badge-added"></span>').text(`추가 ${count('CREATE')}`));
+        $summary.append($('<span class="dp-badge dp-badge-modified"></span>').text(`수정 ${count('UPDATE')}`));
+        $summary.append($('<span class="dp-badge dp-badge-deleted"></span>').text(`삭제 ${count('DELETE')}`));
+
+        renderIssues('#previewIssues', '#previewIssueCount', PREVIEW.issues || [], () => {});
+
+        if(changes.length === 0) {
+            $list.append(emptyBox(PREVIEW.fileCount ? '저장소와 달라진 메타데이터가 없습니다.' : '저장소에 이 애플리케이션의 DSL 이 없습니다.'));
+        }
+        $('#importCheckAll').prop('checked', changes.length > 0 && CHECKED_KEYS.size === changes.length)
+            .prop('indeterminate', CHECKED_KEYS.size > 0 && CHECKED_KEYS.size < changes.length)
+            .prop('disabled', changes.length === 0);
+        $('#importSelectedCount').text(changes.length ? `${CHECKED_KEYS.size}/${changes.length}` : '');
+
+        let selectedFile = null;
+        for(const change of changes) {
+            const groupKey = keyOf(change);
+            const $group = $('<div class="dp-group"><i class="dp-group-caret fas"></i><input type="checkbox" class="dp-check" title="배포할지 선택"><span class="dp-badge"></span><span class="dp-item-name"></span><span class="dp-group-kind"></span></div>');
+            const checked = CHECKED_KEYS.has(groupKey);
+            $group.toggleClass('unchecked', !checked);
+            $group.find('.dp-check').prop('checked', checked)
+                .on('click', e => e.stopPropagation())
+                .on('change', e => {
+                    if(e.target.checked) CHECKED_KEYS.add(groupKey);
+                    else CHECKED_KEYS.delete(groupKey);
+                    renderPreview();
+                });
+            $group.find('.dp-badge').addClass(ACTION_BADGES[change.action]).text(ACTION_LABELS[change.action]);
+            $group.find('.dp-item-name').text(change.id);
+            $group.find('.dp-group-kind').text(change.kind);
+            const collapsed = COLLAPSED_GROUPS.has(groupKey);
+            $group.toggleClass('collapsed', collapsed);
+            $group.find('.dp-group-caret').addClass(collapsed ? 'fa-caret-right' : 'fa-caret-down');
+            $group.on('click', () => {
+                if(COLLAPSED_GROUPS.has(groupKey)) COLLAPSED_GROUPS.delete(groupKey);
+                else COLLAPSED_GROUPS.add(groupKey);
+                renderPreview();
+            });
+
+            const $files = $('<div class="dp-group-files"></div>');
+            for(const file of change.files) {
+                const fileKey = `${groupKey}\n${file.path}`;
+                const $item = $('<div class="dp-item"><span class="dp-badge"></span><span class="dp-item-name"></span></div>');
+                $item.find('.dp-badge').addClass(FILE_BADGES[file.status]).text(FILE_LABELS[file.status]);
+                $item.find('.dp-item-name').text(file.path).attr('title', file.path);
+                if(fileKey === SELECTED_FILE_KEY) {
+                    $item.addClass('selected');
+                    selectedFile = file;
+                }
+                $item.on('click', () => {
+                    SELECTED_FILE_KEY = fileKey;
+                    renderPreview();
+                });
+                $files.append($item);
+            }
+
+            $list.append($group).append($files);
+        }
+
+        if(selectedFile) {
+            $('#importDiffViewerPath').text(`${selectedFile.path}  (- 이 환경, + 저장소)`);
+            renderDiff('#importDiffViewer', selectedFile.before, selectedFile.after);
+        }
+        else {
+            renderEmptyViewer('#importDiffViewer', '#importDiffViewerPath', changes.length ? '왼쪽에서 파일을 선택하세요. (- 이 환경, + 저장소)' : '변경사항이 없습니다.');
+        }
+        updateImportButton();
+    }
+
+    function keyOf(change) {
+        return `${change.kind}/${change.id}`;
+    }
+
+    function checkAllImports(checked) {
+        CHECKED_KEYS.clear();
+        if(checked && PREVIEW) {
+            (PREVIEW.changes || []).forEach(c => CHECKED_KEYS.add(keyOf(c)));
+        }
+        renderPreview();
+    }
+
+    function updateImportButton() {
+        const importable = !!(PREVIEW && PREVIEW.importable);
+        $('#btnImport').prop('disabled', !importable || CHECKED_KEYS.size === 0)
+            .find('span').text(importable && CHECKED_KEYS.size ? `배포 (${CHECKED_KEYS.size})` : '배포');
+
+        let hint = '';
+        if(PREVIEW && !importable) {
+            hint = '배포할 변경사항이 없습니다.';
+        }
+        else if(PREVIEW && CHECKED_KEYS.size === 0) {
+            hint = '배포할 메타데이터를 골라주세요.';
+        }
+        else if(PREVIEW) {
+            const errors = (PREVIEW.issues || []).filter(i => i.level === 'ERROR').length;
+            if(errors) {
+                hint = `저장소 DSL 에 검증 오류가 ${errors}건 있습니다. 오류와 관계없는 메타데이터만 골라 배포할 수 있습니다.`;
+            }
+        }
+        $('#importHint').text(hint);
+    }
+
+    // ---- 배포 탭: 반영 ----
+
+    async function importDsl() {
+        if(!PREVIEW || !PREVIEW.importable) {
+            return;
+        }
+
+        const changes = (PREVIEW.changes || []).filter(c => CHECKED_KEYS.has(keyOf(c)));
+        if(changes.length === 0) {
+            return;
+        }
+        const total = (PREVIEW.changes || []).length;
+        const count = action => changes.filter(c => c.action === action).length;
+        const deletes = changes.filter(c => c.action === 'DELETE').map(c => `  - ${c.kind} ${c.id}`);
+
+        let message = `저장소(${PREVIEW.branch} @ ${PREVIEW.commitSha.substring(0, 7)})의 '${PREVIEW.sourceApplicationId}' DSL 을\n`
+            + `이 애플리케이션(${APPLICATION_ID})에 배포합니다.\n\n`
+            + (changes.length === total ? '바뀐 메타데이터 전체: ' : `바뀐 ${total}건 중 고른 ${changes.length}건: `)
+            + `추가 ${count('CREATE')} · 수정 ${count('UPDATE')} · 삭제 ${count('DELETE')}\n`;
+        if(deletes.length) {
+            message += `\n저장소에 없어서 삭제되는 메타데이터:\n${deletes.slice(0, 15).join('\n')}${deletes.length > 15 ? `\n  ... 외 ${deletes.length - 15}건` : ''}\n`;
+        }
+        message += '\n계속할까요?';
+        if(!(await App.confirm(message))) {
+            return;
+        }
+
+        $('#btnImport').prop('disabled', true);
+        $('#btnPreview').prop('disabled', true);
+        const body = {branch: PREVIEW.branch, sourceApplicationId: PREVIEW.sourceApplicationId, commitSha: PREVIEW.commitSha,
+            keys: changes.map(keyOf)};
+        httpClient.post(`${DEPLOY_API}/import/apply`, {}, body,
+            function(result) {
+                renderResult(result);
+                // 메타데이터가 바뀌었으므로 다른 탭의 DSL 과 비교 결과도 옛것이다
+                resetCompare();
+                getDsl();
+                // 반영한 뒤 다시 비교해 남은 차이가 없는지 보여준다
+                preview();
+            },
+            function(error) {
+                $('#btnPreview').prop('disabled', false);
+                const message = error && error.responseJSON && error.responseJSON.message;
+                $('#importResult').addClass('is-error').text((message || '배포하지 못했습니다.') + '\n(아무것도 바뀌지 않았습니다)').show();
+                updateImportButton();
+            }
+        );
+    }
+
+    function renderResult(result) {
+        const $result = $('#importResult').removeClass('is-error').empty();
+        $result.append($('<div></div>').text(
+            `배포했습니다. ${result.sourceApplicationId} @ ${result.commitSha.substring(0, 7)} — 추가 ${result.created} · 수정 ${result.updated} · 삭제 ${result.deleted}`));
+        if(result.warnings && result.warnings.length) {
+            const $ul = $('<ul></ul>');
+            result.warnings.forEach(w => $ul.append($('<li></li>').text(w)));
+            $result.append($ul);
+        }
+        $result.show();
     }
 
     // ---- 공통 렌더링 ----
@@ -1161,12 +1528,12 @@
 </script>
 <div id="deploy-app" th:fragment="view">
 
-    <!-- 저장소 연동 상태. 연동 설정은 Deploy > Repository 화면에서 한다 -->
+    <!-- 저장소 연동 상태. 연동 설정은 팝업(deploy-repository.html)에서 한다 -->
     <section class="dp-panel">
         <div class="dp-panel-header">
             <div class="dp-connection" id="gitStatus"></div>
             <div class="dp-tools">
-                <a class="dp-btn" th:href="|/${applicationId}/console/deploy-repository|"><i class="fab fa-github"></i>저장소 설정</a>
+                <button type="button" class="dp-btn" onclick="openRepositorySetting()"><i class="fab fa-github"></i>저장소 설정</button>
             </div>
         </div>
     </section>
@@ -1174,6 +1541,7 @@
     <div class="dp-tabs">
         <button type="button" class="dp-tab active" data-tab="dsl" onclick="showTab('dsl')"><i class="fas fa-file-code"></i> 현재 DSL</button>
         <button type="button" class="dp-tab" data-tab="compare" onclick="showTab('compare')"><i class="fas fa-code-branch"></i> 비교 및 커밋</button>
+        <button type="button" class="dp-tab" data-tab="import" onclick="showTab('import')"><i class="fas fa-rocket"></i> 배포</button>
     </div>
 
     <!-- 현재 DSL -->
@@ -1260,6 +1628,68 @@
                     <span class="dp-viewer-path" id="diffViewerPath"></span>
                 </div>
                 <div class="dp-code" id="diffViewer"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 배포 (저장소 DSL 을 이 애플리케이션에 반영) -->
+    <div class="dp-tab-pane" id="deployTab-import">
+        <section class="dp-panel">
+            <div class="dp-panel-header">
+                <h3><i class="fas fa-rocket"></i> 저장소 DSL 배포
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">GitHub 저장소 브랜치의 <b>{애플리케이션}/</b> 폴더 DSL 을 이 애플리케이션의 메타데이터 DB 에 반영(배포)합니다. 바뀐 메타데이터 중 원하는 것만 골라 배포할 수 있고, 고른 것만 반영했을 때 참조가 깨지면(예: 새 워크플로우가 고르지 않은 새 쿼리를 가리킴) 배포를 막습니다. 데이터소스, 워크플로우(쿼리/엔티티/REST 클라이언트/알림/메시지 프로세서), REST API, 스케줄러, 화면, 메뉴, 사이트, 공통코드가 대상이고, 회사·이미지·사용자·사용자그룹은 바뀌지 않습니다. 다른 애플리케이션 폴더를 고르면 그 DSL 을 이 애플리케이션에 배포합니다(예: 개발 → 운영).</span></span>
+                </h3>
+                <div class="dp-summary" id="previewSummary"></div>
+            </div>
+            <div class="dp-body">
+                <div class="dp-import-form">
+                    <div class="form-group">
+                        <label for="importBranch">브랜치</label>
+                        <input type="text" class="form-control form-control-sm" id="importBranch" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="form-group">
+                        <label for="importSource">배포할 애플리케이션 폴더</label>
+                        <input type="text" class="form-control form-control-sm" id="importSource" list="sourceApplications" autocomplete="off" spellcheck="false">
+                        <datalist id="sourceApplications"></datalist>
+                    </div>
+                    <div class="dp-import-actions">
+                        <button type="button" class="dp-btn" id="btnPreview" onclick="preview()" disabled><i class="fas fa-exchange-alt"></i>저장소와 비교</button>
+                        <button type="button" class="dp-btn dp-btn-primary" id="btnImport" onclick="importDsl()" disabled><i class="fas fa-rocket"></i><span>배포</span></button>
+                    </div>
+                </div>
+                <div class="dp-import-note">
+                    <span class="dp-help" id="importHint"></span>
+                    고른 메타데이터를 저장소의 DSL 과 똑같이 맞추므로, 삭제로 표시된 것을 고르면 <strong>이 환경에서 삭제</strong>됩니다. 한 번에 반영되고, 하나라도 실패하면 아무것도 바뀌지 않습니다.
+                    데이터베이스 비밀번호와 알림 제공자의 비밀값은 DSL 에 없으므로 이 환경의 값을 그대로 둡니다.
+                </div>
+                <div class="dp-result" id="importResult"></div>
+            </div>
+        </section>
+
+        <section class="dp-panel">
+            <div class="dp-panel-header">
+                <h3><i class="fas fa-clipboard-check"></i> 검증 결과</h3>
+                <div class="dp-tools" id="previewIssueCount"></div>
+            </div>
+            <div class="dp-issues" id="previewIssues"></div>
+        </section>
+
+        <div class="dp-split">
+            <aside class="dp-panel dp-side">
+                <div class="dp-panel-header">
+                    <h3><i class="fas fa-list"></i> 바뀌는 메타데이터 <span class="dp-badge" id="importSelectedCount"></span></h3>
+                    <div class="dp-tools">
+                        <label class="dp-check-all" title="배포할 메타데이터 전체 선택/해제"><input type="checkbox" id="importCheckAll" onchange="checkAllImports(this.checked)">전체</label>
+                    </div>
+                </div>
+                <div class="dp-list" id="importList"></div>
+            </aside>
+
+            <section class="dp-panel dp-main">
+                <div class="dp-panel-header">
+                    <span class="dp-viewer-path" id="importDiffViewerPath"></span>
+                </div>
+                <div class="dp-code" id="importDiffViewer"></div>
             </section>
         </div>
     </div>

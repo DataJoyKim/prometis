@@ -75,6 +75,10 @@
             flex-direction: column;
         }
 
+        #deploy-repository-app .rp-main {
+            width: 100%;
+        }
+
         #deploy-repository-app .rp-side {
             flex-basis: auto;
             width: 100%;
@@ -800,6 +804,7 @@
                 EDITING_TOKEN = false;
                 fillForm();
                 renderStatus();
+                notifyChanged();
                 showMessage('success', `${response.owner}/${response.repository} (${response.branch}) 저장소에 연결을 확인하고 저장했습니다.`);
             },
             function(error) {
@@ -826,12 +831,18 @@
                 EDITING_TOKEN = true;
                 fillForm();
                 renderStatus();
+                notifyChanged();
                 showMessage('success', '저장소 연동을 해제했습니다.');
             },
             function(error) {
                 showMessage('error', errorMessageOf(error));
             }
         );
+    }
+
+    // 이 화면을 팝업으로 띄운 Deploy 화면(deploy.html)이 연동 상태를 다시 읽게 한다
+    function notifyChanged() {
+        App.modalPopup.sendParamToParent('DEPLOY_SETTING_RESULT', {});
     }
 
     function setSaving(saving) {
@@ -881,7 +892,7 @@
         <div class="rp-hero-icon"><i class="fab fa-github"></i></div>
         <div class="rp-hero-text">
             <h2>GitHub 저장소 연동</h2>
-            <p>애플리케이션 메타데이터를 DSL(JSON)로 커밋할 GitHub 저장소를 연결합니다. 연동한 뒤 Deploy &gt; Commit 에서 비교하고 커밋할 수 있습니다.</p>
+            <p>애플리케이션 메타데이터를 DSL(JSON)로 커밋할 GitHub 저장소를 연결합니다. 연동한 뒤 Deploy 화면에서 비교하고 커밋하거나 배포할 수 있습니다.</p>
         </div>
         <span class="rp-badge" id="heroBadge">확인 중</span>
     </div>
@@ -990,7 +1001,6 @@
                         </ul>
                         <div class="rp-status-actions">
                             <a class="rp-btn rp-btn-block" id="btnOpenRepository" href="#" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>저장소 열기</a>
-                            <a class="rp-btn rp-btn-primary rp-btn-block" th:href="|/${applicationId}/console/deploy-commit|"><i class="fas fa-code-branch"></i>Commit 으로</a>
                         </div>
                     </div>
                     <div class="rp-empty" id="statusEmpty">
