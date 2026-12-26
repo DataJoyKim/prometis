@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * DSL 파일의 JSON 읽기/쓰기.
@@ -46,6 +47,27 @@ public final class DslJson {
 
     public static JsonNode read(String content) throws JsonProcessingException {
         return MAPPER.readTree(content);
+    }
+
+    /**
+     * 두 DSL 파일의 내용이 같은지. JSON 파일은 값으로 비교해 띄어쓰기, 줄바꿈, 필드 순서가 달라도 같다고 본다.
+     * 직접 쓴 DSL 은 빈 배열을 [] 로 적지만 write() 는 [ ] 로 써서, 글자로 비교하면 배포해도 계속 수정으로 잡힌다.
+     * 그 밖의 파일(sql/js/html)과 JSON 으로 읽을 수 없는 파일은 글자 그대로 비교한다.
+     */
+    public static boolean sameContent(String path, String a, String b) {
+        if(a == null || b == null || a.equals(b)) {
+            return Objects.equals(a, b);
+        }
+        if(!path.endsWith(".json")) {
+            return false;
+        }
+
+        try {
+            return read(a).equals(read(b));
+        }
+        catch (JsonProcessingException e) {
+            return false;
+        }
     }
 
     /**
