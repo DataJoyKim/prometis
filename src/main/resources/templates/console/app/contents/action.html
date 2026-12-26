@@ -846,7 +846,7 @@
                 actionName: $("#actionName").val()
             };
 
-            App.modalPopup.sendParamToParent(params);
+            App.modalPopup.sendParamToParent('ACTION_RESULT', params);
             App.modalPopup.close();
         }
     </script>
