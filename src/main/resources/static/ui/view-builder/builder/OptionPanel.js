@@ -69,13 +69,22 @@ class OptionPanel {
     }
 
     optionSize() {
-        let html = `<option value="col-auto">col-auto</option>`;
+        // 저장값은 그리드 클래스(col-*) 그대로 두고, 화면에는 한 줄에서 차지하는 비율로 보여준다
+        const labels = {
+            12:'전체', 11:'11/12', 10:'5/6', 9:'3/4', 8:'2/3', 7:'7/12',
+            6:'1/2', 5:'5/12', 4:'1/3', 3:'1/4', 2:'1/6', 1:'1/12'
+        };
+        const option = (i) => `<option value="col-${i}">${labels[i]} (${Math.round(i / 12 * 100)}%)</option>`;
 
-        for(let i=12; i>=1; i--) {
-            html += `<option value="col-${i}">col-${i}</option>`;
-        }
-
-        return html;
+        return `
+            <optgroup label="자주 쓰는 크기">
+                ${[12, 9, 8, 6, 4, 3].map(option).join('')}
+                <option value="col-auto">자동 (내용에 맞춤)</option>
+            </optgroup>
+            <optgroup label="세부 크기">
+                ${[11, 10, 7, 5, 2, 1].map(option).join('')}
+            </optgroup>
+        `;
     }
 
     select(id, option) {

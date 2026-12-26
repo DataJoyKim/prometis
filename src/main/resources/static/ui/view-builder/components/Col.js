@@ -11,7 +11,8 @@ class Col extends ViewObject {
     componentOptions() {
         return {
            id:this.componentId() + super.getComponentIdNumber(),
-           size:'col-6'
+           size:'col-6',
+           mobileSize:'col-12'
        };
     }
 
@@ -20,7 +21,7 @@ class Col extends ViewObject {
  * ======================================= */
     renderRuntime(options, children) {
         let el = $(`
-            <div id="${options.id}" class="${options.size}" >
+            <div id="${options.id}" class="${super.responsiveSize(options)}" >
             </div>
         `);
 
@@ -96,20 +97,28 @@ class Col extends ViewObject {
  * Option Panel Setting
  * ======================================= */
     optionPanelView($panel, options) {
-        $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
-        $panel.append(this.optionPanel.select('size',{label:'크기', size:'col-6', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-12', enabled:false}));
+        $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.button('row-add',{label:'내용', size:'col-12', btnLabel:'행 추가',icon:'fas fa-plus'}));
     }
 
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('size',options.size);
+        this.optionPanel.setValue('mobileSize',super.mobileSize(options));
     }
 
     optionPanelEvent($el, options, componentFactory) {
         this.optionPanel.changeEvent('size',(e) => {
             super.changeOptionValue($el, options, 'size', $(e.target).val());
             super.changeSize($el, options.size);
+            this.optionPanel.setValue('mobileSize',super.mobileSize(options));
+        });
+
+        // 빌더 캔버스는 PC 크기로 보여주므로 모바일 크기는 값만 바꾼다
+        this.optionPanel.changeEvent('mobileSize',(e) => {
+            super.changeOptionValue($el, options, 'mobileSize', $(e.target).val());
         });
         this.optionPanel.clickEvent('row-add',(e) => {
           super.addComponentByType(componentFactory, 'row', $el);

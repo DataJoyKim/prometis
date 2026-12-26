@@ -166,9 +166,28 @@ class ViewObject {
 
     changeSize($target, newSize) {
         $target.removeClass(function(i, cls) {
-            return (cls.match(/col-\d+/g) || []).join(' ');
+            return cls.split(/\s+/).filter(name => /^col-(auto|\d+)$/.test(name)).join(' ');
         });
         $target.addClass(newSize);
+    }
+
+    // 모바일 크기가 없는 예전 화면은 한 줄 전체로 본다. 자동 크기는 내용에 맞춰지므로 그대로 둔다.
+    mobileSize(options) {
+        return options.mobileSize || (options.size === 'col-auto' ? 'col-auto' : 'col-12');
+    }
+
+    // 768px 미만은 모바일 크기, 그 이상은 PC 크기(size)를 쓰는 클래스를 만든다.
+    responsiveSize(options) {
+        // DSL 에 col-12 col-md-6 처럼 직접 적은 값은 건드리지 않는다
+        if (!/^col-(auto|\d+)$/.test(options.size || '')) {
+            return options.size || '';
+        }
+
+        const mobileSize = this.mobileSize(options);
+
+        return mobileSize === options.size
+            ? options.size
+            : `${mobileSize} ${options.size.replace('col-', 'col-md-')}`;
     }
 
 /* =======================================

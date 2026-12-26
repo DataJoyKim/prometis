@@ -12,6 +12,7 @@ class Select extends ViewObject {
         return {
             id:this.componentId() + super.getComponentIdNumber(),
             size:'col-auto',
+            mobileSize:'col-12',
             width:'250px',
             label:'Label',
             labelWidth:'120px',
@@ -29,7 +30,9 @@ class Select extends ViewObject {
  * Element Define
  * ======================================= */
     element(options, isBuilder) {
-        let $el = $(`<div class="form-group ui-field ${options.size}"></div>`);
+        // 빌더 캔버스는 PC 크기로 보여준다
+        const sizeClass = isBuilder ? options.size : super.responsiveSize(options);
+        let $el = $(`<div class="form-group ui-field ${sizeClass}"></div>`);
         if(isBuilder) {
             $el.addClass('component');
             $el.addClass('vb-item');
@@ -141,8 +144,9 @@ class Select extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
-        $panel.append(this.optionPanel.select('size',{label:'크기', size:'col-6', options:this.optionPanel.optionSize()}));
-        $panel.append(this.optionPanel.input('width',{label:'width', size:'col-6'}));
+        $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.input('width',{label:'width', size:'col-12'}));
 
         $panel.append(this.optionPanel.sectionTitle('라벨'));
         $panel.append(this.optionPanel.input('label',{label:'라벨', size:'col-6'}));
@@ -164,6 +168,7 @@ class Select extends ViewObject {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
         this.optionPanel.setValue('size',options.size);
+        this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.setValue('width',options.width);
         this.optionPanel.setValue('labelWidth',options.labelWidth);
         this.optionPanel.setValue('label',options.label);
@@ -186,6 +191,11 @@ class Select extends ViewObject {
         this.optionPanel.changeEvent('size',(e) => {
             super.changeOptionValue($el, options, 'size', $(e.target).val());
             super.changeSize($el, options.size);
+            this.optionPanel.setValue('mobileSize',super.mobileSize(options));
+        });
+
+        this.optionPanel.changeEvent('mobileSize',(e) => {
+            super.changeOptionValue($el, options, 'mobileSize', $(e.target).val());
         });
 
         this.optionPanel.inputEvent('width',(e) => {

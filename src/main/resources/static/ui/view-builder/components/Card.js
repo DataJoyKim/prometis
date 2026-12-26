@@ -12,6 +12,7 @@ class Card extends ViewObject {
         return {
            id:this.componentId() + super.getComponentIdNumber(),
            size:"col-12",
+           mobileSize:"col-12",
            title:"Title",
            icon:"",
            description:"",
@@ -44,7 +45,7 @@ class Card extends ViewObject {
         }
 
         let el = $(`
-            <div class="${options.size}">
+            <div class="${super.responsiveSize(options)}">
                  <div id="${options.id}" class="card ui-card ${this.dividerClass(options)}">
                      ${carHeaderHtml}
                  </div>
@@ -175,7 +176,8 @@ class Card extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
-        $panel.append(this.optionPanel.select('size',{label:'크기', size:'col-12', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
+        $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
 
         $panel.append(this.optionPanel.sectionTitle('헤더'));
         $panel.append(this.optionPanel.toggle('header-use',{label:'Card Header 사용', size:'col-12'}));
@@ -196,6 +198,7 @@ class Card extends ViewObject {
         this.optionPanel.setValue('title-input',options.title);
         this.optionPanel.setValue('description-input',options.description);
         this.optionPanel.setValue('size',options.size);
+        this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.check('header-use',options.useCardHeader);
         this.optionPanel.check('header-divider',options.useHeaderDivider !== false);
     }
@@ -210,6 +213,12 @@ class Card extends ViewObject {
         this.optionPanel.changeEvent('size',(e) => {
             super.changeOptionValue($el, options, 'size', $(e.target).val());
             super.changeSize($el, options.size);
+            this.optionPanel.setValue('mobileSize',super.mobileSize(options));
+        });
+
+        // 빌더 캔버스는 PC 크기로 보여주므로 모바일 크기는 값만 바꾼다
+        this.optionPanel.changeEvent('mobileSize',(e) => {
+            super.changeOptionValue($el, options, 'mobileSize', $(e.target).val());
         });
 
         this.optionPanel.inputEvent('icon',(e) => {

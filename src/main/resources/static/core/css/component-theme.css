@@ -106,6 +106,13 @@
     margin-bottom: 14px;
 }
 
+/* 모바일에서는 옵션의 고정 width(인라인) 대신 모바일 크기를 따른다. 모바일 크기가 자동이면 width 를 그대로 쓴다 */
+@media (max-width: 767.98px) {
+    .ui-field[class*="col-"]:not(.col-auto):not(.vb-item) {
+        width: 100% !important;
+    }
+}
+
 /* 라벨은 카드 제목(15px)보다 작게 */
 .ui-field.form-group > label {
     margin-bottom: 5px;

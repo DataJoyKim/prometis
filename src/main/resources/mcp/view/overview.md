@@ -18,6 +18,7 @@ VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는
 - `layout` 은 `content` 에 넣지 않는다. 화면빌더가 편집할 때 자동으로 씌우는 바깥 틀이고 저장되지 않는다. 넣으면 실제 화면에서 그 안의 컴포넌트가 그려지지 않는다.
 - `card` 의 children 에는 `button`/`custom-html`(헤더 오른쪽 도구 영역)과 `card-body`(본문)만 둔다.
 - `size` 는 Bootstrap 그리드 클래스 (`col-12`, `col-6`, `col-auto`).
+- `card`/`col`/입력 필드(`input`, `select` 등)의 `size` 는 PC(768px 이상) 크기다. 모바일 크기는 `mobileSize` 에 같은 형식으로 적는다. 생략하면 `col-12`(한 줄 전체), `size` 가 `col-auto` 면 `col-auto`. 모바일에서도 두 개씩 나란히 두려면 `"mobileSize": "col-6"`. 모바일에서는 `mobileSize` 가 `col-auto` 일 때만 입력 필드의 `width` 가 적용된다.
 - `id` 는 화면 안에서 유일하게. 시트 `id` 는 전역 변수 이름이 되므로 영문·숫자만 (`empSheet`).
 
 ## 데이터 연결
