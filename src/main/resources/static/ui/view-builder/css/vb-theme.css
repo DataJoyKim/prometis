@@ -539,7 +539,12 @@
     background-color: #fafafa;
     background-image: radial-gradient(circle, #d6d6d6 1.2px, transparent 1.2px);
     background-size: 20px 20px;
-    padding: 24px;
+    padding: 12px;
+}
+
+/* 불러온 캔버스에는 .wrapper 의 여백(layout-theme.css)이 더해지므로 없앤다. 캔버스 둘레 여백은 #center-panel 만 준다 */
+#app-container #canvas {
+    padding: 0;
 }
 
 #app-container .drop-area {
@@ -575,6 +580,15 @@
     box-shadow: none;
     border-style: solid !important;
     border-color: #7fa6d6 !important;
+}
+
+/* 흰 배경 컨테이너는 선택해도 뒤의 캔버스 점무늬가 비치지 않게 같은 색을 불투명하게 칠한다 */
+#app-container .selected[data-type="layout"],
+#app-container .selected[data-type="row"],
+#app-container .selected[data-type="col"],
+#app-container .selected[data-type="card-body"],
+#app-container .selected[data-type="form"] {
+    background-color: #f7fafd;
 }
 
 /* Card 는 선택 대상이 테두리 없는 col 래퍼라 border-style 만 주면 기본 굵기(medium ≈ 3px)로 두껍게 그려진다.
@@ -1036,9 +1050,6 @@
         font-size: 14px;
     }
 
-    #app-container #center-panel {
-        padding: 12px;
-    }
 }
 
 /* ============ Component picker modal ============
