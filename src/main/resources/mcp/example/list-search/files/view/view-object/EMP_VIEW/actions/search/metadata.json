@@ -5,5 +5,6 @@
   "displayName": "조회",
   "type": "SCRIPT",
   "argsName": null,
+  "initOrder": 1,
   "contents": null
 }

@@ -635,6 +635,10 @@ public class DslExporter {
         d.put("displayName", action.getDisplayName());
         d.put("type", action.getType());
         d.put("argsName", action.getArgsName());
+        // 자동 실행하지 않는 액션은 키를 쓰지 않아 예전 파일과 같게 둔다
+        if(action.getInitOrder() != null) {
+            d.put("initOrder", action.getInitOrder());
+        }
         d.put("contents", DslJson.jsonOrText(action.getContents()));
         return d;
     }

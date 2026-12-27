@@ -15,7 +15,7 @@
 
 ## 흐름
 
-1. 조회 버튼 → SCRIPT 액션 `search` 가 검색어를 `global._message.searchParam` 에 넣고 `searchWorkflow` 를 부른다.
+1. 화면이 열릴 때(`search` 의 `initOrder: 1`)와 조회 버튼을 누를 때 → SCRIPT 액션 `search` 가 검색어를 `global._message.searchParam` 에 넣고 `searchWorkflow` 를 부른다.
 2. WORKFLOW 액션 `searchWorkflow` → 워크플로우 `EMP_LIST` → 결과 `empList` 를 시트(`dataProvider: empList`)에 그린다.
 3. 저장 버튼 → WORKFLOW 액션 `save` 가 시트의 바뀐 행을 `empList` 로 `EMP_SAVE` 에 보내고, 끝나면 `search` 로 다시 조회한다.
 

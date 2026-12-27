@@ -26,7 +26,8 @@ class ActionHandlerScriptEngine  {
             else if(handler.handlerType === 'ACTION') {
                 const actionName = content.actionName;
                 const args = '_data';
-                code += `VB.doAction('${actionName}', ${args});`;
+                // 이어서 부른 액션까지 끝난 뒤에 끝난 것으로 보도록 결과를 모은다 (Workflow.js)
+                code += `_actionResults.push(VB.doAction('${actionName}', ${args}));`;
             }
             else if(handler.handlerType === 'DATA_BINDING') {
                 const messageId = content.messageId;

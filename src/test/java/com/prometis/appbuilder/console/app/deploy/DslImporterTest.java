@@ -449,7 +449,7 @@ class DslImporterTest {
         viewObjectContentRepository.save(ViewObjectContent.builder().applicationId(DEV).objectCode("V001")
                 .content("[{\"type\":\"row\",\"children\":[]}]").build());
         viewActionRepository.save(ViewAction.builder().applicationId(DEV).objectCode("V001").actionName("save").displayName("저장")
-                .type("WORKFLOW").argsName("e").contents("{\"workflowCode\":\"W001\"}").script("alert(1);").build());
+                .type("WORKFLOW").argsName("e").initOrder(2).contents("{\"workflowCode\":\"W001\"}").script("alert(1);").build());
         viewCodeRepository.save(ViewCode.builder().applicationId(DEV).objectCode("V001").name("STATUS").target("statusSelect").type("SELECT").build());
         ViewObject v2 = viewObjectRepository.save(ViewObject.builder().applicationId(DEV).objectCode("V002").objectName("상세")
                 .type(ObjectType.VIEW_BUILDER).useAuthValidation(false).usePermissionValidation(false).useToolbar(false).build());

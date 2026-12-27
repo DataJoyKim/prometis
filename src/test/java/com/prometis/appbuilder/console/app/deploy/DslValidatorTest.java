@@ -39,6 +39,28 @@ class DslValidatorTest {
     }
 
     @Test
+    void 액션의_초기_실행_순서는_1_이상의_정수여야_한다() {
+        for(Object valid : new Object[]{1, 10}) {
+            assertEquals(List.of(), initOrderErrors(valid));
+        }
+        for(Object invalid : new Object[]{0, -1, 1.5, "1", true}) {
+            assertEquals(1, initOrderErrors(invalid).size(), String.valueOf(invalid));
+        }
+    }
+
+    private List<String> initOrderErrors(Object initOrder) {
+        Map<String, String> files = new LinkedHashMap<>();
+        put(files, DslFolder.VIEW_OBJECT, "V001", Map.of("objectName", "화면", "type", "VIEW_BUILDER"));
+        Map<String, Object> action = DslJson.document(DslFolder.ACTION_KIND);
+        action.put("actionName", "init");
+        action.put("type", "SCRIPT");
+        action.put("initOrder", initOrder);
+        files.put(DslFolder.VIEW_OBJECT.actionFilePath(APP, "V001", "init"), DslJson.write(action));
+
+        return errors(validator.validate(APP, files)).stream().filter(message -> message.contains("initOrder")).toList();
+    }
+
+    @Test
     void 없는_대상을_가리키면_오류다() {
         Map<String, String> files = new LinkedHashMap<>();
         put(files, DslFolder.QUERY, "Q001", Map.of("displayName", "조회", "dataSourceName", "NO_DB"));

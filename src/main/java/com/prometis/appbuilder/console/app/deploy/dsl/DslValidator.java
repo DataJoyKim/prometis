@@ -100,6 +100,10 @@ public class DslValidator {
                 JsonNode node = readObject(path, content, context);
                 if(node != null && checkKind(path, DslFolder.ACTION_KIND, node, context)
                         && checkName(path, "actionName", location.partName(), text(node, "actionName"), context)) {
+                    JsonNode initOrder = node.get("initOrder");
+                    if(initOrder != null && !initOrder.isNull() && !(initOrder.canConvertToInt() && initOrder.isIntegralNumber() && initOrder.intValue() >= 1)) {
+                        context.error(path, "초기 실행 순서(initOrder)는 1 이상의 정수여야 합니다. [" + initOrder.asText() + "]");
+                    }
                     context.parts.add(new PartFile(path, location));
                     context.partPaths.add(path);
                 }

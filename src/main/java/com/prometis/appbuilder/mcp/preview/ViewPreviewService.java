@@ -73,6 +73,7 @@ public class ViewPreviewService {
             row.put("displayName", text(node, "displayName"));
             row.put("type", text(node, "type"));
             row.put("argsName", text(node, "argsName"));
+            row.put("initOrder", node.path("initOrder").isInt() ? node.path("initOrder").intValue() : null);
             row.put("contents", jsonText(node.get("contents")));
             row.put("script", action.script());
             actions.add(row);

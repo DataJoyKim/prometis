@@ -31,6 +31,9 @@ public class ViewAction {
     @Lob
     @Column
     private String contents;
+    // 화면이 열릴 때 실행하는 순서(1부터, 같은 번호는 함께 실행). null 이면 자동으로 실행하지 않는다
+    @Column
+    private Integer initOrder;
 
     public void update(
             String objectCode,
@@ -48,5 +51,9 @@ public class ViewAction {
         this.type = type;
         this.contents = contents;
         this.script = script;
+    }
+
+    public void updateInitOrder(Integer initOrder) {
+        this.initOrder = initOrder;
     }
 }

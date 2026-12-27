@@ -40,7 +40,7 @@
 
 ## 액션
 
-화면 폴더의 `actions/{actionName}/metadata.json`. 버튼의 `action` 에 actionName 을 적으면 누를 때 실행된다.
+화면 폴더의 `actions/{actionName}/metadata.json`. 버튼의 `action` 에 actionName 을 적으면 누를 때 실행된다. 화면이 열릴 때 실행할 액션에는 `initOrder` 를 적는다.
 
 ```json
 {
@@ -60,9 +60,11 @@
 ```
 
 - `type`: `WORKFLOW` 또는 `SCRIPT`. SCRIPT 는 `contents` 를 null 로 두고 같은 폴더에 `script.js` (함수 본문)를 둔다. `argsName` 은 쉼표로 구분한 인자 이름.
+- `initOrder`: 화면이 열리면 자동으로 실행하는 순서(1 이상의 정수). 작은 번호부터 하나씩 끝난 뒤 다음으로 가고, 같은 번호는 함께 실행한다. 없으면 자동으로 실행하지 않는다. 앞 번호가 실패하면(워크플로우 실패, 스크립트 오류, 확인창 취소, `return false`) 다음 번호는 실행하지 않는다. 인자는 넘기지 않는다. 처음 조회는 custom-html 스크립트나 `setTimeout` 대신 이것을 쓴다.
 - `requestMessages[].messageId`: 그 dataProvider 를 가진 시트가 있으면 시트 데이터, 없으면 화면 전역 메시지 `global._message[messageId]`(없으면 `[{}]`)를 보낸다. `columnSet` 은 모든 행에 덮어쓸 값의 JSON 문자열(`"{\"use_yn\":\"Y\"}"`).
 - 결과/실패 처리 `handlerType`: `DATA_BINDING`(`{messageId, dataProvider}` → 응답 메시지를 그 시트/폼에), `ALERT`(`{message}`, 비우면 서버 메시지), `ACTION`(`{actionName}` → 다른 액션을 응답 `contents` 를 인자로 실행). `handlerContent` 는 JSON 을 담은 문자열이다.
 - SCRIPT 액션 안에서: `global._message[id] = [ {...} ]` 로 메시지를 넣고, `VB.doAction('액션명', 인자)` 로 다른 액션을 부르고, jQuery(`$('#id').val()`)를 쓸 수 있다.
+- `VB.doAction` 은 WORKFLOW 액션이면 끝날 때 완료되는 Promise(성공 `true`, 실패 `false`)를 돌려준다. 결과 처리의 `ACTION` 으로 이어진 액션까지 기다린다. SCRIPT 액션은 스크립트가 `return` 한 값을 돌려주므로, 안에서 부른 액션이 끝나기를 기다리게 하려면 `return VB.doAction('액션명');` 으로 쓴다.
 
 ## FILE 화면 (page.html)
 

@@ -47,7 +47,7 @@ class Workflow extends Actions {
                         requestMessage[setting.messageId] = $("div[dataProvider='"+setting.messageId+"']").triggerHandler('getData');
                     } catch (e) {
                         alert(e.message);
-                        return;
+                        return false;
                     }
                 }
                 else {
@@ -71,39 +71,48 @@ class Workflow extends Actions {
         if(options.confirmMsg) {
             code += `
                 if(!confirm('${options.confirmMsg}')) {
-                    return;
+                    return false;
                 }
             `;
         }
 
         // 워크플로우 실행 코드 생성
+        // 결과/실패 처리와 거기서 이어 부른 액션까지 끝나면 완료되는 Promise 를 돌려준다 (성공 true, 실패 false)
         code += `
+            return new Promise(function(_resolve) {
             VB.utils.workflowClient.execute('${workflowCode}',requestMessage,
         `;
 
         // 결과 코드 생성
-        code += `function(response){`;
+        code += `function(response){ const _actionResults = []; try {`;
 
         // 결과 처리기 사용하기위한 변수 선언.
         code += `   const _data = response.contents;`;
         code += `   const _message = response.message;`;
         code += VB.actionHandlerScriptEngine.createScript(resultHandler);
 
-        code += `},`;
+        code += `
+            _resolve(Promise.all(_actionResults).then(function(results) { return !results.includes(false); }));
+            } catch(e) { _resolve(false); throw e; }
+        },`;
 
         // 실패 코드 생성
-        code += `function(code, status, message){ `;
+        code += `function(code, status, message){ const _actionResults = []; try {`;
 
         // 실패 처리기 사용하기위한 변수 선언.
         code += `   const _data = {code:code,status:status,message:message};`;
         code += `   const _message = '['+code+'] ' + message;`;
         code += VB.actionHandlerScriptEngine.createScript(failureHandler);
 
-        code += `}`;
+        code += `
+            _resolve(Promise.all(_actionResults).then(function() { return false; }));
+            } catch(e) { _resolve(false); throw e; }
+        }`;
 
         // 워크플로우 end
         code += `
             );
+            });
         `;
 
         super.registerAction(name,argsName,code);

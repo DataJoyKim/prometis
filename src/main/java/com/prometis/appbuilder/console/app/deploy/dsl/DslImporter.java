@@ -639,6 +639,7 @@ public class DslImporter {
                     .displayName(text(actionNode, "displayName"))
                     .type(text(actionNode, "type"))
                     .argsName(text(actionNode, "argsName"))
+                    .initOrder(integer(actionNode, "initOrder"))
                     .contents(jsonText(actionNode.get("contents")))
                     .script(action.script())
                     .build());

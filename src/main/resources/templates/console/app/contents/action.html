@@ -267,6 +267,306 @@
         color: #7c3aed;
     }
 
+    /* 누르면 초기 실행 탭으로 간다 */
+    #action-app .act-init-chip {
+        flex: 0 0 auto;
+        border: none;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 20px;
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    #action-app .act-init-chip:hover {
+        background: #fde68a;
+    }
+
+    /* ---- 좌측 패널 탭: Action 목록 / 초기 실행 ---- */
+    #action-app .act-list-panel .act-panel-header {
+        padding: 0 12px 0 6px;
+        min-height: 54px;
+    }
+
+    #action-app .act-tabs {
+        display: flex;
+        align-self: stretch;
+    }
+
+    #action-app .act-tab {
+        position: relative;
+        border: none;
+        background: transparent;
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #8a8a8a;
+        white-space: nowrap;
+    }
+
+    #action-app .act-tab:hover {
+        color: #3d3d3d;
+    }
+
+    #action-app .act-tab.active {
+        color: #242323;
+        font-weight: 700;
+    }
+
+    #action-app .act-tab.active::after {
+        content: '';
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: -1px;
+        height: 2px;
+        background: #242323;
+    }
+
+    #action-app .act-tab-count {
+        margin-left: 4px;
+        padding: 1px 6px;
+        border-radius: 20px;
+        background: #ebebeb;
+        color: #3d3d3d;
+        font-size: 10.5px;
+    }
+
+    #action-app .act-tab-count:empty {
+        display: none;
+    }
+
+    #action-app .act-tab:focus-visible,
+    #action-app .act-init button:focus-visible,
+    #action-app .act-init-chip:focus-visible {
+        outline: 2px solid #8a8a8a;
+        outline-offset: -2px;
+    }
+
+    /* ---- 초기 실행 탭: 상자 하나가 한 단계. 같은 상자의 Action 은 함께 실행한다. 바꾸는 즉시 저장한다 ---- */
+    #action-app .act-init {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 12px;
+    }
+
+    #action-app .act-init.is-saving .act-init-steps,
+    #action-app .act-init.is-saving .act-init-picker {
+        pointer-events: none;
+    }
+
+    #action-app .act-init-guide {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 18px;
+        font-size: 12px;
+        color: #6f6f6f;
+    }
+
+    #action-app .act-init-state {
+        flex: 0 0 auto;
+        color: #999999;
+    }
+
+    #action-app .act-init-empty {
+        padding: 34px 12px 22px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #999999;
+    }
+
+    #action-app .act-init-step {
+        border: 1px solid #e6e6e6;
+        border-radius: 9px;
+        background: #fafafa;
+        padding: 7px 7px 3px;
+    }
+
+    #action-app .act-init-step-title {
+        margin: 0 3px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #6b6b6b;
+    }
+
+    /* 단계 사이 칸. 여기에 놓으면 새 단계가 된다 */
+    #action-app .act-init-gap {
+        position: relative;
+        min-height: 20px;
+        border-radius: 7px;
+    }
+
+    #action-app .act-init-gap.has-arrow::before {
+        content: '\2193';
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #b5b5b5;
+        font-size: 12px;
+    }
+
+    #action-app .act-init.is-dragging .act-init-gap {
+        margin: 3px 0;
+        outline: 1px dashed #c4c4c4;
+        background: #f7f7f7;
+    }
+
+    #action-app .act-init.is-dragging .act-init-gap::before {
+        display: none;
+    }
+
+    #action-app .act-init-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 6px;
+        margin-bottom: 4px;
+        background: #fff;
+        border: 1px solid #ebebeb;
+        border-radius: 7px;
+        font-size: 12.5px;
+    }
+
+    #action-app .act-init-row:hover {
+        border-color: #c4c4c4;
+    }
+
+    #action-app .act-init-row.selected {
+        border-color: #555555;
+    }
+
+    #action-app .act-init-row.sortable-ghost {
+        opacity: .4;
+    }
+
+    #action-app .act-init-grip {
+        flex: 0 0 auto;
+        padding: 4px;
+        color: #b5b5b5;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    #action-app .act-init-row button,
+    #action-app .act-init-pick {
+        border: none;
+        background: transparent;
+        color: #6b6b6b;
+        border-radius: 5px;
+    }
+
+    #action-app .act-init-row .act-init-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 3px 0;
+        text-align: left;
+        color: #242323;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #action-app .act-init-tool {
+        flex: 0 0 auto;
+        padding: 3px 5px;
+        font-size: 11px;
+    }
+
+    #action-app .act-init-tool:hover:not(:disabled),
+    #action-app .act-init-pick:hover {
+        background: #f2f2f2;
+        color: #242323;
+    }
+
+    #action-app .act-init-tool:disabled {
+        opacity: .3;
+    }
+
+    /* 위/아래 버튼은 행에 마우스를 올리거나 포커스가 있을 때만 유형 칩 자리에 나온다 */
+    #action-app .js-up,
+    #action-app .js-down {
+        display: none;
+    }
+
+    #action-app .act-init-row:hover .js-up,
+    #action-app .act-init-row:hover .js-down,
+    #action-app .act-init-row:focus-within .js-up,
+    #action-app .act-init-row:focus-within .js-down {
+        display: inline-block;
+    }
+
+    #action-app .act-init-row:hover .act-type-chip,
+    #action-app .act-init-row:focus-within .act-type-chip {
+        display: none;
+    }
+
+    #action-app .act-init-add {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px dashed #c4c4c4;
+        border-radius: 7px;
+        background: #fff;
+        color: #3d3d3d;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    #action-app .act-init-add:hover {
+        background: #f7f7f7;
+    }
+
+    #action-app .act-init-picker {
+        margin-top: 6px;
+        border: 1px solid #d9d9d9;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #action-app .act-init-picker input {
+        width: 100%;
+        padding: 8px 10px;
+        border: none;
+        border-bottom: 1px solid #ebebeb;
+        font-size: 12.5px;
+        outline: none;
+    }
+
+    #action-app .act-init-pick-list {
+        max-height: 190px;
+        overflow-y: auto;
+        padding: 4px;
+    }
+
+    #action-app .act-init-pick {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        font-size: 12.5px;
+        text-align: left;
+    }
+
+    #action-app .act-init-pick span:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #action-app .act-init-pick-empty {
+        padding: 12px;
+        text-align: center;
+        font-size: 12px;
+        color: #999999;
+    }
+
     #action-app .act-list-empty {
         display: flex;
         flex-direction: column;
@@ -582,6 +882,10 @@
         let ACTION_TYPE_CODES = [];
         let ACTION_LIST = [];
         let SELECTED_ACTION_ID = null;
+        // 초기 실행 단계. 바깥 배열이 실행 순서이고, 한 단계에 든 액션ID들은 함께 실행한다
+        let INIT_STEPS = [];
+        let INIT_SAVING = false;
+        let INIT_SORTABLES = [];
 
         // 이 폭 이하에서는 목록 패널을 기본으로 접어두고, 펼치면 상세 패널 위에 겹쳐 뜬다 (style의 @media와 기준을 맞춘다)
         const ACT_MOBILE_MEDIA = window.matchMedia('(max-width: 767.98px)');
@@ -656,13 +960,208 @@
         function getList() {
             httpClient.get(`/${APPLICATION_ID}/console/api/action`, {objectCode:P_OBJECT_CODE},
                 function(response){
-                    ACTION_LIST = response || [];
+                    setActionList(response);
                     renderActionList($("#actionSearch").val());
                 },
                 function(error){
                     App.toast.fromError(error);
                 }
             );
+        }
+
+        function setActionList(list) {
+            ACTION_LIST = list || [];
+
+            const byOrder = {};
+            ACTION_LIST.filter(function(item) { return item.initOrder != null; }).forEach(function(item) {
+                (byOrder[item.initOrder] = byOrder[item.initOrder] || []).push(item.id);
+            });
+            INIT_STEPS = Object.keys(byOrder).map(Number).sort(function(a, b) { return a - b; })
+                .map(function(order) { return byOrder[order]; });
+
+            renderInitActions();
+        }
+
+        function showActionTab(tab) {
+            const init = tab === 'init';
+            $("#tabActionList").toggleClass('active', !init).attr('aria-selected', String(!init));
+            $("#tabInitActions").toggleClass('active', init).attr('aria-selected', String(init));
+            $("#actionListPane, #actionListFooter").toggleClass('d-none', init);
+            $("#initActions").toggleClass('d-none', !init);
+        }
+
+        function findAction(id) {
+            return ACTION_LIST.find(function(item) { return item.id === Number(id); });
+        }
+
+        function renderInitActions() {
+            // 다시 그려도 키보드로 옮기던 버튼에 포커스를 남긴다
+            const $focused = $(document.activeElement).closest('#initSteps button');
+            const focusId = $focused.closest('.act-init-row').data('id');
+            const focusTool = $focused.data('tool');
+
+            const count = INIT_STEPS.reduce(function(sum, step) { return sum + step.length; }, 0);
+            $("#initActionCount").text(count || '');
+
+            // 없애지 않으면 화면에서 떨어진 예전 칸이 끌어온 행을 가져가 사라진다
+            INIT_SORTABLES.forEach(function(sortable) { sortable.destroy(); });
+            INIT_SORTABLES = [];
+
+            const $steps = $("#initSteps").empty();
+            if(count === 0) {
+                $steps.append('<div class="act-init-empty">화면이 열릴 때 실행할 Action이 없습니다.</div>');
+            }
+            else {
+                INIT_STEPS.forEach(function(step, i) {
+                    $steps.append($('<div class="act-init-gap js-drop"></div>').toggleClass('has-arrow', i > 0));
+
+                    const $step = $('<div class="act-init-step"><div class="act-init-step-title"></div><div class="js-drop"></div></div>');
+                    $step.find('.act-init-step-title').text((i + 1) + '단계' + (step.length > 1 ? ' · 함께 실행' : ''));
+                    step.forEach(function(id) { $step.find('.js-drop').append(initRow(id, i)); });
+                    $steps.append($step);
+                });
+                $steps.append('<div class="act-init-gap js-drop"></div>');
+            }
+
+            $steps.find('.js-drop').each(function() {
+                INIT_SORTABLES.push(Sortable.create(this, {
+                    group: 'init-action',
+                    draggable: '.act-init-row',
+                    handle: '.act-init-grip',
+                    animation: 120,
+                    forceFallback: true,
+                    onStart: function() { $("#initActions").addClass('is-dragging'); },
+                    onEnd: function() {
+                        $("#initActions").removeClass('is-dragging');
+                        // 화면에 놓인 모양 그대로 단계를 다시 읽는다. 그리는 일은 Sortable 이 끝난 뒤에 한다
+                        const steps = $("#initSteps .js-drop").get().map(function(drop) {
+                            return $(drop).children('.act-init-row').get().map(function(row) { return Number(row.dataset.id); });
+                        });
+                        setTimeout(function() { changeInitSteps(steps); }, 0);
+                    }
+                }));
+            });
+
+            if(focusTool) {
+                const $row = $steps.find(`.act-init-row[data-id="${focusId}"]`);
+                // 위/아래 버튼은 행에 포커스가 있어야 보이므로 이름에 먼저 포커스를 준다
+                $row.find('.act-init-name').trigger('focus');
+                $row.find(`[data-tool="${focusTool}"]:not(:disabled)`).trigger('focus');
+            }
+
+            renderInitPicker();
+        }
+
+        function initRow(id, stepIndex) {
+            const item = findAction(id);
+            const together = INIT_STEPS[stepIndex].length > 1;
+            const $row = $(`
+                <div class="act-init-row" data-id="${id}">
+                    <span class="act-init-grip" title="끌어서 옮기기"><i class="fas fa-grip-vertical"></i></span>
+                    <button type="button" class="act-init-name" data-tool="name"></button>
+                    <span class="act-type-chip type-${item.type}"></span>
+                    <button type="button" class="act-init-tool js-up" data-tool="up"><i class="fas fa-arrow-up"></i></button>
+                    <button type="button" class="act-init-tool js-down" data-tool="down"><i class="fas fa-arrow-down"></i></button>
+                    <button type="button" class="act-init-tool js-remove" data-tool="remove" title="초기 실행에서 빼기" aria-label="초기 실행에서 빼기"><i class="fas fa-times"></i></button>
+                </div>
+            `);
+            const upLabel = together ? '따로 먼저 실행' : '앞 단계와 함께 실행';
+            const downLabel = together ? '따로 나중에 실행' : '다음 단계와 함께 실행';
+
+            $row.toggleClass('selected', String(id) === String(SELECTED_ACTION_ID));
+            $row.find('.act-init-name').text(item.displayName || item.actionName).attr('title', item.actionName)
+                .on('click', function() { selectAction(id); });
+            $row.find('.act-type-chip').text(typeLabel(item.type));
+            $row.find('.js-up').attr({title: upLabel, 'aria-label': upLabel})
+                .prop('disabled', !together && stepIndex === 0).on('click', function() { moveInitAction(id, -1); });
+            $row.find('.js-down').attr({title: downLabel, 'aria-label': downLabel})
+                .prop('disabled', !together && stepIndex === INIT_STEPS.length - 1).on('click', function() { moveInitAction(id, 1); });
+            $row.find('.js-remove').on('click', function() {
+                changeInitSteps(INIT_STEPS.map(function(step) { return step.filter(function(v) { return v !== id; }); }));
+            });
+
+            return $row;
+        }
+
+        // 함께 실행하던 액션은 바로 앞/뒤의 새 단계로 떼고, 혼자 있던 액션은 앞/뒤 단계에 합친다
+        function moveInitAction(id, direction) {
+            const index = INIT_STEPS.findIndex(function(step) { return step.includes(id); });
+            const steps = INIT_STEPS.map(function(step) { return step.filter(function(v) { return v !== id; }); });
+
+            if(INIT_STEPS[index].length > 1) {
+                steps.splice(direction < 0 ? index : index + 1, 0, [id]);
+            }
+            else if(steps[index + direction]) {
+                steps[index + direction].push(id);
+            }
+            changeInitSteps(steps);
+        }
+
+        function toggleInitPicker(open) {
+            $("#initPicker").toggleClass('d-none', !open);
+            $("#initAdd").attr('aria-expanded', String(open));
+            if(open) {
+                $("#initPickerSearch").val('').trigger('focus');
+                renderInitPicker();
+            }
+        }
+
+        function renderInitPicker() {
+            const kw = ($("#initPickerSearch").val() || '').trim().toLowerCase();
+            const used = INIT_STEPS.flat();
+            const rest = ACTION_LIST.filter(function(item) { return !used.includes(item.id); });
+            const found = rest.filter(function(item) {
+                return ((item.actionName || '') + ' ' + (item.displayName || '')).toLowerCase().includes(kw);
+            });
+
+            const $list = $("#initPickerList").empty();
+            if(found.length === 0) {
+                const message = ACTION_LIST.length === 0 ? '등록된 Action이 없습니다.'
+                    : (rest.length === 0 ? '모든 Action을 추가했습니다.' : '검색 결과가 없습니다.');
+                $list.append($('<div class="act-init-pick-empty"></div>').text(message));
+            }
+            found.forEach(function(item) {
+                const $pick = $(`<button type="button" class="act-init-pick"><span></span><span class="act-type-chip type-${item.type}"></span></button>`);
+                $pick.find('span').first().text(item.displayName ? `${item.displayName} (${item.actionName})` : item.actionName);
+                $pick.find('.act-type-chip').text(typeLabel(item.type));
+                $pick.on('click', function() { changeInitSteps(INIT_STEPS.concat([ [item.id] ])); });
+                $list.append($pick);
+            });
+        }
+
+        // 바꾼 단계를 통째로 저장한다. 저장하는 동안에는 순서가 엇갈리지 않게 더 바꾸지 못하고, 실패하면 저장된 목록으로 되돌린다
+        function changeInitSteps(steps) {
+            if(INIT_SAVING) return;
+
+            const next = steps.filter(function(step) { return step.length > 0; });
+            const changed = JSON.stringify(next) !== JSON.stringify(INIT_STEPS);
+            INIT_STEPS = next;
+            renderInitActions();
+            if(!changed) return;
+
+            const actions = INIT_STEPS.flatMap(function(step, i) {
+                return step.map(function(id) { return {id: id, initOrder: i + 1}; });
+            });
+
+            setInitSaving(true, '저장 중…');
+            httpClient.put(`/${APPLICATION_ID}/console/api/action/init-order`, {}, {objectCode: P_OBJECT_CODE, actions: actions},
+                function(response){
+                    setInitSaving(false, '저장됨');
+                    setActionList(response);
+                    renderActionList($("#actionSearch").val());
+                },
+                function(error){
+                    setInitSaving(false, '');
+                    App.toast.fromError(error, '초기 실행 순서를 저장하지 못했습니다.');
+                    getList();
+                }
+            );
+        }
+
+        function setInitSaving(saving, message) {
+            INIT_SAVING = saving;
+            $("#initActions").toggleClass('is-saving', saving);
+            $("#initState").text(message);
         }
 
         function typeLabel(type) {
@@ -700,6 +1199,7 @@
                             <span class="act-list-item-name"></span>
                             <span class="act-list-item-code"></span>
                         </div>
+                        <button type="button" class="act-init-chip" title="초기 실행 순서 보기"></button>
                         <span class="act-type-chip type-${item.type}"></span>
                     </div>
                 `);
@@ -707,6 +1207,15 @@
                 $item.find('.act-list-item-name').text(item.displayName || item.actionName);
                 $item.find('.act-list-item-code').text(item.actionName);
                 $item.find('.act-type-chip').text(typeLabel(item.type));
+                if(item.initOrder != null) {
+                    $item.find('.act-init-chip').text('초기 ' + item.initOrder).on('click', function(e) {
+                        e.stopPropagation();
+                        showActionTab('init');
+                    });
+                }
+                else {
+                    $item.find('.act-init-chip').remove();
+                }
 
                 if(String(item.id) === String(SELECTED_ACTION_ID)) {
                     $item.addClass('selected');
@@ -727,6 +1236,8 @@
             SELECTED_ACTION_ID = id;
             $("#actionListBody .act-list-item").removeClass('selected');
             $(`#actionListBody .act-list-item[data-id="${id}"]`).addClass('selected');
+            $("#initSteps .act-init-row").removeClass('selected');
+            $(`#initSteps .act-init-row[data-id="${id}"]`).addClass('selected');
 
             // 모바일에서는 목록이 상세 화면을 덮고 있으므로, 고르면 닫아서 상세 설정을 바로 보여준다
             if(ACT_MOBILE_MEDIA.matches) {
@@ -821,7 +1332,7 @@
 
         function newContent(){
             SELECTED_ACTION_ID = null;
-            $("#actionListBody .act-list-item").removeClass('selected');
+            $("#actionListBody .act-list-item, #initSteps .act-init-row").removeClass('selected');
 
             setActionGrid('WORKFLOW');
 
@@ -854,19 +1365,36 @@
         <div class="act-layout">
             <aside class="act-list-panel">
                 <div class="act-panel-header">
-                    <h3><i class="fas fa-bolt"></i> Action 목록</h3>
+                    <div class="act-tabs" role="tablist">
+                        <button type="button" class="act-tab active" id="tabActionList" role="tab" aria-selected="true" aria-controls="actionListPane" onclick="showActionTab('list')">Action 목록</button>
+                        <button type="button" class="act-tab" id="tabInitActions" role="tab" aria-selected="false" aria-controls="initActions" onclick="showActionTab('init')">초기 실행<span class="act-tab-count" id="initActionCount"></span></button>
+                    </div>
                     <div class="act-panel-tools">
                         <mf-action-button id="search" actionName="getList()" icon="fas fa-sync-alt" label="새로고침"></mf-action-button>
                     </div>
                 </div>
-                <div class="act-panel-body">
+                <div class="act-panel-body" id="actionListPane" role="tabpanel" aria-labelledby="tabActionList">
                     <div class="act-list-search">
                         <i class="fas fa-search"></i>
                         <input type="text" id="actionSearch" placeholder="Action명, 화면노출명으로 검색" oninput="renderActionList(this.value)">
                     </div>
                     <div class="act-list-body" id="actionListBody"></div>
                 </div>
-                <div class="act-panel-footer">
+                <div class="act-init d-none" id="initActions" role="tabpanel" aria-labelledby="tabInitActions">
+                    <div class="act-init-guide">
+                        <span>화면이 열리면 1단계부터 실행합니다.
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">앞 단계가 모두 끝나야 다음 단계로 갑니다. 하나라도 실패하면 다음 단계는 실행하지 않습니다.<br>끌어서 다른 단계 안에 놓으면 함께 실행하고, 단계 사이에 놓으면 새 단계가 됩니다. 바꾸면 바로 저장됩니다.</span></span>
+                        </span>
+                        <span class="act-init-state" id="initState" role="status"></span>
+                    </div>
+                    <div class="act-init-steps" id="initSteps"></div>
+                    <button type="button" class="act-init-add" id="initAdd" aria-expanded="false" aria-controls="initPicker" onclick="toggleInitPicker($('#initPicker').hasClass('d-none'))"><i class="fas fa-plus"></i> Action 추가</button>
+                    <div class="act-init-picker d-none" id="initPicker">
+                        <input type="text" id="initPickerSearch" placeholder="추가할 Action 검색" autocomplete="off" oninput="renderInitPicker()" onkeydown="if(event.key === 'Escape') { event.stopPropagation(); toggleInitPicker(false); $('#initAdd').trigger('focus'); }">
+                        <div class="act-init-pick-list" id="initPickerList"></div>
+                    </div>
+                </div>
+                <div class="act-panel-footer" id="actionListFooter">
                     <mf-action-button id="apply" actionName="apply()" icon="fas fa-check" label="이 Action 선택"></mf-action-button>
                 </div>
             </aside>
