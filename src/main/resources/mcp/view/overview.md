@@ -25,6 +25,7 @@ VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는
 
 - `sheet`: `dataProvider` = 메시지 ID. 워크플로우 결과를 `DATA_BINDING` 으로 그리고, 요청에 그 메시지 ID 를 넣으면 바뀐 행(`_status` C/U/D 포함)만 보낸다.
   `columns[]`: `{field, label, type(text/number/combo/check/date), width, align(left/center/right), hide, editable, required, codeName, useFirstItem, firstItemLabel, firstItemValue}`. `field` 는 메시지 필드명(쿼리 컬럼명)과 같아야 한다.
+  `rowSelectAction` = 행을 고르면 실행할 액션 이름 (선택). 첫 번째 인자로 고른 행을 넘긴다. `columns` 에 있는 필드만 담기므로 키는 `hide: true` 컬럼으로라도 넣는다. 저장하지 않은 신규 행(`_status` C)을 고르거나 선택이 풀릴 때는 실행하지 않는다.
 - `input`/`select`/`date-input`/... 는 값을 화면에 보여줄 뿐 메시지에 자동으로 담기지 않는다. 값은 SCRIPT 액션에서 `$('#id').val()` 로 읽는다.
 - `select`/combo 컬럼의 `codeName` 은 화면 `codes[].target`.
 - `button` 의 `action` = 화면 액션 이름.

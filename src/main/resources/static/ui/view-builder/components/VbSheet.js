@@ -21,6 +21,7 @@ class VbSheet extends ViewObject {
            useExpendLastColumn:true,
            offCellFocus:false,
            offDisableColumnColor:false,
+           rowSelectAction:'',
            columns:[]
        };
     }
@@ -70,7 +71,8 @@ class VbSheet extends ViewObject {
                 offCellFocus:options.offCellFocus,
                 offDisableColumnColor:options.offDisableColumnColor
             },
-            columns
+            columns,
+            this.createEvents(options)
             );
 
         const sheet = window[options.id];
@@ -96,6 +98,24 @@ class VbSheet extends ViewObject {
             .on('selectedRowData', function(e, data){
                 return sheet.getSelectedRowData();
             });
+    }
+
+    // 행을 고르면 rowSelectAction 을 실행한다. 스크립트에서 고쳐도 시트가 바뀌지 않게 행의 복사본을 넘긴다
+    createEvents(options) {
+        if(!options.rowSelectAction) {
+            return undefined;
+        }
+
+        return {
+            onSelectionChanged: function(row) {
+                // 선택이 풀렸거나(다시 조회 등), 아직 저장하지 않아 키가 없는 신규 행이면 실행하지 않는다
+                if(!row || row._status === 'C') {
+                    return;
+                }
+
+                VB.doAction(options.rowSelectAction, {...row});
+            }
+        };
     }
 
 /* =======================================
@@ -176,6 +196,10 @@ class VbSheet extends ViewObject {
         $rowGrid.append(this.optionPanel.button('column-setting',{label:'컬럼 설정', btnLabel:'설정',size:'col-12', icon:'fas fa-cog'}));
         $panel.append($rowGrid);
 
+        $panel.append(this.optionPanel.sectionTitle('동작'));
+        $panel.append(this.optionPanel.input('row-select-action',{label:'행 선택 Action', size:'col-8'}));
+        $panel.append(this.optionPanel.button('row-select-action-popup',{size:'col-4', icon:'fas fa-search', btnLabel:'검색'}));
+
         $panel.append(this.optionPanel.sectionTitle('옵션'));
         let $rowOption = this.optionPanel.row();
         $rowOption.append(this.optionPanel.toggle('useSeq',{label:'Seq컬럼', size:'col-12'}));
@@ -192,6 +216,7 @@ class VbSheet extends ViewObject {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
         this.optionPanel.setValue('dataProvider',options.dataProvider);
+        this.optionPanel.setValue('row-select-action',options.rowSelectAction);
         this.optionPanel.check('useSeq',options.useSeq);
         this.optionPanel.check('useStatus',options.useStatus);
         this.optionPanel.check('useDelete',options.useDelete);
@@ -223,6 +248,26 @@ class VbSheet extends ViewObject {
             let value = $(e.target).val();
             super.changeOptionValue($el, options, 'height', value);
             $el.css('height', value);
+        });
+
+        this.optionPanel.inputEvent('row-select-action',(e) => {
+            super.changeOptionValue($el, options, 'rowSelectAction', $(e.target).val());
+        });
+
+        this.optionPanel.clickEvent('row-select-action-popup',(e) => {
+            const objectCode = $("#objectCode").val();
+            if(!objectCode) {
+                App.toast.warning('오브젝트를 선택해주세요');
+                return;
+            }
+
+            App.modalPopup.open(`/${APPLICATION_ID}/console/action`,{title:'Action 팝업',messageId:'ACTION_REQUEST'},{objectCode:objectCode});
+            App.modalPopup.receiveParam('ACTION_RESULT', (data) => {
+                if(data.actionName) {
+                    this.optionPanel.setValue('row-select-action', data.actionName);
+                    super.changeOptionValue($el, options, 'rowSelectAction', data.actionName);
+                }
+            });
         });
 
         this.optionPanel.clickEvent('useSeq',(e) => {

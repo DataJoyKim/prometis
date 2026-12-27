@@ -65,6 +65,7 @@
 - 결과/실패 처리 `handlerType`: `DATA_BINDING`(`{messageId, dataProvider}` → 응답 메시지를 그 시트/폼에), `ALERT`(`{message}`, 비우면 서버 메시지), `ACTION`(`{actionName}` → 다른 액션을 응답 `contents` 를 인자로 실행). `handlerContent` 는 JSON 을 담은 문자열이다.
 - SCRIPT 액션 안에서: `global._message[id] = [ {...} ]` 로 메시지를 넣고, `VB.doAction('액션명', 인자)` 로 다른 액션을 부르고, jQuery(`$('#id').val()`)를 쓸 수 있다.
 - `VB.doAction` 은 WORKFLOW 액션이면 끝날 때 완료되는 Promise(성공 `true`, 실패 `false`)를 돌려준다. 결과 처리의 `ACTION` 으로 이어진 액션까지 기다린다. SCRIPT 액션은 스크립트가 `return` 한 값을 돌려주므로, 안에서 부른 액션이 끝나기를 기다리게 하려면 `return VB.doAction('액션명');` 으로 쓴다.
+- 시트의 `rowSelectAction` 처럼 인자를 받는 SCRIPT 액션은 `argsName` 에 이름을 적는다. WORKFLOW 액션은 인자를 요청에 담지 않으므로, 고른 행으로 상세를 조회하려면 SCRIPT 액션(`argsName: "row"`)에서 `global._message.detailParam = [row]; return VB.doAction('loadDetail');` 처럼 메시지에 넣고 부른다.
 
 ## FILE 화면 (page.html)
 
