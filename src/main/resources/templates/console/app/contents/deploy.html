@@ -1325,7 +1325,7 @@
             message += `\n저장소에 없어서 삭제되는 메타데이터:\n${deletes.slice(0, 15).join('\n')}${deletes.length > 15 ? `\n  ... 외 ${deletes.length - 15}건` : ''}\n`;
         }
         message += '\n계속할까요?';
-        if(!(await App.confirm({message: message, confirmText: '배포'}))) {
+        if(!(await App.confirm({message: message, confirmText: '배포', danger: false}))) {
             return;
         }
 
