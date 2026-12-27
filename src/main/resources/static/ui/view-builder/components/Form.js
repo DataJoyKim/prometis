@@ -20,8 +20,8 @@ class Form extends ViewObject {
  * ======================================= */
     renderRuntime(options, children) {
         let el = $(`
-            <form id="${options.id}" class="form" dataProvider="${options.dataProvider}">
-            </form>
+            <div id="${options.id}" class="form" dataProvider="${options.dataProvider}">
+            </div>
         `);
 
         if (children) {
@@ -38,7 +38,7 @@ class Form extends ViewObject {
 
             })
             .on('getData', function(){
-                return null;
+                return VB.globalVariable.getMessage()[options.dataProvider] || [{}];
             })
             .on('setData', function(e, data){
                 VB.globalVariable.setMessage(options.dataProvider, data);
@@ -55,10 +55,10 @@ class Form extends ViewObject {
  * ======================================= */
     renderBuilder(options) {
         let el = `
-            <form id="${options.id}" class="component form vb-item vb-container" data-type="${this.componentId()}">
+            <div id="${options.id}" class="component form vb-item vb-container" data-type="${this.componentId()}">
                 <span class="vb-builder-tag">Form</span>
                 ${super.componentDeleteBtn()}
-            </form>
+            </div>
         `;
 
         return $(el);
