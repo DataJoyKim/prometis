@@ -1325,7 +1325,7 @@
             message += `\n저장소에 없어서 삭제되는 메타데이터:\n${deletes.slice(0, 15).join('\n')}${deletes.length > 15 ? `\n  ... 외 ${deletes.length - 15}건` : ''}\n`;
         }
         message += '\n계속할까요?';
-        if(!(await App.confirm(message))) {
+        if(!(await App.confirm({message: message, confirmText: '배포'}))) {
             return;
         }
 
@@ -1540,7 +1540,7 @@
 
     <div class="dp-tabs">
         <button type="button" class="dp-tab active" data-tab="dsl" onclick="showTab('dsl')"><i class="fas fa-file-code"></i> 현재 DSL</button>
-        <button type="button" class="dp-tab" data-tab="compare" onclick="showTab('compare')"><i class="fas fa-code-branch"></i> 비교 및 커밋</button>
+        <button type="button" class="dp-tab" data-tab="compare" onclick="showTab('compare')"><i class="fas fa-code-branch"></i> 커밋</button>
         <button type="button" class="dp-tab" data-tab="import" onclick="showTab('import')"><i class="fas fa-rocket"></i> 배포</button>
     </div>
 
@@ -1580,7 +1580,7 @@
         </div>
     </div>
 
-    <!-- 비교 및 커밋 -->
+    <!-- 커밋 -->
     <div class="dp-tab-pane" id="deployTab-compare">
         <section class="dp-panel">
             <div class="dp-panel-header">
