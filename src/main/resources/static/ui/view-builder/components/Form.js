@@ -33,21 +33,31 @@ class Form extends ViewObject {
 
     scriptRuntime(el, options) {
         // 폼 이벤트 생성
-        $("#"+options.id).attr('dataProvider',options.dataProvider)
+        el.attr('dataProvider',options.dataProvider)
             .on('clearData', function(){
 
             })
             .on('getData', function(){
-                return VB.globalVariable.getMessage()[options.dataProvider] || [{}];
-            })
-            .on('setData', function(e, data){
-                VB.globalVariable.setMessage(options.dataProvider, data);
+                return VB.globalVariable.getMessage()[options.dataProvider];
             })
             .on('newData', function(e, data){
+                if(e.target === this && VB.utils.hasField(el)) {
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, {...VB.utils.newRow(el), ...data}));
+                }
             })
-            .on('bindData', function(e, data){
-                VB.globalVariable.setMessage(options.dataProvider, data);
+            .on('setData', function(e, data) {
+                if(e.target === this) {
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, data));
+                }
+            })
+            .on('bindData', function(e, data) {
+                if(e.target === this) {
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, data));
+                }
             });
+
+        // 데이터를 받기 전에 입력한 값(검색 조건 등)도 보낼 수 있게 빈 행에 연결해 둔다
+        VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el));
     }
 
 /* =======================================

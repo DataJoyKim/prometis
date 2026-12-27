@@ -36,7 +36,17 @@
 - 워크플로우 액션의 `requestMessages` 에 그 메시지 ID 를 넣으면 시트의 데이터(바뀐 행, `_status` 포함)를 보낸다.
 - 결과 처리 `DATA_BINDING` 으로 응답 메시지를 그 시트에 그린다.
 
-폼 입력(`input`, `select` 등)은 메시지에 자동으로 담기지 않는다. 검색 조건은 SCRIPT 액션에서 값을 읽어 메시지에 넣은 뒤 워크플로우 액션을 부른다 (예시 `list-search`).
+입력 컴포넌트(`input`, `select`, `date-input` 등)는 `form` 안에 넣고 `field` 에 컬럼명을 적으면 `form` 의 `dataProvider` 메시지 첫 행과 연결된다:
+- `DATA_BINDING` 으로 받은 첫 행이 입력칸에 채워지고, 입력한 값은 `global._message.{메시지ID}[0]` 에 바로 들어간다. 워크플로우 액션의 `requestMessages` 에 그 메시지 ID 를 넣으면 입력한 값을 보낸다.
+- SCRIPT 에서 값을 바꿀 때는 `$.observable(global._message.emp[0]).setProperty('emp_name', '홍길동')` 을 쓴다. 그냥 대입하면 입력칸이 바뀌지 않는다. 데이터를 통째로 바꿀 때는 `$('div[dataProvider="emp"]').trigger('bindData', [ rows ]);` 를 쓴다. `$('#id').val('값')` 으로 바꿨으면 `.trigger('input')` 을 붙인다.
+- 손대지 않은 칸은 받은 값 그대로이고, 지운 칸은 null 이다. 검색 쿼리는 null 조건을 처리해야 한다(`#{keyword} IS NULL OR ...`).
+- 데이터가 없는 폼(처음 열었을 때, 조회 결과가 없을 때)에는 컴포넌트의 기본값(`defaultValue`, `defaultChecked`, `useToday`, `select` 의 첫 항목)이 들어간다.
+- `_status` 는 자동으로 정해진다: 데이터를 받으면(`DATA_BINDING`, `bindData`, `setData`) `U`, 데이터가 없는 폼과 `NEW_DATA` 로 비운 폼은 `C`. 데이터나 `columnSet` 에 `_status` 가 있으면 그 값을 쓴다. 삭제는 `columnSet` 에 `"{\"_status\":\"D\"}"` 를 적는다.
+- 폼의 `dataProvider` 는 `image`, `metric`, 차트 등 다른 컴포넌트와 겹치지 않게 한다. 겹치면 폼에서 고친 값이 전송되지 않을 수 있다. 한 응답을 여러 곳에 그리려면 `DATA_BINDING` 을 `dataProvider` 마다 하나씩 둔다.
+- 신규 입력: `NEW_DATA` 액션의 `messageId` 에 폼의 메시지 ID 를 적으면 입력칸이 기본값으로 돌아가고 `messageColumns` 의 값이 들어간다.
+- 신규 저장이 끝나도 폼은 `C` 그대로다. 저장 결과 처리에서 다시 조회해 채우거나 `NEW_DATA` 로 비운다. 그러지 않으면 다시 저장할 때 또 등록된다.
+
+`form` 밖에 있거나 `field` 가 없는 입력칸은 메시지에 담기지 않는다. SCRIPT 액션에서 `$('#id').val()` 로 값을 읽어 메시지에 넣은 뒤 워크플로우 액션을 부른다 (예시 `list-search`).
 
 ## 액션
 
@@ -61,7 +71,7 @@
 
 - `type`: `WORKFLOW` 또는 `SCRIPT`. SCRIPT 는 `contents` 를 null 로 두고 같은 폴더에 `script.js` (함수 본문)를 둔다. `argsName` 은 쉼표로 구분한 인자 이름.
 - `initOrder`: 화면이 열리면 자동으로 실행하는 순서(1 이상의 정수). 작은 번호부터 하나씩 끝난 뒤 다음으로 가고, 같은 번호는 함께 실행한다. 없으면 자동으로 실행하지 않는다. 앞 번호가 실패하면(워크플로우 실패, 스크립트 오류, 확인창 취소, `return false`) 다음 번호는 실행하지 않는다. 인자는 넘기지 않는다. 처음 조회는 custom-html 스크립트나 `setTimeout` 대신 이것을 쓴다.
-- `requestMessages[].messageId`: 그 dataProvider 를 가진 시트가 있으면 시트 데이터, 없으면 화면 전역 메시지 `global._message[messageId]`(없으면 `[{}]`)를 보낸다. `columnSet` 은 모든 행에 덮어쓸 값의 JSON 문자열(`"{\"use_yn\":\"Y\"}"`).
+- `requestMessages[].messageId`: 그 dataProvider 를 가진 시트나 폼이 있으면 그 데이터, 없으면 화면 전역 메시지 `global._message[messageId]`(없으면 `[{}]`)를 보낸다. `columnSet` 은 모든 행에 덮어쓸 값의 JSON 문자열(`"{\"use_yn\":\"Y\"}"`).
 - 결과/실패 처리 `handlerType`: `DATA_BINDING`(`{messageId, dataProvider}` → 응답 메시지를 그 시트/폼에), `ALERT`(`{message}`, 비우면 서버 메시지), `ACTION`(`{actionName}` → 다른 액션을 응답 `contents` 를 인자로 실행). `handlerContent` 는 JSON 을 담은 문자열이다.
 - SCRIPT 액션 안에서: `global._message[id] = [ {...} ]` 로 메시지를 넣고, `VB.doAction('액션명', 인자)` 로 다른 액션을 부르고, jQuery(`$('#id').val()`)를 쓸 수 있다.
 - `VB.doAction` 은 WORKFLOW 액션이면 끝날 때 완료되는 Promise(성공 `true`, 실패 `false`)를 돌려준다. 결과 처리의 `ACTION` 으로 이어진 액션까지 기다린다. SCRIPT 액션은 스크립트가 `return` 한 값을 돌려주므로, 안에서 부른 액션이 끝나기를 기다리게 하려면 `return VB.doAction('액션명');` 으로 쓴다.

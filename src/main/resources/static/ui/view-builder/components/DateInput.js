@@ -11,6 +11,7 @@ class DateInput extends ViewObject {
     componentOptions() {
         return {
            id:this.componentId() + super.getComponentIdNumber(),
+           field:'',
            size:'col-auto',
            mobileSize:'col-12',
            width:'250px',
@@ -152,7 +153,14 @@ class DateInput extends ViewObject {
  * Runtime Component Setting
  * ======================================= */
     renderRuntime(options, children) {
-        return this.element(options, false);
+        const $el = this.element(options, false);
+        const {inputEl} = this.getElement($el);
+        super.linkField(inputEl, options, {
+            toView: (value) => this.toView(inputEl, options, value),
+            defaultValue: () => (options.useToday && options.editable) ? moment().format(this.getFormat(options)) : null
+        });
+
+        return $el;
     }
 
     scriptRuntime(el, options) {
@@ -167,6 +175,24 @@ class DateInput extends ViewObject {
         // readOnly 상태에서는 input 클릭만으로 달력이 열리지 않는 브라우저가 있어
         // 아이콘을 눌러도 열리도록 연결해둔다.
         iconEl.on('click', () => inputEl.trigger('click'));
+    }
+
+    // 받은 값(ISO 날짜, 다른 표시 포맷, epoch 밀리초)을 표시 포맷으로 바꾸고 달력도 그 날짜로 맞춘다
+    toView($inputEl, options, value) {
+        const format = this.getFormat(options);
+        const isEmpty = (value === null || value === undefined || value === '');
+        const date = (typeof value === 'number')
+            ? moment(value)
+            : moment(String(value ?? ''), [format, moment.ISO_8601, ...DateInput.FORMATS], true);
+        const isValid = !isEmpty && date.isValid();
+
+        const picker = $inputEl.data('daterangepicker');
+        if(picker) {
+            picker.setStartDate(isValid ? date : moment());
+            picker.setEndDate(isValid ? date : moment());
+        }
+
+        return isValid ? date.format(format) : (value ?? '');
     }
 
     createPicker($inputEl, options) {
@@ -191,11 +217,12 @@ class DateInput extends ViewObject {
         });
 
         $inputEl.on('apply.daterangepicker', function(e, picker) {
-            $(this).val(picker.startDate.format(format)).trigger('change');
+            // input 이벤트가 있어야 연결된 데이터도 바뀐다
+            $(this).val(picker.startDate.format(format)).trigger('input').trigger('change');
         });
 
         $inputEl.on('cancel.daterangepicker', function() {
-            $(this).val('').trigger('change');
+            $(this).val('').trigger('input').trigger('change');
         });
 
         if(options.useToday) {
@@ -257,6 +284,7 @@ class DateInput extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
+        $panel.append(this.optionPanel.input('field',{label:'필드명', size:'col-12', placeholder:'Form 데이터의 컬럼명 (영문)'}));
         $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.input('width',{label:'width', size:'col-12'}));
@@ -281,6 +309,7 @@ class DateInput extends ViewObject {
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
+        this.optionPanel.setValue('field',options.field);
         this.optionPanel.setValue('size',options.size);
         this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.setValue('width',options.width);
@@ -302,6 +331,10 @@ class DateInput extends ViewObject {
         const applyReadOnly = () => {
             inputEl.prop('readOnly', !options.editable || !options.directInput);
         };
+
+        this.optionPanel.inputEvent('field',(e) => {
+            super.changeOptionValue($el, options, 'field', $(e.target).val().trim());
+        });
 
         this.optionPanel.inputEvent('id',(e) => {
             super.changeOptionValue($el, options, 'id', $(e.target).val());

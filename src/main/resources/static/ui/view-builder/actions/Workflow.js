@@ -57,7 +57,9 @@ class Workflow extends Actions {
                 
                 if(setting.columnSet) {
                     const columnSet = JSON.parse(setting.columnSet);
-                    let messageData = requestMessage[setting.messageId];
+                    // 컬럼 설정은 요청에만 넣는다. 복사하지 않으면 화면의 데이터에도 남는다 (삭제를 취소해도 _status 가 D 로 남는 등)
+                    const messageData = requestMessage[setting.messageId].map(row => ({...row}));
+                    requestMessage[setting.messageId] = messageData;
                     for(let messageDataObj of messageData) {
                         for(const col in columnSet) {
                             messageDataObj[col] = columnSet[col];

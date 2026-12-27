@@ -23,6 +23,27 @@ class ViewObject {
     renderRuntime(options, children) {}
     scriptRuntime(el, options) {}
 
+    /**
+     * 필드명이 있는 입력칸에 JsViews 의 data-link 를 붙인다. 실제 연결은 감싸는 Form 이 한다 (Form.js)
+     * 데이터와 입력칸의 값이 다른 컴포넌트는 converter 로 바꾸는 방법을 준다.
+     *  - toView(value): 데이터 → 입력칸
+     *  - toData(value): 입력칸 → 데이터. 빈 문자열은 그 전에 null 로 바뀐다
+     *  - defaultValue(): 데이터가 없을 때 넣을 처음 값
+     */
+    linkField($inputEl, options, converter = {}) {
+        if(!options.field) {
+            return;
+        }
+
+        // JsViews 는 data-link 를 식으로 읽으므로 영문 컬럼명만 양방향으로 연결할 수 있다
+        if(!/^(?!(?:true|false|null)$)[A-Za-z_]\w*$/.test(options.field)) {
+            console.error(`[${options.id}] 필드명 '${options.field}' 은 연결할 수 없습니다. 영문자, 숫자, _ 만 쓸 수 있습니다.`);
+            return;
+        }
+
+        $inputEl.attr('data-link', `{vbToView:${options.field}:vbToData}`).data('fieldLink', {field: options.field, ...converter});
+    }
+
 /* =======================================
  * Builder Component Setting
  * ======================================= */

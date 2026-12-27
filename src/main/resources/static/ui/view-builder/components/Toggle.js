@@ -11,6 +11,7 @@ class Toggle extends ViewObject {
     componentOptions() {
         return {
            id:this.componentId() + super.getComponentIdNumber(),
+           field:'',
            size:'col-auto',
            mobileSize:'col-12',
            width:'250px',
@@ -21,6 +22,7 @@ class Toggle extends ViewObject {
            hidden:false,
            toggleLabel:'',
            checkedValue:'Y',
+           uncheckedValue:'N',
            defaultChecked:false
        };
     }
@@ -109,7 +111,14 @@ class Toggle extends ViewObject {
  * Runtime Component Setting
  * ======================================= */
     renderRuntime(options, children) {
-        return this.element(options, false);
+        const $el = this.element(options, false);
+        super.linkField($el.find('input'), options, {
+            toView: (value) => String(value ?? '') === String(options.checkedValue ?? ''),
+            toData: (checked) => (checked ? options.checkedValue : options.uncheckedValue) ?? null,
+            defaultValue: () => options.defaultChecked ? options.checkedValue : options.uncheckedValue
+        });
+
+        return $el;
     }
 
     scriptRuntime(el, options) {}
@@ -150,6 +159,7 @@ class Toggle extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
+        $panel.append(this.optionPanel.input('field',{label:'필드명', size:'col-12', placeholder:'Form 데이터의 컬럼명 (영문)'}));
         $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.input('width',{label:'width', size:'col-12'}));
@@ -162,6 +172,7 @@ class Toggle extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('토글'));
         $panel.append(this.optionPanel.input('toggleLabel',{label:'토글 문구', size:'col-6', placeholder:'미입력시 스위치만 표시'}));
         $panel.append(this.optionPanel.input('checkedValue',{label:'ON 값', size:'col-6'}));
+        $panel.append(this.optionPanel.input('uncheckedValue',{label:'OFF 값', size:'col-6'}));
         $panel.append(this.optionPanel.toggle('defaultChecked',{label:'기본 ON', size:'col-12'}));
 
         $panel.append(this.optionPanel.sectionTitle('동작'));
@@ -172,6 +183,7 @@ class Toggle extends ViewObject {
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
+        this.optionPanel.setValue('field',options.field);
         this.optionPanel.setValue('size',options.size);
         this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.setValue('width',options.width);
@@ -179,6 +191,7 @@ class Toggle extends ViewObject {
         this.optionPanel.setValue('label',options.label);
         this.optionPanel.setValue('toggleLabel',options.toggleLabel);
         this.optionPanel.setValue('checkedValue',options.checkedValue);
+        this.optionPanel.setValue('uncheckedValue',options.uncheckedValue);
         this.optionPanel.check('horizontal',options.horizontal);
         this.optionPanel.check('defaultChecked',options.defaultChecked);
         this.optionPanel.check('editable',options.editable);
@@ -193,6 +206,10 @@ class Toggle extends ViewObject {
         const redrawItem = () => {
             $el.children(".custom-control").replaceWith(this.itemElement(options));
         };
+
+        this.optionPanel.inputEvent('field',(e) => {
+            super.changeOptionValue($el, options, 'field', $(e.target).val().trim());
+        });
 
         this.optionPanel.inputEvent('id',(e) => {
             super.changeOptionValue($el, options, 'id', $(e.target).val());
@@ -239,6 +256,10 @@ class Toggle extends ViewObject {
         this.optionPanel.inputEvent('toggleLabel',(e) => {
             super.changeOptionValue($el, options, 'toggleLabel', $(e.target).val());
             redrawItem();
+        });
+
+        this.optionPanel.inputEvent('uncheckedValue',(e) => {
+            super.changeOptionValue($el, options, 'uncheckedValue', $(e.target).val());
         });
 
         this.optionPanel.inputEvent('checkedValue',(e) => {

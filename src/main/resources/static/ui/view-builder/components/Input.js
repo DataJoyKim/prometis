@@ -11,6 +11,7 @@ class Input extends ViewObject {
     componentOptions() {
         return {
            id:this.componentId() + super.getComponentIdNumber(),
+           field:'',
            size:'col-auto',
            mobileSize:'col-12',
            width:'250px',
@@ -87,7 +88,10 @@ class Input extends ViewObject {
  * Runtime Component Setting
  * ======================================= */
     renderRuntime(options, children) {
-        return this.element(options, false);
+        const $el = this.element(options, false);
+        super.linkField($el.children('input'), options);
+
+        return $el;
     }
 
     scriptRuntime(el, options) {}
@@ -128,6 +132,7 @@ class Input extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
         $panel.append(this.optionPanel.input('id',{label:'ID', size:'col-6'}));
+        $panel.append(this.optionPanel.input('field',{label:'필드명', size:'col-12', placeholder:'Form 데이터의 컬럼명 (영문)'}));
         $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.input('width',{label:'width', size:'col-12'}));
@@ -145,6 +150,7 @@ class Input extends ViewObject {
     optionPanelScript($el, options) {
         this.optionPanel.setValue('component-id',this.componentId());
         this.optionPanel.setValue('id',options.id);
+        this.optionPanel.setValue('field',options.field);
         this.optionPanel.setValue('size',options.size);
         this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.setValue('width',options.width);
@@ -157,6 +163,10 @@ class Input extends ViewObject {
 
     optionPanelEvent($el, options, componentFactory) {
         const {inputEl, labelEl} = this.getElement($el);
+
+        this.optionPanel.inputEvent('field',(e) => {
+            super.changeOptionValue($el, options, 'field', $(e.target).val().trim());
+        });
 
         this.optionPanel.inputEvent('id',(e) => {
             super.changeOptionValue($el, options, 'id', $(e.target).val());
