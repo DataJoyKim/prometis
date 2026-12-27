@@ -130,7 +130,7 @@
                 <div class="sidebar">
                     <div id="profile"></div>
 
-                    <!-- 회사 선택 영역: Layout.useCompanySelect 가 켜져 있을 때만 보인다 (setLayout) -->
+                    <!-- 회사 선택 영역: Layout.useCompanySelect 가 켜져 있을 때, 회사 목록을 받은 뒤 고를 것이 있으면 보인다 (setCompanyList) -->
                     <div id="companySelectArea" style="display: none;">
                         <div class="form-group ">
                             <select class="form-control col-12" id="companyList">
@@ -270,7 +270,6 @@
                     }
 
                     if(data.useCompanySelect) {
-                        $("#companySelectArea").show();
                         setCompanyList();
                     }
 
@@ -346,6 +345,10 @@
                   success: function(response) {
                     const $companyList = $("#companyList");
                     $companyList.empty();
+
+                    // 처음부터 보여주면 회사가 하나뿐일 때 보였다가 사라지므로, 목록을 받은 뒤 보여줄지 정한다
+                    let showSelectArea = true;
+
                     if(response.companyList && response.companyList.length > 0){
                         const companyList = response.companyList || [];
                         $companyList.append($('<option></option>').val("").text("회사를 선택해주세요."));
@@ -360,14 +363,14 @@
                             $companyList.prop('selectedIndex', -1);
                         }
 
-                        // 회사가 하나뿐이면 고를 것이 없으므로 선택 영역을 숨기고, 아직 그 회사가 아니면 자동으로 선택한다.
+                        // 회사가 하나뿐이면 고를 것이 없으므로 선택 영역을 보여주지 않고, 아직 그 회사가 아니면 자동으로 선택한다.
                         // 회사 변경은 페이지를 다시 불러오므로, 변경 뒤에도 선택이 안 되는 경우 무한 새로고침이 되지 않게 한 번만 시도한다
                         if(companyList.length === 1) {
                             const onlyCompany = companyList[0].companyCode;
                             const autoSelectKey = `companyAutoSelect:${APPLICATION_ID}`;
 
                             if(response.companyCode === onlyCompany) {
-                                $("#companySelectArea").hide();
+                                showSelectArea = false;
                                 try { sessionStorage.removeItem(autoSelectKey); } catch (e) { }
                             }
                             else {
@@ -376,16 +379,18 @@
 
                                 if(!tried) {
                                     try { sessionStorage.setItem(autoSelectKey, onlyCompany); } catch (e) { }
-                                    $("#companySelectArea").hide();
+                                    showSelectArea = false;
                                     changeCompany(onlyCompany);
                                 }
-                                // 이미 시도했는데도 선택되지 않았으면 선택 영역을 그대로 두어 사용자가 고를 수 있게 한다
+                                // 이미 시도했는데도 선택되지 않았으면 선택 영역을 보여주어 사용자가 고를 수 있게 한다
                             }
                         }
                     }
                     else {
                         $companyList.append($('<option></option>').val("").text("대상이없습니다."));
                     }
+
+                    $("#companySelectArea").toggle(showSelectArea);
                   },
                   error: function(error) {
                     alert('에러가 발생하였습니다.');
