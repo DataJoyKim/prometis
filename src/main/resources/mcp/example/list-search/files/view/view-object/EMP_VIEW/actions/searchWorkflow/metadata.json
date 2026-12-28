@@ -24,7 +24,7 @@
     "failureHandler": [
       {
         "orderNum": "1",
-        "handlerType": "ALERT",
+        "handlerType": "TOAST",
         "handlerContent": ""
       }
     ]

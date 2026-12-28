@@ -3,11 +3,21 @@ class ActionHandlerScriptEngine  {
         this.HANDLER_TYPE = [
             {code:'ACTION', name:'액션'},
             {code:'DATA_BINDING', name:'데이터바인딩'},
+            {code:'TOAST', name:'토스트'},
             {code:'ALERT', name:'얼럿'},
-        ]
+        ];
+        this.TOAST_TYPE = ['success', 'info', 'warning', 'error'];
     }
 
-    createScript(resultHandler) {
+    // 사용자가 적은 글을 액션 코드에 넣을 문자열 리터럴로 바꾼다.
+    // 옵션 칸은 한 줄이라 줄바꿈을 \n 으로 적는다. 따옴표를 피하려고 \' 로 적어 둔 예전 문구도 그대로 읽는다
+    toLiteral(text) {
+        const value = String(text ?? '').replace(/\\([n'"\\])/g, (match, char) => char === 'n' ? '\n' : char);
+        return JSON.stringify(value);
+    }
+
+    // defaultToastType: 토스트에 type 을 적지 않았을 때의 모양 (결과 처리 success, 실패 처리 error)
+    createScript(resultHandler, defaultToastType = 'success') {
         let code = '';
 
         resultHandler.sort((a, b) => Number(a.orderNum) - Number(b.orderNum));
@@ -16,12 +26,20 @@ class ActionHandlerScriptEngine  {
             const content = (handler.handlerContent) ? JSON.parse(handler.handlerContent) : null;
 
             if(handler.handlerType === 'ALERT') {
-                const message = (content) ? content.message : '';
-                const messageVariable = '_message';
-                code += `
-                    const _inputMsg = '${message}';
-                    alert((_inputMsg) ? _inputMsg : ${messageVariable});
-                `;
+                code += `alert(${this.toLiteral(content?.message)} || _message);`;
+            }
+            else if(handler.handlerType === 'TOAST') {
+                const type = this.TOAST_TYPE.includes(content?.type) ? content.type : defaultToastType;
+
+                if(content?.message) {
+                    code += `App.toast.show('${type}', ${this.toLiteral(content.message)});`;
+                }
+                else if(defaultToastType === 'error') {
+                    code += `App.toast.show('${type}', '처리하지 못했습니다', _message);`;
+                }
+                else {
+                    code += `App.toast.show('${type}', _message || '처리했습니다');`;
+                }
             }
             else if(handler.handlerType === 'ACTION') {
                 const actionName = content.actionName;

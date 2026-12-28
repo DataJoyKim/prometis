@@ -17,6 +17,10 @@ class OptionPanel {
         if(info.type == 'text') {
             return this.input(info.id, {label:info.label, size:info.size});
         }
+        else if(info.type == 'select') {
+            const options = info.options.map(option => `<option value="${option.value}">${option.name}</option>`).join('');
+            return this.select(info.id, {label:info.label, size:info.size, options:options});
+        }
         else if(info.type == 'code') {
             return this.codeEditor(info.id, {label:info.label, size:info.size});
         }
@@ -29,7 +33,7 @@ class OptionPanel {
         for(const id in this.metadata) {
             const info = this.metadata[id];
 
-            if(info.type == 'text') {
+            if(info.type == 'text' || info.type == 'select') {
                 this.setValue(id, options[id]);
             }
             else if(info.type == 'code') {
@@ -46,7 +50,7 @@ class OptionPanel {
         for(const id in this.metadata) {
             const info = this.metadata[id];
 
-            if(info.type == 'text') {
+            if(info.type == 'text' || info.type == 'select') {
                 optionValue[id] = this.getValue(id);
             }
             else if(info.type == 'code') {

@@ -8,6 +8,12 @@ class Workflow extends Actions {
         return [
             {id:'workflowCode', label:'워크플로우ID', type:'text', size:'col-6', defaultValue:''},
             {id:'confirmMsg', label:'확인창 메시지', type:'text', size:'col-6', defaultValue:''},
+            {id:'confirmText', label:'확인 버튼 문구', type:'text', size:'col-6', defaultValue:''},
+            {id:'confirmType', label:'확인창 모양', type:'select', size:'col-6', defaultValue:'', options:[
+                {value:'', name:'자동 (삭제 같은 말이 있으면 위험)'},
+                {value:'default', name:'일반'},
+                {value:'danger', name:'위험 (빨간 버튼)'}
+            ]},
             {id:'requestMessages', label:'요청메시지 설정', type:'sheet', size:'col-12', defaultValue:''},
             {id:'resultHandler', label:'결과 처리', type:'sheet', size:'col-12', defaultValue:''},
             {id:'failureHandler', label:'실패 처리', type:'sheet', size:'col-12', defaultValue:''}
@@ -46,7 +52,7 @@ class Workflow extends Actions {
                     try {
                         requestMessage[setting.messageId] = $("div[dataProvider='"+setting.messageId+"']").triggerHandler('getData');
                     } catch (e) {
-                        alert(e.message);
+                        App.toast.warning(e.message);
                         return false;
                     }
                 }
@@ -69,18 +75,10 @@ class Workflow extends Actions {
             }
         `;
 
-        // 확인창 메시지
-        if(options.confirmMsg) {
-            code += `
-                if(!confirm('${options.confirmMsg}')) {
-                    return false;
-                }
-            `;
-        }
-
         // 워크플로우 실행 코드 생성
         // 결과/실패 처리와 거기서 이어 부른 액션까지 끝나면 완료되는 Promise 를 돌려준다 (성공 true, 실패 false)
         code += `
+            const _execute = function() {
             return new Promise(function(_resolve) {
             VB.utils.workflowClient.execute('${workflowCode}',requestMessage,
         `;
@@ -91,7 +89,7 @@ class Workflow extends Actions {
         // 결과 처리기 사용하기위한 변수 선언.
         code += `   const _data = response.contents;`;
         code += `   const _message = response.message;`;
-        code += VB.actionHandlerScriptEngine.createScript(resultHandler);
+        code += VB.actionHandlerScriptEngine.createScript(resultHandler, 'success');
 
         code += `
             _resolve(Promise.all(_actionResults).then(function(results) { return !results.includes(false); }));
@@ -104,7 +102,7 @@ class Workflow extends Actions {
         // 실패 처리기 사용하기위한 변수 선언.
         code += `   const _data = {code:code,status:status,message:message};`;
         code += `   const _message = '['+code+'] ' + message;`;
-        code += VB.actionHandlerScriptEngine.createScript(failureHandler);
+        code += VB.actionHandlerScriptEngine.createScript(failureHandler, 'error');
 
         code += `
             _resolve(Promise.all(_actionResults).then(function() { return false; }));
@@ -115,15 +113,41 @@ class Workflow extends Actions {
         code += `
             );
             });
+            };
         `;
 
+        // 확인창이 있으면 확인했을 때만 실행한다. 취소하면 false 로 끝난다
+        if(options.confirmMsg) {
+            code += `return App.confirm(${this.confirmOption(options)}).then(function(ok) { return ok ? _execute() : false; });`;
+        }
+        else {
+            code += `return _execute();`;
+        }
+
         super.registerAction(name,argsName,code);
+    }
+
+    // App.confirm 에 넘길 옵션 코드. 적지 않은 것은 넘기지 않아 Confirm.js 가 문구를 보고 정한다
+    confirmOption(options) {
+        const engine = VB.actionHandlerScriptEngine;
+        const props = [`message: ${engine.toLiteral(options.confirmMsg)}`];
+
+        if(options.confirmText) {
+            props.push(`confirmText: ${engine.toLiteral(options.confirmText)}`);
+        }
+        if(options.confirmType === 'danger' || options.confirmType === 'default') {
+            props.push(`danger: ${options.confirmType === 'danger'}`);
+        }
+
+        return `{${props.join(', ')}}`;
     }
 
     optionPanelView($panel, optionPanel) {
         $panel.append(optionPanel.sectionTitle('기본'));
         $panel.append(optionPanel.getHtml('workflowCode'));
         $panel.append(optionPanel.getHtml('confirmMsg'));
+        $panel.append(optionPanel.getHtml('confirmText'));
+        $panel.append(optionPanel.getHtml('confirmType'));
 
         $panel.append(optionPanel.sectionTitle('요청 메시지'));
         $panel.append(optionPanel.getHtml('requestMessages'));
