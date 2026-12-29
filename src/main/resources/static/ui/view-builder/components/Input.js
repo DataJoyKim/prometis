@@ -20,6 +20,7 @@ class Input extends ViewObject {
            horizontal:true,
            editable:true,
            hidden:false,
+           placeholder:'',
            required:false,
            validType:'',
            pattern:'',
@@ -76,7 +77,7 @@ class Input extends ViewObject {
         }
 
         let $inputEl = $(`<input type="text" class="form-control form-control-sm rounded-1" id="${options.id}" >`);
-        $inputEl.attr('placeholder'  , '');
+        $inputEl.attr('placeholder'  , options.placeholder || '');
         $inputEl.attr('autocomplete' , 'off');
         $inputEl.attr('data-watch'   , 'true');
         $inputEl.prop('spellcheck'   , false);
@@ -180,6 +181,7 @@ class Input extends ViewObject {
         $panel.append(this.optionPanel.select('size',{label:'PC 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.select('mobileSize',{label:'모바일 크기', size:'col-6', options:this.optionPanel.optionSize()}));
         $panel.append(this.optionPanel.input('width',{label:'width', size:'col-12'}));
+        $panel.append(this.optionPanel.input('placeholder',{label:'placeholder', size:'col-12', placeholder:'입력칸이 비었을 때 보이는 안내 문구'}));
 
         $panel.append(this.optionPanel.sectionTitle('라벨'));
         $panel.append(this.optionPanel.input('label',{label:'라벨', size:'col-6'}));
@@ -204,6 +206,7 @@ class Input extends ViewObject {
         this.optionPanel.setValue('size',options.size);
         this.optionPanel.setValue('mobileSize',super.mobileSize(options));
         this.optionPanel.setValue('width',options.width);
+        this.optionPanel.setValue('placeholder',options.placeholder);
         this.optionPanel.setValue('labelWidth',options.labelWidth);
         this.optionPanel.setValue('label',options.label);
         this.optionPanel.check('horizontal',options.horizontal);
@@ -239,6 +242,11 @@ class Input extends ViewObject {
         this.optionPanel.inputEvent('width',(e) => {
             super.changeOptionValue($el, options, 'width', $(e.target).val());
             $el.css('width',options.width);
+        });
+
+        this.optionPanel.inputEvent('placeholder',(e) => {
+            super.changeOptionValue($el, options, 'placeholder', $(e.target).val());
+            inputEl.attr('placeholder', options.placeholder);
         });
 
         this.optionPanel.inputEvent('label',(e) => {
