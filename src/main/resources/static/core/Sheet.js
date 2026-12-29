@@ -370,13 +370,11 @@ class Sheet {
         addedRowNode.setSelected(true);
     }
 
-    getSaveData() {
+    // 바뀐 행을 돌려준다. 필수값이 비어 있으면 오류를 던진다 (skipValidation 이면 검사하지 않는다)
+    getSaveData({skipValidation = false} = {}) {
         const rows = [];
 
-        const columns = this.getSheetColumns().reduce((obj, item) => {
-            obj[item.field] = item;
-            return obj;
-        }, {});
+        const requiredColumns = skipValidation ? [] : this.getSheetColumns().filter(column => column.required);
 
         this.getSheetObj().forEachNode(node => {
             const status = node.data._status;
@@ -385,14 +383,12 @@ class Sheet {
                 status === this.SHEET_STATUS.DELETE ||
                 status === this.SHEET_STATUS.UPDATE
             ) {
-                for(const col in node.data) {
-                    const colMeta = columns[col];
-
-                    // 필수값 검증
-                    if(colMeta.required) {
-                        const value = node.data[col];
-                        if(value === undefined || value == null || value == '') {
-                            throw new Error(colMeta.label + ' 필수로 입력해주세요.');
+                // 필수값 검증. 삭제할 행은 검사하지 않고, 숫자 0 은 입력한 값으로 본다
+                if(status !== this.SHEET_STATUS.DELETE) {
+                    for(const column of requiredColumns) {
+                        const value = node.data[column.field];
+                        if(value === undefined || value === null || value === '' || value === false) {
+                            throw new Error(`${node.rowIndex + 1}번째 행의 '${column.label}' 값을 입력해 주세요.`);
                         }
                     }
                 }

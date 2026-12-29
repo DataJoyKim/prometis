@@ -14,6 +14,10 @@ class Workflow extends Actions {
                 {value:'default', name:'일반'},
                 {value:'danger', name:'위험 (빨간 버튼)'}
             ]},
+            {id:'skipValidation', label:'입력값 검증', type:'select', size:'col-6', defaultValue:'', options:[
+                {value:'', name:'함'},
+                {value:'Y', name:'안 함 (임시저장 등)'}
+            ]},
             {id:'requestMessages', label:'요청메시지 설정', type:'sheet', size:'col-12', defaultValue:''},
             {id:'resultHandler', label:'결과 처리', type:'sheet', size:'col-12', defaultValue:''},
             {id:'failureHandler', label:'실패 처리', type:'sheet', size:'col-12', defaultValue:''}
@@ -46,11 +50,19 @@ class Workflow extends Actions {
 
             const requestMessagesSetting = ${requestMessagesSetting};
 
+            // 삭제(_status D)로 보내는 메시지는 입력값을 검증하지 않는다
+            const _skipValidation = (setting) => ${options.skipValidation === 'Y'}
+                || (!!setting.columnSet && JSON.parse(setting.columnSet)._status === 'D');
+
+            if(!VB.utils.form.validate([...requestMessagesSetting].filter(setting => !_skipValidation(setting)).map(setting => setting.messageId))) {
+                return false;
+            }
+
             for(const setting of requestMessagesSetting) {                
                 const dataProvider = $("div[dataProvider='"+setting.messageId+"']");
                 if(dataProvider[0]) {
                     try {
-                        requestMessage[setting.messageId] = $("div[dataProvider='"+setting.messageId+"']").triggerHandler('getData');
+                        requestMessage[setting.messageId] = $("div[dataProvider='"+setting.messageId+"']").triggerHandler('getData', [{skipValidation: _skipValidation(setting)}]);
                     } catch (e) {
                         App.toast.warning(e.message);
                         return false;
@@ -148,6 +160,7 @@ class Workflow extends Actions {
         $panel.append(optionPanel.getHtml('confirmMsg'));
         $panel.append(optionPanel.getHtml('confirmText'));
         $panel.append(optionPanel.getHtml('confirmType'));
+        $panel.append(optionPanel.getHtml('skipValidation'));
 
         $panel.append(optionPanel.sectionTitle('요청 메시지'));
         $panel.append(optionPanel.getHtml('requestMessages'));

@@ -141,6 +141,43 @@
     line-height: 24px;
 }
 
+/* 필수 입력 */
+.ui-field.ui-required > label::after {
+    content: " *";
+    color: #cf222e;
+}
+
+/* 입력값 오류 (FormUtil.showError) */
+.ui-field.ui-invalid .form-control,
+.ui-field.ui-invalid .form-control:focus {
+    border-color: #cf222e;
+}
+
+.ui-field.ui-invalid .form-control:focus {
+    box-shadow: 0 0 0 3px rgba(207, 34, 46, .12);
+}
+
+.ui-field-error {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 17px;
+    color: #cf222e;
+}
+
+/* 수평배치: 라벨과 입력칸은 한 줄에 두고 오류만 다음 줄로 내린다 */
+.ui-field.ui-invalid.d-flex {
+    flex-wrap: wrap;
+}
+
+.ui-field.ui-invalid.d-flex > :not(label):not(.ui-field-error) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+}
+
+.ui-field.ui-invalid.d-flex > .ui-field-error {
+    flex: 0 0 100%;
+}
+
 /* ============ Button ============ */
 
 .ui-btn {

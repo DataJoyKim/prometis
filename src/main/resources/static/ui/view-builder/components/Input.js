@@ -19,7 +19,11 @@ class Input extends ViewObject {
            labelWidth:'120px',
            horizontal:true,
            editable:true,
-           hidden:false
+           hidden:false,
+           required:false,
+           validType:'',
+           pattern:'',
+           invalidMessage:''
        };
     }
 
@@ -44,6 +48,8 @@ class Input extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -89,12 +95,41 @@ class Input extends ViewObject {
  * ======================================= */
     renderRuntime(options, children) {
         const $el = this.element(options, false);
-        super.linkField($el.children('input'), options);
+        super.linkField($el.children('input'), options, {
+            validate: (value) => this.validateType(options, value)
+        });
 
         return $el;
     }
 
     scriptRuntime(el, options) {}
+
+    // 형식(validType)이 맞지 않으면 오류 문구를 돌려준다
+    validateType(options, value) {
+        const text = String(value);
+        let isValid = true;
+        let message = '형식이 올바르지 않습니다.';
+
+        if(options.validType === 'number') {
+            isValid = /^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(text.trim());
+            message = '숫자만 입력해 주세요.';
+        }
+        else if(options.validType === 'email') {
+            isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim());
+            message = '이메일 형식이 올바르지 않습니다.';
+        }
+        else if(options.validType === 'pattern' && options.pattern) {
+            try {
+                // 일부만 맞는 값이 통과하지 않게 전체를 비교한다
+                isValid = new RegExp(`^(?:${options.pattern})$`).test(text);
+            }
+            catch(e) {
+                console.error(`[${options.id}] 정규식 '${options.pattern}' 이 잘못되어 형식을 검사하지 않습니다.`, e);
+            }
+        }
+
+        return isValid ? null : (options.invalidMessage || message);
+    }
 
 /* =======================================
  * Builder Component Setting
@@ -128,6 +163,15 @@ class Input extends ViewObject {
 /* =======================================
  * Option Panel Setting
  * ======================================= */
+    optionValidType() {
+        return `
+            <option value="">없음</option>
+            <option value="number">숫자</option>
+            <option value="email">이메일</option>
+            <option value="pattern">정규식</option>
+        `;
+    }
+
     optionPanelView($panel, options) {
         $panel.append(this.optionPanel.sectionTitle('기본'));
         $panel.append(this.optionPanel.input('component-id',{label:'컴포넌트명', size:'col-6', enabled:false}));
@@ -145,6 +189,12 @@ class Input extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('동작'));
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
+
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
+        $panel.append(this.optionPanel.select('validType',{label:'형식', size:'col-6', options:this.optionValidType()}));
+        $panel.append(this.optionPanel.input('pattern',{label:'정규식', size:'col-6', placeholder:'형식이 정규식일 때'}));
+        $panel.append(this.optionPanel.input('invalidMessage',{label:'형식 오류 문구', size:'col-12', placeholder:'미입력시 기본 문구'}));
     }
 
     optionPanelScript($el, options) {
@@ -159,6 +209,10 @@ class Input extends ViewObject {
         this.optionPanel.check('horizontal',options.horizontal);
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
+        this.optionPanel.setValue('validType',options.validType || '');
+        this.optionPanel.setValue('pattern',options.pattern);
+        this.optionPanel.setValue('invalidMessage',options.invalidMessage);
     }
 
     optionPanelEvent($el, options, componentFactory) {
@@ -206,6 +260,23 @@ class Input extends ViewObject {
             if(value) {
                 $el.addClass('d-flex');
             }
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
+        });
+
+        this.optionPanel.changeEvent('validType',(e) => {
+            super.changeOptionValue($el, options, 'validType', $(e.target).val());
+        });
+
+        this.optionPanel.inputEvent('pattern',(e) => {
+            super.changeOptionValue($el, options, 'pattern', $(e.target).val().trim());
+        });
+
+        this.optionPanel.inputEvent('invalidMessage',(e) => {
+            super.changeOptionValue($el, options, 'invalidMessage', $(e.target).val().trim());
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

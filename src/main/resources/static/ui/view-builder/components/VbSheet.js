@@ -82,8 +82,8 @@ class VbSheet extends ViewObject {
             .on('clearData', function(){
 
             })
-            .on('getData', function(){
-                return sheet.getSaveData();
+            .on('getData', function(e, option){
+                return sheet.getSaveData(option);
             })
             .on('setData', function(e, data){
                 VB.globalVariable.setMessage(options.dataProvider, data);

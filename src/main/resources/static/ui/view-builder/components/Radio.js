@@ -20,6 +20,7 @@ class Radio extends ViewObject {
            horizontal:true,
            editable:true,
            hidden:false,
+           required:false,
            inline:true,
            defaultValue:'',
            items:[
@@ -65,6 +66,8 @@ class Radio extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -150,6 +153,7 @@ class Radio extends ViewObject {
     renderRuntime(options, children) {
         const $el = this.element(options, false);
         super.linkField($el.find('input'), options, {
+            requiredMessage: '선택해 주세요.',
             toView: (value) => String(value ?? ''),
             defaultValue: () => options.defaultValue
         });
@@ -213,6 +217,9 @@ class Radio extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('동작'));
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
+
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
     }
 
     optionPanelScript($el, options) {
@@ -230,6 +237,7 @@ class Radio extends ViewObject {
         this.optionPanel.check('inline',options.inline);
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
     }
 
     optionPanelEvent($el, options, componentFactory) {
@@ -301,6 +309,11 @@ class Radio extends ViewObject {
         this.optionPanel.changeEvent('inline',(e) => {
             super.changeOptionValue($el, options, 'inline', $(e.target).is(':checked'));
             redrawItems();
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

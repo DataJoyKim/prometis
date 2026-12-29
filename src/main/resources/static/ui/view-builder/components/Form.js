@@ -41,23 +41,23 @@ class Form extends ViewObject {
                 return VB.globalVariable.getMessage()[options.dataProvider];
             })
             .on('newData', function(e, data){
-                if(e.target === this && VB.utils.hasField(el)) {
-                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, {...VB.utils.newRow(el), ...data}));
+                if(e.target === this && VB.utils.form.hasField(el)) {
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.form.link(el, {...VB.utils.form.newRow(el), ...data}));
                 }
             })
             .on('setData', function(e, data) {
                 if(e.target === this) {
-                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, data));
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.form.link(el, data));
                 }
             })
             .on('bindData', function(e, data) {
                 if(e.target === this) {
-                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el, data));
+                    VB.globalVariable.setMessage(options.dataProvider, VB.utils.form.link(el, data));
                 }
             });
 
         // 데이터를 받기 전에 입력한 값(검색 조건 등)도 보낼 수 있게 빈 행에 연결해 둔다
-        VB.globalVariable.setMessage(options.dataProvider, VB.utils.link(el));
+        VB.globalVariable.setMessage(options.dataProvider, VB.utils.form.link(el));
     }
 
 /* =======================================

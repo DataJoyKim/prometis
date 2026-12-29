@@ -29,6 +29,9 @@ class ViewObject {
      *  - toView(value): 데이터 → 입력칸
      *  - toData(value): 입력칸 → 데이터. 빈 문자열은 그 전에 null 로 바뀐다
      *  - defaultValue(): 데이터가 없을 때 넣을 처음 값
+     *  - isEmpty(value): 필수 검사에서 빈 값으로 볼지. 없으면 null 과 공백만 있는 글자
+     *  - requiredMessage: 필수값이 비었을 때 오류 문구
+     *  - validate(value, row): 빈 값이 아닐 때 부르는 형식 검사. 틀리면 오류 문구를 돌려준다
      */
     linkField($inputEl, options, converter = {}) {
         if(!options.field) {
@@ -41,7 +44,12 @@ class ViewObject {
             return;
         }
 
-        $inputEl.attr('data-link', `{vbToView:${options.field}:vbToData}`).data('fieldLink', {field: options.field, ...converter});
+        $inputEl.attr('data-link', `{vbToView:${options.field}:vbToData}`).data('fieldLink', {field: options.field, required: options.required, ...converter});
+    }
+
+    // 필수 입력 칸의 라벨에 * 를 붙인다 (component-theme.css)
+    markRequired($el, options) {
+        $el.toggleClass('ui-required', !!options.required);
     }
 
 /* =======================================

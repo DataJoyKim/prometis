@@ -20,6 +20,9 @@ class DateInput extends ViewObject {
            horizontal:true,
            editable:true,
            hidden:false,
+           required:false,
+           validateFormat:true,
+           minField:'',
            format:'YYYY-MM-DD',
            placeholder:'',
            useToday:false,
@@ -85,6 +88,8 @@ class DateInput extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -156,6 +161,9 @@ class DateInput extends ViewObject {
         const $el = this.element(options, false);
         const {inputEl} = this.getElement($el);
         super.linkField(inputEl, options, {
+            requiredMessage: '날짜를 입력해 주세요.',
+            minField: options.minField,
+            validate: (value, row) => this.validateDate(inputEl, options, value, row),
             toView: (value) => this.toView(inputEl, options, value),
             defaultValue: () => (options.useToday && options.editable) ? moment().format(this.getFormat(options)) : null
         });
@@ -177,14 +185,42 @@ class DateInput extends ViewObject {
         iconEl.on('click', () => inputEl.trigger('click'));
     }
 
+    // ISO 날짜, 표시 포맷, epoch 밀리초를 읽는다. 빈 값이나 날짜가 아닌 값은 isValid() 가 false 다
+    parseDate(options, value) {
+        return (typeof value === 'number')
+            ? moment(value)
+            : moment(String(value ?? ''), [this.getFormat(options), moment.ISO_8601, ...DateInput.FORMATS], true);
+    }
+
+    // 날짜 형식과 시작일(minField)과의 앞뒤를 검사해 틀리면 오류 문구를 돌려준다
+    validateDate($inputEl, options, value, row) {
+        const format = this.getFormat(options);
+
+        // 받은 값은 다른 형식이어도 되므로, 표시 포맷으로 바뀌어 보이는 입력칸의 글자를 검사한다
+        if(options.validateFormat && !moment($inputEl.val() || String(value), format, true).isValid()) {
+            return `${format} 형식의 날짜를 입력해 주세요.`;
+        }
+
+        if(options.minField) {
+            const date = this.parseDate(options, value);
+            const minDate = this.parseDate(options, row[options.minField]);
+
+            // 화면에 보이는 단위(일, 월, 분)까지만 비교한다
+            if(date.isValid() && minDate.isValid()
+                && moment(date.format(format), format).isBefore(moment(minDate.format(format), format))) {
+                const label = VB.utils.form.fieldLabel($inputEl.closest('.form'), options.minField) || '시작 날짜';
+                return `'${label}' 이후 날짜를 입력해 주세요.`;
+            }
+        }
+
+        return null;
+    }
+
     // 받은 값(ISO 날짜, 다른 표시 포맷, epoch 밀리초)을 표시 포맷으로 바꾸고 달력도 그 날짜로 맞춘다
     toView($inputEl, options, value) {
         const format = this.getFormat(options);
-        const isEmpty = (value === null || value === undefined || value === '');
-        const date = (typeof value === 'number')
-            ? moment(value)
-            : moment(String(value ?? ''), [format, moment.ISO_8601, ...DateInput.FORMATS], true);
-        const isValid = !isEmpty && date.isValid();
+        const date = this.parseDate(options, value);
+        const isValid = date.isValid();
 
         const picker = $inputEl.data('daterangepicker');
         if(picker) {
@@ -304,6 +340,11 @@ class DateInput extends ViewObject {
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('directInput',{label:'직접입력 허용', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
+
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
+        $panel.append(this.optionPanel.toggle('validateFormat',{label:'날짜 형식 검사', size:'col-12'}));
+        $panel.append(this.optionPanel.input('minField',{label:'시작일 필드명', size:'col-12', placeholder:'이 필드의 날짜보다 앞설 수 없음'}));
     }
 
     optionPanelScript($el, options) {
@@ -323,6 +364,9 @@ class DateInput extends ViewObject {
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('directInput',options.directInput);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
+        this.optionPanel.check('validateFormat',!!options.validateFormat);
+        this.optionPanel.setValue('minField',options.minField);
     }
 
     optionPanelEvent($el, options, componentFactory) {
@@ -397,6 +441,19 @@ class DateInput extends ViewObject {
 
             super.changeOptionValue($el, options, 'useIcon', value);
             iconEl.prop('hidden', !value);
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
+        });
+
+        this.optionPanel.changeEvent('validateFormat',(e) => {
+            super.changeOptionValue($el, options, 'validateFormat', $(e.target).is(':checked'));
+        });
+
+        this.optionPanel.inputEvent('minField',(e) => {
+            super.changeOptionValue($el, options, 'minField', $(e.target).val().trim());
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

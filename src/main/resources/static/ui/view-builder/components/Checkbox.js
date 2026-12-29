@@ -20,6 +20,7 @@ class Checkbox extends ViewObject {
            horizontal:true,
            editable:true,
            hidden:false,
+           required:false,
            checkboxLabel:'Checkbox',
            checkedValue:'Y',
            uncheckedValue:'N',
@@ -52,6 +53,8 @@ class Checkbox extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -112,6 +115,8 @@ class Checkbox extends ViewObject {
     renderRuntime(options, children) {
         const $el = this.element(options, false);
         super.linkField($el.find('input'), options, {
+            requiredMessage: '체크해 주세요.',
+            isEmpty: (value) => String(value ?? '') !== String(options.checkedValue ?? ''),
             toView: (value) => String(value ?? '') === String(options.checkedValue ?? ''),
             toData: (checked) => (checked ? options.checkedValue : options.uncheckedValue) ?? null,
             defaultValue: () => options.defaultChecked ? options.checkedValue : options.uncheckedValue
@@ -177,6 +182,9 @@ class Checkbox extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('동작'));
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
+
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
     }
 
     optionPanelScript($el, options) {
@@ -195,6 +203,7 @@ class Checkbox extends ViewObject {
         this.optionPanel.check('defaultChecked',options.defaultChecked);
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
     }
 
     optionPanelEvent($el, options, componentFactory) {
@@ -269,6 +278,11 @@ class Checkbox extends ViewObject {
         this.optionPanel.changeEvent('defaultChecked',(e) => {
             super.changeOptionValue($el, options, 'defaultChecked', $(e.target).is(':checked'));
             redrawItem();
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

@@ -20,6 +20,7 @@ class TextArea extends ViewObject {
            horizontal:true,
            editable:true,
            hidden:false,
+           required:false,
            rows:4,
            height:'',
            placeholder:'',
@@ -58,6 +59,8 @@ class TextArea extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -193,6 +196,9 @@ class TextArea extends ViewObject {
         $panel.append(this.optionPanel.sectionTitle('동작'));
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
+
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
     }
 
     optionPanelScript($el, options) {
@@ -212,6 +218,7 @@ class TextArea extends ViewObject {
         this.optionPanel.check('horizontal',options.horizontal);
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
     }
 
     optionPanelEvent($el, options, componentFactory) {
@@ -286,6 +293,11 @@ class TextArea extends ViewObject {
         this.optionPanel.changeEvent('resize',(e) => {
             super.changeOptionValue($el, options, 'resize', $(e.target).val());
             this.applyResize(inputEl, options);
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

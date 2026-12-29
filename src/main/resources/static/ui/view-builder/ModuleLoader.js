@@ -7,6 +7,7 @@ class ModuleLoader {
             `/ActionExecutor.js`,
             `/GlobalVariable.js`,
             `/ViewManager.js`,
+            `/utils/FormUtil.js`,
             `/utils/ViewBuilderUtil.js`
         ];
 

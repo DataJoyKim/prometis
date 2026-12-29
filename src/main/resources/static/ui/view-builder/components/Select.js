@@ -20,6 +20,7 @@ class Select extends ViewObject {
             horizontal:true,
             editable:true,
             hidden:false,
+            required:false,
             codeName:'',
             useFirstItem: true,
             firstItemLabel: '',
@@ -48,6 +49,8 @@ class Select extends ViewObject {
         if(options.horizontal) {
             $el.addClass('d-flex');
         }
+
+        super.markRequired($el, options);
 
         if(options.hidden) {
             if(!isBuilder) {
@@ -91,6 +94,7 @@ class Select extends ViewObject {
         const $el = this.element(options, false);
         const $inputEl = $el.children('select');
         super.linkField($inputEl, options, {
+            requiredMessage: '선택해 주세요.',
             // 화면에는 첫 항목이 골라져 보이므로 데이터의 처음 값도 첫 항목이다
             defaultValue: () => $inputEl.find('option').first().val()
         });
@@ -166,6 +170,9 @@ class Select extends ViewObject {
         $panel.append(this.optionPanel.toggle('editable',{label:'editable', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('hidden',{label:'hidden', size:'col-12'}));
 
+        $panel.append(this.optionPanel.sectionTitle('검증'));
+        $panel.append(this.optionPanel.toggle('required',{label:'필수 입력 (필드명 필요)', size:'col-12'}));
+
         $panel.append(this.optionPanel.sectionTitle('코드 연동'));
         $panel.append(this.optionPanel.input('codeName',{label:'코드명', size:'col-12'}));
         $panel.append(this.optionPanel.toggle('useFirstItem',{label:'첫번째항목 사용', size:'col-12'}));
@@ -188,6 +195,7 @@ class Select extends ViewObject {
         this.optionPanel.check('horizontal',options.horizontal);
         this.optionPanel.check('editable',options.editable);
         this.optionPanel.check('hidden',options.hidden);
+        this.optionPanel.check('required',!!options.required);
         this.optionPanel.check('useFirstItem',options.useFirstItem);
     }
 
@@ -236,6 +244,11 @@ class Select extends ViewObject {
             if(value) {
                 $el.addClass('d-flex');
             }
+        });
+
+        this.optionPanel.changeEvent('required',(e) => {
+            super.changeOptionValue($el, options, 'required', $(e.target).is(':checked'));
+            super.markRequired($el, options);
         });
 
         this.optionPanel.changeEvent('hidden',(e) => {

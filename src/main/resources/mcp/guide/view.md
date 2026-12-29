@@ -46,6 +46,12 @@
 - 신규 입력: `NEW_DATA` 액션의 `messageId` 에 폼의 메시지 ID 를 적으면 입력칸이 기본값으로 돌아가고 `messageColumns` 의 값이 들어간다.
 - 신규 저장이 끝나도 폼은 `C` 그대로다. 저장 결과 처리에서 다시 조회해 채우거나 `NEW_DATA` 로 비운다. 그러지 않으면 다시 저장할 때 또 등록된다.
 
+입력값 검증은 입력 컴포넌트의 옵션(`required`, `validType`, `minField` 등)으로 적는다:
+- WORKFLOW 액션이 확인창을 띄우기 전에 `requestMessages` 의 폼을 검사한다. 틀린 칸이 있으면 칸 아래에 오류를 보여주고, 요청을 보내지 않으며, 액션 결과는 `false` 다. 시트의 `required` 컬럼도 이때 검사해 토스트로 알린다.
+- `columnSet` 의 `_status` 가 `D` 인 삭제와 숨긴 칸은 검사하지 않는다. 임시저장, 코드 중복 확인처럼 검사 없이 보낼 액션에는 `"skipValidation": "Y"` 를 적는다.
+- 옵션으로 안 되는 규칙은 SCRIPT 액션에서 `if(!VB.utils.form.validate('emp')) return false;` 로 먼저 검사하고(인자는 폼의 메시지 ID), `VB.utils.form.showError('empCode', '이미 쓰는 코드입니다.');` 로 컴포넌트 `id` 의 칸에 오류를 보여준다.
+- 화면 검증은 우회할 수 있다. 꼭 지켜야 하는 규칙은 워크플로우에서도 검사한다.
+
 `form` 밖에 있거나 `field` 가 없는 입력칸은 메시지에 담기지 않는다. SCRIPT 액션에서 `$('#id').val()` 로 값을 읽어 메시지에 넣은 뒤 워크플로우 액션을 부른다 (예시 `list-search`).
 
 ## 액션
