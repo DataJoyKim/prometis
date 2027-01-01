@@ -118,6 +118,42 @@ public class ViewSourceStorage {
         }
     }
 
+    /**
+     * 애플리케이션의 화면 소스를 모두 지운다 ({rootPath}/{applicationId}/views). 비게 된 애플리케이션 디렉터리도 지운다
+     */
+    public void deleteAll(String applicationId) {
+        if(applicationId == null || !SAFE_APPLICATION_ID.matcher(applicationId).matches()) {
+            throw new ViewSourceException("애플리케이션ID 가 올바르지 않습니다.");
+        }
+
+        Path applicationDirectory = rootPath.resolve(applicationId);
+        Path directory = applicationDirectory.resolve(VIEWS_DIRECTORY);
+        try {
+            if(Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+                // views 는 이 클래스만 쓰는 평평한 디렉터리다. 누가 넣어 둔 하위 디렉터리가 있으면 남긴다
+                try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, file -> !Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS))) {
+                    for(Path file : files) {
+                        Files.delete(file);
+                    }
+                }
+                deleteIfEmpty(directory);
+            }
+            deleteIfEmpty(applicationDirectory);
+        }
+        catch (IOException e) {
+            throw new ViewSourceException("화면 소스를 지우지 못했습니다. [" + applicationId + "]", e);
+        }
+    }
+
+    private static void deleteIfEmpty(Path directory) throws IOException {
+        try {
+            Files.deleteIfExists(directory);
+        }
+        catch (DirectoryNotEmptyException e) {
+            // 다른 파일이 있으면 그대로 둔다
+        }
+    }
+
     private void checkSize(long size) {
         if(size > maxFileSize) {
             throw new ViewSourceException("화면 소스는 " + (maxFileSize / 1024) + "KB 까지 저장할 수 있습니다.");

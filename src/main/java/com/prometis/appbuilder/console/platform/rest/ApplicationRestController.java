@@ -1,8 +1,10 @@
 package com.prometis.appbuilder.console.platform.rest;
 
+import com.prometis.appbuilder.console.app.ApplicationManageService;
 import com.prometis.appbuilder.console.platform.dto.ApplicationRequest;
 import com.prometis.appbuilder.platform.application.Application;
 import com.prometis.appbuilder.platform.application.ApplicationIdPolicy;
+import com.prometis.appbuilder.platform.application.ApplicationPurgeService;
 import com.prometis.appbuilder.platform.application.ApplicationRepository;
 import com.prometis.appbuilder.platform.application.ApplicationStatus;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,8 @@ public class ApplicationRestController {
     private ApplicationRepository repository;
     @Autowired
     private ApplicationIdPolicy applicationIdPolicy;
+    @Autowired
+    private ApplicationPurgeService applicationPurgeService;
 
     @GetMapping("")
     public ResponseEntity<?> getList() {
@@ -83,12 +87,17 @@ public class ApplicationRestController {
         return new ResponseEntity<>(savedData, HttpStatus.OK);
     }
 
+    // 딸린 데이터까지 모두 지운다. confirm 은 사용자가 확인용으로 직접 입력한 애플리케이션ID
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable("id") Long id) {
+    public ResponseEntity<?> delete(@PathVariable("id") Long id, @RequestParam(name = "confirm", required = false) String confirm) {
         Application savedData = repository.findById(id)
                 .orElseThrow(RuntimeException::new);
 
-        repository.deleteById(savedData.getId());
+        if(!savedData.getApplicationId().equals(confirm)) {
+            return badRequest(ApplicationManageService.CONFIRM_MISMATCH_MESSAGE);
+        }
+
+        applicationPurgeService.purge(savedData.getApplicationId());
 
         return new ResponseEntity<>(HttpStatus.OK);
     }

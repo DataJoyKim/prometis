@@ -89,6 +89,15 @@
         background: #3a3939;
     }
 
+    #application-manage-app .ds-btn-danger {
+        color: #b91c1c;
+    }
+
+    #application-manage-app .ds-btn-danger:hover {
+        background: #fef2f2;
+        border-color: #f0c4c4;
+    }
+
     #application-manage-app .ds-btn:disabled {
         opacity: .45;
         cursor: not-allowed;
@@ -349,6 +358,7 @@
                     <div class="ds-list-item-actions">
                         <button type="button" class="ds-btn" data-action="app" title="애플리케이션 접속"><i class="fas fa-external-link-alt"></i><span>애플리케이션 접속</span></button>
                         <button type="button" class="ds-btn ds-btn-primary" data-action="console" title="콘솔 접속"><i class="fas fa-tools"></i><span>콘솔 접속</span></button>
+                        <button type="button" class="ds-btn ds-btn-danger" data-action="delete" title="애플리케이션 삭제"><i class="fas fa-trash"></i><span>삭제</span></button>
                     </div>
                 </div>
             `);
@@ -370,6 +380,7 @@
 
             $item.find('[data-action="app"]').on('click', () => openApplication(item.applicationId));
             $item.find('[data-action="console"]').on('click', () => openApplicationConsole(item.applicationId));
+            $item.find('[data-action="delete"]').on('click', (e) => deleteApplication(item, e.currentTarget));
 
             $body.append($item);
         }
@@ -381,6 +392,41 @@
 
     function openApplicationConsole(applicationId) {
         window.open(`/${encodeURIComponent(applicationId)}/console`, APPLICATION_MANAGE_OPEN_TARGET);
+    }
+
+    // ---- 삭제 ----
+    async function deleteApplication(item, button) {
+        const applicationId = item.applicationId;
+        const confirmed = await App.confirm({
+            title: `'${item.name || applicationId}' 애플리케이션을 삭제할까요?`,
+            message: "화면, 워크플로우, 데이터소스 설정, 사용자 등록, 이미지, 로그가 모두 바로 삭제되며 되돌릴 수 없습니다.\n연결된 데이터베이스의 데이터와 GitHub 저장소는 삭제되지 않습니다.",
+            requireText: applicationId,
+            requireLabel: `계속하려면 애플리케이션ID ${applicationId} 를 입력하세요`,
+            confirmText: '삭제',
+            danger: true
+        });
+        if(!confirmed) return;
+
+        // 로그가 많으면 오래 걸릴 수 있어 기본 제한 시간(10초)보다 길게 기다린다
+        const client = new HttpClient();
+        client.timeout = 120000;
+
+        const done = App.toast.busyButton(button);
+        client.delete(HttpClient.appendQuery(`${APPLICATION_MANAGE_API}/${encodeURIComponent(applicationId)}`, {confirm: applicationId}), {},
+            function(response){
+                // 지금 보고 있는 콘솔을 지웠으면 더 쓸 수 없으므로 애플리케이션 선택 화면으로 나간다
+                if(applicationId === APPLICATION_ID) {
+                    window.top.location.href = '/applications';
+                    return;
+                }
+                App.toast.success("애플리케이션이 삭제되었습니다.");
+                getList();
+            },
+            function(error){
+                done();
+                alertError(error);
+            }
+        );
     }
 
     // ---- 생성 ----

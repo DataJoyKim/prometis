@@ -60,6 +60,28 @@ public class ApplicationManageRestController {
         }
     }
 
+    // 경로의 {applicationId} 는 지금 보고 있는 콘솔이고, 지울 대상은 {targetApplicationId} 다
+    @DeleteMapping("/{targetApplicationId}")
+    public ResponseEntity<?> delete(HttpServletRequest httpRequest,
+                                    @PathVariable("targetApplicationId") String targetApplicationId,
+                                    @RequestParam(name = "confirm", required = false) String confirm) {
+        AuthenticatedUser user;
+        try {
+            user = authenticationService.authentication(TokenCookie.resolveAccessToken(httpRequest));
+        }
+        catch (SecurityBusinessException e) {
+            return message(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
+        }
+
+        try {
+            applicationManageService.delete(user.getUserId(), targetApplicationId, confirm);
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+        catch (ApplicationManageException e) {
+            return message(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     private ResponseEntity<?> message(HttpStatus status, String message) {
         return new ResponseEntity<>(Map.of("message", message), status);
     }

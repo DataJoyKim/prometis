@@ -661,9 +661,21 @@
               return;
           }
 
-          if(!(await App.confirm("선택한 애플리케이션을 삭제하시겠습니까?"))) return;
+          const applicationId = $("#applicationId").val();
+          const confirmed = await App.confirm({
+              title: `'${applicationId}' 애플리케이션을 삭제할까요?`,
+              message: "화면, 워크플로우, 데이터소스 설정, 사용자 등록, 이미지, 로그가 모두 바로 삭제되며 되돌릴 수 없습니다.\n연결된 데이터베이스의 데이터와 GitHub 저장소는 삭제되지 않습니다.",
+              requireText: applicationId,
+              requireLabel: `계속하려면 애플리케이션ID ${applicationId} 를 입력하세요`,
+              confirmText: '삭제',
+              danger: true
+          });
+          if(!confirmed) return;
 
-          httpClient.delete(`/console/api/application/${id}`, {},
+          // 로그가 많으면 오래 걸릴 수 있어 기본 제한 시간(10초)보다 길게 기다린다
+          const client = new HttpClient();
+          client.timeout = 120000;
+          client.delete(HttpClient.appendQuery(`/console/api/application/${id}`, {confirm: applicationId}), {},
               function(response){
                   App.toast.success("삭제 처리 완료되었습니다.");
                   newContent();

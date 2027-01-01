@@ -8,6 +8,7 @@ import com.prometis.appbuilder.console.app.dto.OwnedApplicationsResponse;
 import com.prometis.appbuilder.platform.application.Application;
 import com.prometis.appbuilder.platform.application.ApplicationIdPolicy;
 import com.prometis.appbuilder.platform.application.ApplicationOwnershipProperties;
+import com.prometis.appbuilder.platform.application.ApplicationPurgeService;
 import com.prometis.appbuilder.platform.application.ApplicationRepository;
 import com.prometis.appbuilder.platform.application.ApplicationStatus;
 import com.prometis.appbuilder.platform.user.User;
@@ -21,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 애플리케이션 콘솔에서 애플리케이션 관리자가 자신이 소유한(APPLICATION_ADMIN 인) 애플리케이션을 조회/생성한다.
+ * 애플리케이션 콘솔에서 애플리케이션 관리자가 자신이 소유한(APPLICATION_ADMIN 인) 애플리케이션을 조회/생성/삭제한다.
  * 생성한 사용자는 그 애플리케이션의 관리자가 되며, 소유 개수는 platform.application.max-owned-count 를 넘을 수 없다.
  * 애플리케이션을 만들 수 있는 사람은 users.authority 가 APPLICATION_ADMIN 인 사용자뿐이다 (공개 가입으로 가입하면 받는다).
  */
@@ -31,12 +32,15 @@ import java.util.List;
 public class ApplicationManageService {
     public static final String NOT_APPLICATION_ADMIN_MESSAGE = "애플리케이션 관리자 권한이 있는 사용자만 애플리케이션을 만들 수 있습니다.";
 
+    public static final String CONFIRM_MISMATCH_MESSAGE = "확인용으로 입력한 애플리케이션ID가 일치하지 않습니다.";
+
     private final ApplicationRepository applicationRepository;
     private final AppUserRepository appUserRepository;
     private final AppUserService appUserService;
     private final ApplicationIdPolicy applicationIdPolicy;
     private final ApplicationOwnershipProperties ownershipProperties;
     private final UserRepository userRepository;
+    private final ApplicationPurgeService applicationPurgeService;
 
     @Transactional(readOnly = true)
     public OwnedApplicationsResponse getOwnedApplications(Long userId) {
@@ -89,6 +93,24 @@ public class ApplicationManageService {
         appUserService.grantApplicationAdmin(applicationId, userId);
 
         return saved;
+    }
+
+    /**
+     * 애플리케이션을 딸린 데이터까지 모두 지운다. 그 애플리케이션의 관리자(AppUser APPLICATION_ADMIN)면 누구나 할 수 있다.
+     *
+     * @param confirmApplicationId 사용자가 확인용으로 직접 입력한 애플리케이션ID. applicationId 와 같아야 한다
+     */
+    public void delete(Long userId, String applicationId, String confirmApplicationId) throws ApplicationManageException {
+        boolean owned = findOwnedApplications(userId).stream()
+                .anyMatch(application -> application.getApplicationId().equals(applicationId));
+        if(!owned) {
+            throw new ApplicationManageException("관리자로 지정된 애플리케이션만 삭제할 수 있습니다.");
+        }
+        if(!applicationId.equals(confirmApplicationId)) {
+            throw new ApplicationManageException(CONFIRM_MISMATCH_MESSAGE);
+        }
+
+        applicationPurgeService.purge(applicationId);
     }
 
     private String maxOwnedMessage() {

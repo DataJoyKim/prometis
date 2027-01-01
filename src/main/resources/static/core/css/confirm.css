@@ -84,6 +84,48 @@
     word-break: break-word;
 }
 
+/* 확인용 글자 입력 (requireText). 아이콘 폭만큼 들여 설명과 줄을 맞춘다 */
+.app-confirm-require {
+    display: block;
+    margin: 0;
+    padding: 12px 20px 0 68px;
+    font-weight: 400;
+}
+
+.app-confirm-require-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #242323;
+    font-size: 12.5px;
+    word-break: break-word;
+}
+
+.app-confirm-require-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #242323;
+    font-size: 13px;
+}
+
+.app-confirm-require-input::placeholder {
+    color: #b5b5b5;
+}
+
+.app-confirm-require-input:focus {
+    outline: none;
+    border-color: #a3a3a3;
+    box-shadow: 0 0 0 3px rgba(36, 35, 35, .08);
+}
+
+.app-confirm-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
 .app-confirm-actions {
     display: flex;
     justify-content: flex-end;
