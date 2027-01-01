@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 애플리케이션 콘솔 밖(/applications/manage)에서 쓰는 소유 애플리케이션 조회/생성 API.
@@ -48,12 +49,16 @@ public class MyApplicationRestController {
             return message(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
 
-        List<Map<String, Object>> applications = homeService.getJoinedApplications(user.getUserId()).stream()
+        List<Application> joined = homeService.getJoinedApplications(user.getUserId());
+        Set<String> consoleAccessibleIds = homeService.getConsoleAccessibleIds(user.getUserId(), joined);
+
+        List<Map<String, Object>> applications = joined.stream()
                 .map(application -> {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("applicationId", application.getApplicationId());
                     row.put("name", application.getName());
                     row.put("description", application.getDescription());
+                    row.put("canAccessConsole", consoleAccessibleIds.contains(application.getApplicationId()));
                     return row;
                 })
                 .toList();

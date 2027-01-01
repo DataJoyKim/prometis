@@ -1,6 +1,7 @@
 /**
  * 상단 바의 애플리케이션 전환 드롭다운 (.app-switcher: 애플리케이션 콘솔 console/app/layout/navbar.html, 생성 화면 pages/index.html).
  * 처음 열 때 GET /api/my-applications/joined 로 가입된 애플리케이션 목록을 불러와 구글 앱 런처처럼 타일로 보여준다.
+ * 콘솔에 들어갈 수 있는 애플리케이션(canAccessConsole)은 타일 오른쪽 위에 콘솔로 가는 버튼이 함께 나온다.
  * 타일과 아래쪽 링크를 누르면 새 탭으로 연다 (보고 있던 화면은 그대로 둔다).
  * jQuery + Bootstrap(dropdown) 뒤에 로드한다.
  */
@@ -48,7 +49,20 @@
                 .appendTo($tile);
             $('<span class="app-switcher-name">').text(app.name || id).appendTo($tile);
 
-            $grid.append($tile);
+            // 링크 안에 링크를 넣을 수 없어 타일과 콘솔 버튼을 나란히 두고 겹쳐 보이게 한다
+            const $item = $('<div class="app-switcher-item">').append($tile);
+            if(app.canAccessConsole) {
+                $('<a class="app-switcher-console"><i class="fas fa-tools"></i></a>')
+                    .attr({
+                        href: '/' + encodeURIComponent(id) + '/console',
+                        target: '_blank',
+                        rel: 'noopener',
+                        title: '콘솔 열기',
+                        'aria-label': (app.name || id) + ' 콘솔 열기'
+                    })
+                    .appendTo($item);
+            }
+            $grid.append($item);
         });
         $body.append($grid);
     }

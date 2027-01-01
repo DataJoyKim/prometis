@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 루트(/) 진입 시 사용자 유형을 가린다.
@@ -54,6 +56,26 @@ public class HomeService {
                 .filter(application -> !ApplicationStatus.INACTIVE.name().equals(application.getStatus()))
                 .sorted(Comparator.comparing(Application::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+    }
+
+    /**
+     * 주어진 애플리케이션 중 사용자가 콘솔에 들어갈 수 있는 것들의 ID.
+     * 콘솔 접근 검사(AppConsoleAccessValidator)와 같은 기준이다: 플랫폼관리자는 모두, 그 밖에는 애플리케이션 관리자로 등록된 것만.
+     */
+    @Transactional(readOnly = true)
+    public Set<String> getConsoleAccessibleIds(Long userId, List<Application> applications) {
+        Set<String> applicationIds = applications.stream()
+                .map(Application::getApplicationId)
+                .collect(Collectors.toSet());
+
+        if(isPlatformAdmin(userId)) {
+            return applicationIds;
+        }
+
+        return appUserRepository.findByUserIdAndAuthority(userId, AppUser.AUTHORITY_APPLICATION_ADMIN).stream()
+                .map(AppUser::getApplicationId)
+                .filter(applicationIds::contains)
+                .collect(Collectors.toSet());
     }
 
     private boolean isPlatformAdmin(Long userId) {

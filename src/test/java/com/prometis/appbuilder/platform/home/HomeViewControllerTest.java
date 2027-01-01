@@ -244,6 +244,21 @@ class HomeViewControllerTest {
     }
 
     @Test
+    void 가입된_목록에는_콘솔에_들어갈_수_있는지가_함께_온다() throws Exception {
+        // ehr 은 관리자, crm 은 일반 사용자로 가입
+        appUser("crm", appAdmin, AppUser.AUTHORITY_APPLICATION_USER);
+        mockMvc.perform(get("/api/my-applications/joined").cookie(tokenOf(appAdmin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.applications[*].applicationId", contains("crm", "ehr")))
+                .andExpect(jsonPath("$.applications[*].canAccessConsole", contains(false, true)));
+
+        // 플랫폼관리자는 일반 사용자로 가입된 애플리케이션의 콘솔에도 들어갈 수 있다
+        appUser("crm", platformAdmin, AppUser.AUTHORITY_APPLICATION_USER);
+        mockMvc.perform(get("/api/my-applications/joined").cookie(tokenOf(platformAdmin)))
+                .andExpect(jsonPath("$.applications[*].canAccessConsole", contains(true)));
+    }
+
+    @Test
     void 로그아웃하면_토큰_쿠키를_지운다() throws Exception {
         mockMvc.perform(post("/api/auth/logout").cookie(tokenOf(member)))
                 .andExpect(status().isOk())
