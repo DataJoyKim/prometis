@@ -2,6 +2,8 @@ package com.prometis.appbuilder.platform.home;
 
 import com.prometis.appbuilder.app.security.appuser.AppUser;
 import com.prometis.appbuilder.app.security.appuser.AppUserRepository;
+import com.prometis.appbuilder.app.security.company.Company;
+import com.prometis.appbuilder.app.security.company.CompanyRepository;
 import com.prometis.appbuilder.platform.application.Application;
 import com.prometis.appbuilder.platform.application.ApplicationRepository;
 import com.prometis.appbuilder.platform.application.ApplicationStatus;
@@ -20,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -46,6 +49,8 @@ class HomeViewControllerTest {
     AppUserRepository appUserRepository;
     @Autowired
     ApplicationRepository applicationRepository;
+    @Autowired
+    CompanyRepository companyRepository;
 
     private User platformAdmin;
     private User appAdmin;
@@ -185,11 +190,30 @@ class HomeViewControllerTest {
 
         mockMvc.perform(post("/api/my-applications").cookie(tokenOf(appAdmin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"applicationId\":\"admin-app\",\"name\":\"관리자 앱\"}"))
+                        .content("{\"applicationId\":\"admin-app\",\"name\":\"관리자 앱\",\"companyName\":\" 본사 \",\"companyCode\":\"DEFAULT\"}"))
                 .andExpect(status().isOk());
+
+        // 첫 회사가 함께 등록되고, 만든 사람은 그 회사 소속의 관리자가 된다
+        Company company = companyRepository.findByApplicationIdAndCompanyCode("admin-app", "DEFAULT").orElseThrow();
+        assertEquals("본사", company.getCompanyName());
+        AppUser creator = appUserRepository.findByApplicationIdAndUserId("admin-app", appAdmin.getId()).orElseThrow();
+        assertEquals("DEFAULT", creator.getCompanyCode());
+        assertEquals(AppUser.AUTHORITY_APPLICATION_ADMIN, creator.getAuthority());
 
         mockMvc.perform(get("/api/my-applications").cookie(tokenOf(appAdmin)))
                 .andExpect(jsonPath("$.applications[*].applicationId", hasItem("admin-app")));
+    }
+
+    @Test
+    void 첫_회사가_없으면_애플리케이션을_만들지_않는다() throws Exception {
+        for(String company : List.of("", ",\"companyName\":\"본사\"", ",\"companyName\":\" \",\"companyCode\":\"DEFAULT\"")) {
+            mockMvc.perform(post("/api/my-applications").cookie(tokenOf(appAdmin))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"applicationId\":\"no-company\",\"name\":\"회사 없음\"" + company + "}"))
+                    .andExpect(status().isBadRequest());
+        }
+
+        assertTrue(applicationRepository.findByApplicationId("no-company").isEmpty());
     }
 
     @Test

@@ -3,6 +3,8 @@ package com.prometis.appbuilder.console.app;
 import com.prometis.appbuilder.app.security.appuser.AppUser;
 import com.prometis.appbuilder.app.security.appuser.AppUserRepository;
 import com.prometis.appbuilder.app.security.appuser.AppUserService;
+import com.prometis.appbuilder.app.security.company.Company;
+import com.prometis.appbuilder.app.security.company.CompanyRepository;
 import com.prometis.appbuilder.console.app.dto.ApplicationCreateRequest;
 import com.prometis.appbuilder.console.app.dto.OwnedApplicationsResponse;
 import com.prometis.appbuilder.platform.application.Application;
@@ -24,6 +26,7 @@ import java.util.List;
 /**
  * 애플리케이션 콘솔에서 애플리케이션 관리자가 자신이 소유한(APPLICATION_ADMIN 인) 애플리케이션을 조회/생성/삭제한다.
  * 생성한 사용자는 그 애플리케이션의 관리자가 되며, 소유 개수는 platform.application.max-owned-count 를 넘을 수 없다.
+ * 생성할 때 첫 회사를 함께 등록하고 생성한 사용자를 그 회사 소속으로 둔다.
  * 애플리케이션을 만들 수 있는 사람은 users.authority 가 APPLICATION_ADMIN 인 사용자뿐이다 (공개 가입으로 가입하면 받는다).
  */
 @Service
@@ -41,6 +44,7 @@ public class ApplicationManageService {
     private final ApplicationOwnershipProperties ownershipProperties;
     private final UserRepository userRepository;
     private final ApplicationPurgeService applicationPurgeService;
+    private final CompanyRepository companyRepository;
 
     @Transactional(readOnly = true)
     public OwnedApplicationsResponse getOwnedApplications(Long userId) {
@@ -82,6 +86,8 @@ public class ApplicationManageService {
         if(request.getName() == null || request.getName().isBlank()) {
             throw new ApplicationManageException("애플리케이션명을 입력해주세요.");
         }
+        String companyName = requireText(request.getCompanyName(), "회사명", 200);
+        String companyCode = requireText(request.getCompanyCode(), "회사코드", 100);
 
         Application saved = applicationRepository.save(Application.builder()
                 .applicationId(applicationId)
@@ -90,9 +96,31 @@ public class ApplicationManageService {
                 .description(request.getDescription())
                 .build());
 
-        appUserService.grantApplicationAdmin(applicationId, userId);
+        // 예전에 지운 같은 ID 의 애플리케이션 회사가 남아 있을 수 있다 (딸린 데이터까지 지우기 전에 삭제한 경우)
+        if(companyRepository.findByApplicationIdAndCompanyCode(applicationId, companyCode).isEmpty()) {
+            companyRepository.save(Company.builder()
+                    .applicationId(applicationId)
+                    .companyCode(companyCode)
+                    .companyName(companyName)
+                    .orderNum(1)
+                    .build());
+        }
+
+        appUserService.joinApplication(applicationId, userId, AppUser.AUTHORITY_APPLICATION_ADMIN, companyCode);
 
         return saved;
+    }
+
+    private static String requireText(String value, String label, int maxLength) throws ApplicationManageException {
+        if(value == null || value.isBlank()) {
+            throw new ApplicationManageException(label + ("회사명".equals(label) ? "을" : "를") + " 입력해주세요.");
+        }
+
+        String text = value.trim();
+        if(text.length() > maxLength) {
+            throw new ApplicationManageException(label + "은(는) " + maxLength + "자까지 입력할 수 있습니다.");
+        }
+        return text;
     }
 
     /**

@@ -4,6 +4,9 @@ import com.prometis.appbuilder.app.security.appuser.AppUser;
 import com.prometis.appbuilder.app.security.appuser.AppUserRepository;
 import com.prometis.appbuilder.app.security.session.AppSession;
 import com.prometis.appbuilder.app.security.session.AppSessionRepository;
+import com.prometis.appbuilder.app.security.permission.Permission;
+import com.prometis.appbuilder.app.security.usergroup.UserGroup;
+import com.prometis.appbuilder.app.security.usergroup.UserGroupPermission;
 import com.prometis.appbuilder.app.workflow.Workflow;
 import com.prometis.appbuilder.app.workflow.WorkflowRepository;
 import com.prometis.appbuilder.platform.join.AppInvitation;
@@ -134,6 +137,21 @@ class AppDashboardServiceTest {
         assertEquals(1, result.resources().workflows());
         assertEquals(0, result.resources().restApis());
         assertEquals(0, result.organization().companies());
+        assertEquals(0, result.organization().groupPermissions());
+    }
+
+    @Test
+    void 사용자그룹에_준_권한은_이_애플리케이션_것만_센다() {
+        for(String applicationId : List.of(APP, "other")) {
+            UserGroup group = entityManager.persist(UserGroup.builder().applicationId(applicationId).companyCode("C1").code("G").name("그룹").build());
+            Permission permission = entityManager.persist(Permission.builder().applicationId(applicationId).code("P").name("권한").build());
+            entityManager.persist(UserGroupPermission.builder().userGroup(group).permission(permission).build());
+        }
+
+        AppDashboardResponse.Organization organization = service.dashboard(APP, NOW).organization();
+
+        assertEquals(1, organization.userGroups());
+        assertEquals(1, organization.groupPermissions());
     }
 
     @Test

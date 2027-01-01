@@ -44,7 +44,10 @@ public record AppDashboardResponse(
     public record RecentJoin(String userName, String email, String authority, LocalDateTime joinedAt) {
     }
 
-    public record Organization(long companies, long userGroups) {
+    /**
+     * @param groupPermissions 사용자그룹에 준 권한 수. 콘솔 홈의 시작 안내가 회사, 사용자그룹과 함께 준비 여부를 가리는 데 쓴다
+     */
+    public record Organization(long companies, long userGroups, long groupPermissions) {
     }
 
     public record Resources(long workflows, long viewObjects, long menus, long restApis, long schedulerJobs, long databases) {

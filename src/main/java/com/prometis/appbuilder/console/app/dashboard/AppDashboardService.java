@@ -8,6 +8,7 @@ import com.prometis.appbuilder.app.security.appuser.AppUserRepository;
 import com.prometis.appbuilder.app.security.company.CompanyRepository;
 import com.prometis.appbuilder.app.security.session.AppSession;
 import com.prometis.appbuilder.app.security.session.AppSessionRepository;
+import com.prometis.appbuilder.app.security.usergroup.UserGroupPermissionRepository;
 import com.prometis.appbuilder.app.security.usergroup.UserGroupRepository;
 import com.prometis.appbuilder.app.view.MenuRepository;
 import com.prometis.appbuilder.app.view.ViewObjectRepository;
@@ -50,6 +51,7 @@ public class AppDashboardService {
     private final AppMembershipService appMembershipService;
     private final CompanyRepository companyRepository;
     private final UserGroupRepository userGroupRepository;
+    private final UserGroupPermissionRepository userGroupPermissionRepository;
     private final WorkflowRepository workflowRepository;
     private final ViewObjectRepository viewObjectRepository;
     private final MenuRepository menuRepository;
@@ -71,7 +73,8 @@ public class AppDashboardService {
                 membership(appUsers, applicationId, now),
                 new AppDashboardResponse.Organization(
                         companyRepository.countByApplicationId(applicationId),
-                        userGroupRepository.countByApplicationId(applicationId)),
+                        userGroupRepository.countByApplicationId(applicationId),
+                        userGroupPermissionRepository.countByUserGroupApplicationId(applicationId)),
                 new AppDashboardResponse.Resources(
                         workflowRepository.countByApplicationId(applicationId),
                         viewObjectRepository.countByApplicationId(applicationId),

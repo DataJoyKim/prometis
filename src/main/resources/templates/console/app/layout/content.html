@@ -36,6 +36,23 @@
         .app-usage-list .value { font-weight: 600; }
         .app-usage-list .empty { color: #adb5bd; justify-content: center; }
         .app-usage-recent .meta { font-size: 12px; color: #6c757d; }
+        /* 시작 안내: 회사 → 사용자그룹 → 권한 → 사용자 초대 */
+        .app-setup { margin-bottom: 16px; padding: 14px 16px; background: #fff; border: 1px solid #e6e6e6; border-radius: 10px; }
+        .app-setup-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .app-setup-head h5 { margin: 0; font-size: 1.05rem; font-weight: 600; color: #242323; }
+        .app-setup-head small { margin-left: 6px; font-weight: 400; color: #6f6f6f; }
+        .app-setup-hide { border: 0; background: none; padding: 2px 4px; font-size: 12px; color: #6b6b6b; }
+        .app-setup-hide:hover { color: #242323; }
+        .app-setup-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+        .app-setup-steps a { display: flex; gap: 10px; height: 100%; padding: 10px 12px; border: 1px solid #e6e6e6; border-radius: 8px; color: #242323; text-decoration: none; }
+        .app-setup-steps a:hover, .app-setup-steps a:focus { border-color: #c4c4c4; background: #fafafa; }
+        .app-setup-steps .mark { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #f2f2f2; color: #555; font-size: 11px; font-weight: 600; }
+        .app-setup-steps .title { display: block; font-size: 13px; font-weight: 600; }
+        .app-setup-steps .desc { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; color: #6f6f6f; }
+        .app-setup-steps .is-next a { border-color: #555555; }
+        .app-setup-steps .is-next .mark { background: #242323; color: #fff; }
+        .app-setup-steps .is-done .mark { background: #e6f4ea; color: #188038; }
+        .app-setup-steps .is-done .title { color: #6f6f6f; font-weight: 400; }
         /* 활동 추이: 차트 색은 역할별 토큰으로 두고 JS 가 읽는다 (성공 = 계열 1, 실패 = 상태 critical) */
         .app-activity {
             --activity-series-1: #2a78d6;
@@ -61,6 +78,15 @@
     </style>
     <div class="container-fluid app-usage">
         <div class="text-danger mb-2" id="appUsageError" style="display:none;"></div>
+
+        <!-- 시작 안내: 사용자에게 권한을 주기까지의 준비. 모두 끝나거나 숨기면 보이지 않는다 (renderAppSetup) -->
+        <section class="app-setup" id="appSetup" style="display:none;" aria-labelledby="appSetupTitle">
+            <div class="app-setup-head">
+                <h5 id="appSetupTitle">사용자와 권한 준비하기<small id="appSetupCount"></small></h5>
+                <button type="button" class="app-setup-hide" onclick="hideAppSetup()">숨기기</button>
+            </div>
+            <ol class="app-setup-steps" id="appSetupSteps"></ol>
+        </section>
 
         <!-- 활동 추이: 워크플로우 실행 로그 / 화면 접근 로그 -->
         <div class="app-activity">
@@ -193,7 +219,83 @@
                 + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes());
         }
 
+        // ---- 시작 안내 ----
+        // 사용자그룹은 회사별로 만들고 권한은 그룹에 주므로 이 순서로 안내한다
+        const APP_SETUP_STEPS = [
+            {path: 'company', title: '회사 등록', desc: '사용자그룹은 회사별로 만듭니다. 회사가 하나뿐이어도 등록해야 합니다.',
+                done: function(data) { return data.organization.companies > 0; }},
+            {path: 'user-group', title: '사용자그룹 만들기', desc: '권한을 함께 줄 사용자들을 그룹으로 묶습니다.',
+                done: function(data) { return data.organization.userGroups > 0; }},
+            {path: 'permission', title: '권한 만들어 그룹에 주기', desc: '메뉴, 화면, 워크플로우에 지정할 권한입니다.',
+                done: function(data) { return data.organization.groupPermissions > 0; }},
+            {path: 'app-user', title: '사용자 초대', desc: '이메일로 초대하면 정한 회사 소속으로 들어옵니다.',
+                done: function(data) { return data.users.total > 1 || data.membership.invitationsPending > 0; }}
+        ];
+
+        function appSetupHiddenKey() {
+            return 'app-setup-hidden:' + window.APPLICATION_ID;
+        }
+
+        function isAppSetupHidden() {
+            try { return localStorage.getItem(appSetupHiddenKey()) === 'Y'; } catch (e) { return false; }
+        }
+
+        function hideAppSetup() {
+            try { localStorage.setItem(appSetupHiddenKey(), 'Y'); } catch (e) { /* 저장할 수 없으면 이번에만 숨긴다 */ }
+            document.getElementById('appSetup').style.display = 'none';
+        }
+
+        function renderAppSetup(data) {
+            const states = APP_SETUP_STEPS.map(function(step) { return step.done(data); });
+            const doneCount = states.filter(Boolean).length;
+            const section = document.getElementById('appSetup');
+            if (doneCount === states.length || isAppSetupHidden()) {
+                section.style.display = 'none';
+                return;
+            }
+
+            document.getElementById('appSetupCount').textContent = doneCount + ' / ' + states.length + ' 완료';
+            const list = document.getElementById('appSetupSteps');
+            list.innerHTML = '';
+            APP_SETUP_STEPS.forEach(function(step, index) {
+                const done = states[index];
+                const li = document.createElement('li');
+                li.className = done ? 'is-done' : index === states.indexOf(false) ? 'is-next' : '';
+
+                const link = document.createElement('a');
+                link.href = '/' + encodeURIComponent(window.APPLICATION_ID) + '/console/' + step.path;
+                link.addEventListener('click', function(event) {
+                    // 사이드바 메뉴를 누른 것과 같게 콘솔 탭으로 연다 (AdminLTE iframe 모드는 사이드바 링크만 탭으로 연다)
+                    const menu = document.querySelector('.main-sidebar a.nav-link[href="' + link.getAttribute('href') + '"]');
+                    if (menu) {
+                        event.preventDefault();
+                        menu.click();
+                    }
+                });
+
+                const mark = document.createElement('span');
+                mark.className = 'mark';
+                mark.textContent = done ? '✓' : String(index + 1);
+                const text = document.createElement('span');
+                const title = document.createElement('span');
+                title.className = 'title';
+                title.textContent = step.title + (done ? ' (완료)' : '');
+                const desc = document.createElement('span');
+                desc.className = 'desc';
+                desc.textContent = step.desc;
+                text.appendChild(title);
+                text.appendChild(desc);
+                link.appendChild(mark);
+                link.appendChild(text);
+                li.appendChild(link);
+                list.appendChild(li);
+            });
+            section.style.display = '';
+        }
+
         function renderAppUsage(data) {
+            renderAppSetup(data);
+
             document.querySelectorAll('.app-usage [data-usage]').forEach(function(el) {
                 const value = appUsageValue(data, el.getAttribute('data-usage'));
                 el.textContent = value == null ? '-' : Number(value).toLocaleString();
@@ -261,7 +363,17 @@
         window.addEventListener('resize', fitAppHome);
         // AdminLTE 가 레이아웃을 잡은 뒤(지연 실행)와, 탭을 모두 닫아 이 영역이 다시 보일 때도 맞춘다
         setTimeout(fitAppHome, 300);
-        document.addEventListener('click', function() { setTimeout(fitAppHome, 100); });
+        let appHomeHidden = false;
+        document.addEventListener('click', function() {
+            setTimeout(function() {
+                fitAppHome();
+                // 탭에서 회사 등을 등록하고 돌아왔으면 시작 안내와 현황을 다시 읽는다
+                const home = document.querySelector('.tab-empty.app-home');
+                const hidden = !home || home.offsetParent === null;
+                if (appHomeHidden && !hidden) loadAppUsage();
+                appHomeHidden = hidden;
+            }, 100);
+        });
     </script>
     <script src="/plugins/chart.js/Chart.min.js"></script>
     <script>

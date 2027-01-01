@@ -10,4 +10,6 @@ public interface UserGroupPermissionRepository extends JpaRepository<UserGroupPe
     List<UserGroupPermission> findByPermissionId(Long permissionId);
 
     boolean existsByUserGroupIdAndPermissionId(Long userGroupId, Long permissionId);
+
+    long countByUserGroupApplicationId(String applicationId);
 }

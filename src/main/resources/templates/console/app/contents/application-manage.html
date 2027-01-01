@@ -289,6 +289,8 @@
     const APPLICATION_MANAGE_API = window.APPLICATION_MANAGE_API || `/${APPLICATION_ID}/console/api/application-manage`;
     const APPLICATION_MANAGE_OPEN_TARGET = window.APPLICATION_MANAGE_OPEN_TARGET || '_blank';
 
+    const DEFAULT_COMPANY_CODE = 'DEFAULT';
+
     let OWNED = {applications: [], maxOwnedCount: 0, creatable: false};
 
     $( document ).ready(function() {
@@ -439,9 +441,23 @@
         $("#newApplicationId").val('');
         $("#newApplicationName").val('');
         $("#newApplicationDescription").val('');
+        $("#newCompanyName").val('').data('edited', false);
+        $("#newCompanyCode").val(DEFAULT_COMPANY_CODE);
         renderNewIdHint();
 
         $("#applicationCreateModal").modal('show');
+    }
+
+    // 회사명은 직접 고치기 전까지 애플리케이션명을 따라간다 (지우면 다시 따라간다)
+    function syncCompanyName() {
+        const $companyName = $("#newCompanyName");
+        if($companyName.data('edited')) return;
+        $companyName.val($("#newApplicationName").val().slice(0, $companyName.attr('maxlength')));
+    }
+
+    function onCompanyNameInput() {
+        const $companyName = $("#newCompanyName");
+        $companyName.data('edited', $companyName.val() !== '');
     }
 
     // 입력 형식 오류 메시지 (통과하면 null)
@@ -483,10 +499,19 @@
             return;
         }
 
+        const companyName = ($("#newCompanyName").val() || '').trim();
+        const companyCode = ($("#newCompanyCode").val() || '').trim();
+        if(companyName === '' || companyCode === '') {
+            App.toast.warning("회사명과 회사코드를 입력해주세요.");
+            return;
+        }
+
         httpClient.post(APPLICATION_MANAGE_API, {}, {
                 applicationId: applicationId,
                 name: name,
-                description: $("#newApplicationDescription").val()
+                description: $("#newApplicationDescription").val(),
+                companyName: companyName,
+                companyCode: companyCode
             },
             function(response){
                 App.toast.success("애플리케이션이 생성되었습니다.");
@@ -528,7 +553,18 @@
                     </div>
                     <div class="form-group">
                         <label for="newApplicationName">애플리케이션명</label>
-                        <input type="text" class="form-control" id="newApplicationName" autocomplete="off" maxlength="300">
+                        <input type="text" class="form-control" id="newApplicationName" autocomplete="off" maxlength="300" oninput="syncCompanyName()">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-7">
+                            <label for="newCompanyName">첫 회사명</label>
+                            <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">사용자그룹과 권한은 회사별로 관리합니다. 회사를 나눌 필요가 없으면 그대로 두세요.<br>회사는 콘솔의 Security &gt; Company에서 더 등록할 수 있습니다.</span></span>
+                            <input type="text" class="form-control" id="newCompanyName" autocomplete="off" maxlength="200" oninput="onCompanyNameInput()">
+                        </div>
+                        <div class="form-group col-5">
+                            <label for="newCompanyCode">회사코드</label>
+                            <input type="text" class="form-control" id="newCompanyCode" autocomplete="off" maxlength="100">
+                        </div>
                     </div>
                     <div class="form-group mb-0">
                         <label for="newApplicationDescription">설명</label>
