@@ -53,7 +53,7 @@
 <!-- 무음 반복 영상 (원본 static/brand/video/{name}.mp4, {name}-poster.jpg, 1440x960). 재생/정지는 brand.js 가 맡는다.
      eager=true 면 포스터를 바로 받고(첫 화면), false 면 가까이 스크롤됐을 때 받는다.
      1년 캐시(BrandStaticConfig)라 영상이나 포스터를 바꾸면 v 값을 올려야 한다 -->
-<div th:fragment="video(name, label, eager)" class="brand-video" th:with="v='?v=1', base='/brand/video/' + ${name}">
+<div th:fragment="video(name, label, eager)" class="brand-video" th:with="v='?v=2', base='/brand/video/' + ${name}">
     <video data-brand-video width="1440" height="960" muted loop playsinline preload="none"
            th:attr="data-src=${base + '.mp4' + v}, poster=${eager ? base + '-poster.jpg' + v : null}, data-poster=${eager ? null : base + '-poster.jpg' + v}, aria-label=${label}"></video>
     <button class="btn btn-ghost btn-sm" type="button" data-video-toggle hidden></button>
