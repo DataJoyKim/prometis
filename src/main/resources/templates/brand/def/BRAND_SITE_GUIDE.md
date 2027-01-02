@@ -23,14 +23,13 @@ Prometis가 해결하는 문제와 사용자가 얻는 가치를 전달한다.
 권장 섹션:
 
 1. Hero — 핵심 슬로건과 제품 카테고리
-2. Problem → Solution — 반복되는 개발 문제와 Prometis의 해결을 한 줄씩 짝지은 한 섹션 (7.3의 표)
-3. Key Features — 8개 주요 기능 소개
-4. How It Works — UI, 데이터, 워크플로우, API가 연결되는 방식
-5. Use Cases — 업무 애플리케이션 활용 예시
-6. Brand Philosophy — People Focus on Valuable Work
-7. CTA — 플랫폼 살펴보기 또는 실제 제공 중인 다음 단계
-
-> 7.1과 7.2는 메시지의 배경이 되는 상세 내용이다. Home에는 그대로 싣지 않고 7.3의 짧은 문구만 쓴다.
+2. Problem — 업무 애플리케이션 개발과 운영 과정에서 발생하는 문제
+3. Solution — Prometis가 제공하는 통합 개발 플랫폼과 해결 방법
+4. Key Features — 8개 주요 기능 소개
+5. How It Works — UI, 데이터, 워크플로우, API가 연결되는 방식
+6. Use Cases — 업무 애플리케이션 활용 예시
+7. Brand Philosophy — People Focus on Valuable Work
+8. CTA — 플랫폼 살펴보기 또는 실제 제공 중인 다음 단계
 
 ### 7.1 Problem — 업무 애플리케이션 개발의 복잡성
 
@@ -170,19 +169,6 @@ Prometis는 업무 애플리케이션 개발에 필요한 다양한 기능과 �
 
 브랜드사이트에서는 각 Problem과 Solution이 명확하게 연결되도록 구성한다.
 
-Home에서는 글이 많으면 읽히지 않으므로 네 쌍만 한 줄씩 보여 준다.
-
-| 지금은 | Prometis에서는 | 연결 기능 |
-|---|---|---|
-| 비슷한 화면을 매번 새로 개발 | 끌어다 놓아 화면 구성 | UI Builder |
-| 시스템 연계를 일일이 코딩 | 노드를 이어 시스템 연결 | Workflow Builder, REST API, DataSource |
-| 정기 작업마다 배치 프로그램 개발 | 일정만 정하면 자동 실행 | Scheduler |
-| 공통 기능을 애플리케이션마다 구현 | 로그인 · 권한 · 로그 기본 제공 | Authentication & Authorization, Logging & Monitoring |
-
-시스템 구조(02)와 변화 대응(06)은 섹션 소개 한 문장으로 전한다: "애플리케이션이 늘어도 구조는 하나, 업무가 바뀌면 구성을 고쳐 대응합니다."
-
-여섯 쌍의 전체 대응은 다음과 같다.
-
 | Problem | Solution | 핵심 가치 |
 |---|---|---|
 | 반복되는 개발 작업 | 개발 작업의 표준화와 자동화 | 개발 시간 단축 |
@@ -200,9 +186,8 @@ Problem과 Solution은 단순히 기능을 나열하는 방식이 아니라, 사
 
 - Problem에서는 사용자가 실제로 겪는 개발 및 운영상의 어려움을 설명한다.
 - Solution에서는 해당 문제를 Prometis가 어떤 방식으로 해결하는지 설명한다.
-- Problem과 Solution은 같은 줄에 나란히 놓아 바로 이어 읽히게 한다.
-- 각 항목은 문제 한 줄, 해결 한 줄, 관련 기능 태그로만 표현한다. 자세한 설명은 Features에서 한다.
-- 해결을 문제보다 크고 진하게 보여 준다.
+- Problem과 Solution은 동일한 번호로 연결하여 이해하기 쉽게 구성한다.
+- 각 항목은 제목, 핵심 설명, 구체적인 내용 순서로 표현한다.
 - Solution에는 관련된 Prometis 기능을 자연스럽게 연결한다.
 - 기능 이름만 나열하지 않고 사용자가 얻는 가치를 중심으로 설명한다.
 - 6개 항목을 모두 동일한 비중으로 표현할 필요는 없다. 핵심 메시지와 시각적 위계를 고려해 중요도를 구분한다.
