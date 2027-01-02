@@ -29,7 +29,7 @@ Prometis가 해결하는 문제와 사용자가 얻는 가치를 전달한다.
 5. How It Works — UI, 데이터, 워크플로우, API가 연결되는 방식
 6. Use Cases — 업무 애플리케이션 활용 예시
 7. Brand Philosophy — People Focus on Valuable Work
-8. CTA — 플랫폼 살펴보기 또는 실제 제공 중인 다음 단계
+8. CTA — 시작하기 (Hero의 첫 버튼도 같다)
 
 ### 7.1 Problem — 업무 애플리케이션 개발의 복잡성
 
