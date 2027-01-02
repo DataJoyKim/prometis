@@ -39,7 +39,7 @@
         </div>
     </section>
 
-    <!-- 할 수 있는 일 6가지: 한 줄에 하나씩, 영상이 주인공이라 글은 제목과 한두 문장만 쓴다 (def/BRAND_SITE_GUIDE.md 7.6).
+    <!-- 할 수 있는 일 7가지: 한 줄에 하나씩, 영상이 주인공이라 글은 제목과 한두 문장만 쓴다 (def/BRAND_SITE_GUIDE.md 7.6).
          전용 영상이 나오기 전까지 기능 영상(prometis-feature-*)을 함께 쓴다. 전용 영상은 static/brand/video 에 {이름}.mp4, {이름}-poster.jpg 로
          넣고 video('{이름}', '대체 텍스트', false) 로 바꾼다. videoSoon 은 영상이 아직 없는 자리 -->
     <section class="section" id="what-you-can-do">
@@ -72,15 +72,24 @@
                     <div th:replace="~{brand/layout :: videoSoon}"></div>
                     <div class="show-text">
                         <span class="num">03</span>
-                        <h3>대시보드로 업무를 한눈에 봅니다</h3>
+                        <h3>대시보드를 빠르게 만들어, 현황을 한눈에 보고 전략적으로 결정합니다</h3>
                         <p>차트와 지표를 배치하고 조회 결과를 연결해 업무 현황판을 만듭니다.</p>
                         <a class="text-link" href="/brand/features#ui-builder">UI Builder <span aria-hidden="true">→</span></a>
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-scheduler', '실행 주기를 정하고 워크플로우를 등록해 다음 실행 시각을 확인하는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-feature-workflow', '노드를 이어 조건분기가 있는 업무 흐름을 만드는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">04</span>
+                        <h3>복잡한 업무 로직은 워크플로우로 구축합니다</h3>
+                        <p>조회, 저장, 조건 분기, 반복, 알림을 노드로 이어 업무 흐름을 만듭니다. 만든 흐름은 화면과 API, 예약 실행에서 함께 씁니다.</p>
+                        <a class="text-link" href="/brand/features#workflow">Workflow Builder <span aria-hidden="true">→</span></a>
+                    </div>
+                </article>
+                <article class="show-item reveal">
+                    <div th:replace="~{brand/layout :: video('prometis-feature-scheduler', '실행 주기를 정하고 워크플로우를 등록해 다음 실행 시각을 확인하는 과정', false)}"></div>
+                    <div class="show-text">
+                        <span class="num">05</span>
                         <h3>반복 업무는 스케줄러가 대신합니다</h3>
                         <p>집계, 동기화, 알림 발송을 정해진 시각에 자동으로 실행합니다.</p>
                         <a class="text-link" href="/brand/features#scheduler">Scheduler <span aria-hidden="true">→</span></a>
@@ -89,7 +98,7 @@
                 <article class="show-item reveal">
                     <div th:replace="~{brand/layout :: video('prometis-feature-rest-api', '워크플로우를 REST API로 등록하고 요청 형식을 정의하는 과정', false)}"></div>
                     <div class="show-text">
-                        <span class="num">05</span>
+                        <span class="num">06</span>
                         <h3>REST API를 빠르게 만들어 쉽게 연동합니다</h3>
                         <p>만들어 둔 워크플로우에 주소와 요청 형식만 정하면 외부 시스템이 호출할 수 있습니다.</p>
                         <a class="text-link" href="/brand/features#rest-api">REST API <span aria-hidden="true">→</span></a>
@@ -98,7 +107,7 @@
                 <article class="show-item reveal">
                     <div th:replace="~{brand/layout :: video('prometis-feature-auth', '워크플로우에 로그인, 권한, 도메인 제한을 설정하는 과정', false)}"></div>
                     <div class="show-text">
-                        <span class="num">06</span>
+                        <span class="num">07</span>
                         <h3>복잡한 권한도 체계적으로 관리합니다</h3>
                         <p>사용자 그룹에 권한을 주고, 화면과 워크플로우마다 접근할 수 있는 사람을 정합니다.</p>
                         <a class="text-link" href="/brand/features#auth">Authentication &amp; Authorization <span aria-hidden="true">→</span></a>
