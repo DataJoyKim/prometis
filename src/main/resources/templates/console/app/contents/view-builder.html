@@ -651,9 +651,6 @@
                     <span class="vb-updated-at" id="objectUpdatedAt"></span>
                 </div>
                 <div class="vb-topbar-actions">
-                    <button type="button" class="vb-btn vb-object-only d-none" onclick="openPage()" title="저장된 화면을 새 탭으로 엽니다">
-                        <i class="fas fa-external-link-alt"></i><span>View</span>
-                    </button>
                     <button type="button" class="vb-btn vb-builder-only d-none" id="previewBtn" onclick="preview()" title="저장하지 않은 지금 내용을 미리 봅니다">
                         <i class="fas fa-eye"></i><span>Preview</span>
                     </button>
@@ -1786,24 +1783,6 @@
         a.click();
         a.remove();
         setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    }
-
-    // 실제 화면(/{applicationId}/pages/{objectCode})은 저장된 소스로 그려진다
-    async function openPage() {
-        if(!CURRENT_OBJECT) {
-            return;
-        }
-        // 파일 유형은 저장된 소스가 없으면 404 이므로 먼저 저장하게 한다. 화면빌더는 저장된 레이아웃으로 열린다
-        if(CURRENT_OBJECT.type === 'FILE') {
-            if(!SOURCE_SAVED) {
-                App.toast.warning('아직 저장된 소스가 없습니다. 먼저 저장해주세요.');
-                return;
-            }
-            if(SOURCE_DIRTY && !(await App.confirm('저장하지 않은 변경사항은 화면에 반영되지 않습니다. 저장된 화면을 열까요?'))) {
-                return;
-            }
-        }
-        window.open(`/${encodeURIComponent(APPLICATION_ID)}/pages/${encodeURIComponent(CURRENT_OBJECT.objectCode)}`, '_blank');
     }
 
     // 새 파일 유형 오브젝트의 기본 틀
