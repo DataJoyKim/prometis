@@ -23,13 +23,24 @@ Prometis가 해결하는 문제와 사용자가 얻는 가치를 전달한다.
 권장 섹션:
 
 1. Hero — 핵심 슬로건과 제품 카테고리
-2. Problem — 업무 애플리케이션 개발과 운영 과정에서 발생하는 문제
-3. Solution — Prometis가 제공하는 통합 개발 플랫폼과 해결 방법
-4. Key Features — 8개 주요 기능 소개
-5. How It Works — UI, 데이터, 워크플로우, API가 연결되는 방식
-6. Use Cases — 업무 애플리케이션 활용 예시
-7. Brand Philosophy — People Focus on Valuable Work
-8. CTA — 시작하기 (Hero의 첫 버튼도 같다)
+2. What You Can Do — 할 수 있는 일 7가지를 영상으로 소개 (7.6)
+3. Key Features — 8개 주요 기능 소개
+4. How It Works — UI, 데이터, 워크플로우, API가 연결되는 방식
+5. Use Cases — 업무 애플리케이션 활용 예시
+6. Brand Philosophy — People Focus on Valuable Work
+7. CTA — 시작하기 (Hero의 첫 버튼도 같다)
+
+### Solution
+
+Problem과 Solution은 Home이 아니라 Solution 페이지(`/brand/solution`)에 둔다.
+
+1. Problem — 업무 애플리케이션 개발과 운영 과정에서 발생하는 문제 (7.1)
+2. Solution — Prometis가 제공하는 통합 개발 플랫폼과 해결 방법 (7.2)
+3. Before & After — 직접 개발할 때와 달라지는 점
+4. Best Fit — 잘 맞는 경우
+5. CTA
+
+상단과 하단 메뉴는 Solution, Features, Use Cases, Docs, About이다. Platform 페이지는 메뉴에 두지 않고 Solution과 Home의 How It Works에서 링크한다.
 
 ### 7.1 Problem — 업무 애플리케이션 개발의 복잡성
 
@@ -188,7 +199,7 @@ Problem과 Solution은 단순히 기능을 나열하는 방식이 아니라, 사
 - Solution에서는 해당 문제를 Prometis가 어떤 방식으로 해결하는지 설명한다.
 - Problem과 Solution은 동일한 번호로 연결하여 이해하기 쉽게 구성한다.
 - Problem과 Solution은 섹션을 나누고, 두 섹션 모두 같은 6칸 배치로 두어 같은 번호가 같은 자리에 오게 한다.
-- Home에서는 글이 많으면 읽히지 않으므로 항목마다 제목과 한 문장만 쓴다. Solution에는 핵심 가치(7.3)와 관련 기능 태그를 더하고, 7.1과 7.2의 상세 목록은 싣지 않는다.
+- 글이 많으면 읽히지 않으므로 항목마다 제목과 한 문장만 쓴다. Solution에는 핵심 가치(7.3)와 관련 기능 태그를 더하고, 7.1과 7.2의 상세 목록은 싣지 않는다.
 - Solution에는 관련된 Prometis 기능을 자연스럽게 연결한다.
 - 기능 이름만 나열하지 않고 사용자가 얻는 가치를 중심으로 설명한다.
 - 6개 항목을 모두 동일한 비중으로 표현할 필요는 없다. 핵심 메시지와 시각적 위계를 고려해 중요도를 구분한다.
@@ -205,6 +216,18 @@ Prometis는 단순히 관리자 화면을 빠르게 만드는 도구가 아니�
 이를 통해 개발자는 반복적인 작업에 소비하는 시간을 줄이고 핵심 업무와 문제 해결에 집중할 수 있다.
 
 **Prometis는 개발자가 더 가치 있는 일에 집중할 수 있도록 개발 생산성을 높이는 Low-code Application Platform이다.**
+
+### 7.6 Home "What You Can Do"
+
+영상이 먼저 보이도록 글은 제목과 한두 문장만 쓴다. 제목은 고객이 할 수 있는 일을 문장으로 말한다.
+
+- CRUD 화면, 5분이면 만듭니다
+- AI와 대화하듯 페이지를 만듭니다
+- 대시보드로 업무를 한눈에 봅니다
+- 반복 업무는 스케줄러가 대신합니다
+- REST API를 빠르게 만들어 쉽게 연동합니다
+- 필요한 기능은 플러그인으로 더합니다
+- 복잡한 권한도 체계적으로 관리합니다
 
 ---
 

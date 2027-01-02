@@ -27,6 +27,7 @@ class BrandViewControllerTest {
     private static final String[][] PAGES = {
             {"/brand", "index"},
             {"/brand/", "index"},
+            {"/brand/solution", "solution"},
             {"/brand/platform", "platform"},
             {"/brand/features", "features"},
             {"/brand/use-cases", "use-cases"},
@@ -100,13 +101,15 @@ class BrandViewControllerTest {
         assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/features\"[^>]*class=\"is-active\"").matcher(html).find());
         assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/features\"[^>]*aria-current=\"page\"").matcher(html).find());
         // 다른 메뉴에는 aria-current 가 붙지 않는다
-        assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/platform\">").matcher(html).find());
+        assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/solution\">").matcher(html).find());
     }
 
     @Test
     void 히어로와_기능_섹션마다_맞는_영상이_나오고_파일이_있다() throws Exception {
+        // 메인은 히어로 다음에 할 수 있는 일 영상이 온다
         List<String> home = videoNames("/brand");
-        assertEquals(List.of("prometis-hero"), home);
+        assertEquals("prometis-hero", home.get(0));
+        assertTrue(home.size() > 1);
 
         // 섹션 id 와 영상 이름이 같은 순서로 짝을 이룬다
         String html = mockMvc().perform(get("/brand/features")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);

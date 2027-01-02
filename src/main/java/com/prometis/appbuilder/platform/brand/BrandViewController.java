@@ -28,6 +28,12 @@ public class BrandViewController {
         return "brand/index";
     }
 
+    @GetMapping("/brand/solution")
+    public String solution() {
+        return "brand/solution";
+    }
+
+    /** 메뉴에는 없고 Solution 페이지에서 이어 보는 구조 설명 */
     @GetMapping("/brand/platform")
     public String platform() {
         return "brand/platform";

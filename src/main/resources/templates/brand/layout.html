@@ -34,7 +34,7 @@
             <span>Prometis</span>
         </a>
         <nav class="site-nav" aria-label="주 메뉴">
-            <a href="/brand/platform" th:classappend="${active == 'platform'} ? 'is-active'" th:attr="aria-current=${active == 'platform'} ? 'page' : null">Platform</a>
+            <a href="/brand/solution" th:classappend="${active == 'solution'} ? 'is-active'" th:attr="aria-current=${active == 'solution'} ? 'page' : null">Solution</a>
             <a href="/brand/features" th:classappend="${active == 'features'} ? 'is-active'" th:attr="aria-current=${active == 'features'} ? 'page' : null">Features</a>
             <a href="/brand/use-cases" th:classappend="${active == 'use-cases'} ? 'is-active'" th:attr="aria-current=${active == 'use-cases'} ? 'page' : null">Use Cases</a>
             <a href="/brand/docs" th:classappend="${active == 'docs'} ? 'is-active'" th:attr="aria-current=${active == 'docs'} ? 'page' : null">Docs</a>
@@ -57,6 +57,12 @@
     <video data-brand-video width="1440" height="960" muted loop playsinline preload="none"
            th:attr="data-src=${base + '.mp4' + v}, poster=${eager ? base + '-poster.jpg' + v : null}, data-poster=${eager ? null : base + '-poster.jpg' + v}, aria-label=${label}"></video>
     <button class="btn btn-ghost btn-sm" type="button" data-video-toggle hidden></button>
+</div>
+
+<!-- 영상이 아직 없는 자리. 비율이 video 와 같아 나중에 바꿔도 배치가 그대로다 -->
+<div th:fragment="videoSoon" class="brand-video video-soon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/></svg>
+    <span>영상 준비 중</span>
 </div>
 
 <section th:fragment="cta" class="section-dark cta-band">
@@ -86,7 +92,7 @@
             <div>
                 <h4>Product</h4>
                 <ul>
-                    <li><a href="/brand/platform">Platform</a></li>
+                    <li><a href="/brand/solution">Solution</a></li>
                     <li><a href="/brand/features">Features</a></li>
                     <li><a href="/brand/use-cases">Use Cases</a></li>
                     <li><a href="/brand/docs">Docs</a></li>

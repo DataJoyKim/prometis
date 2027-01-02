@@ -181,6 +181,26 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg-2); bord
 .hero-video { margin: 0; }
 .hero-video figcaption { margin-top: 14px; font-size: 13px; color: var(--faint); text-align: center; }
 
+.video-soon { aspect-ratio: 3 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--bg-2); color: var(--muted); font-size: 14px; }
+.video-soon svg { width: 36px; height: 36px; }
+
+/* Home 할 수 있는 일: 첫 항목은 크게, 나머지는 2칸씩 */
+.show-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 40px; }
+.show-item > .brand-video { border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 20px 44px -30px rgba(30, 24, 18, .35); }
+.show-item > .video-soon { box-shadow: none; }
+.show-text { padding-top: 22px; }
+.show-text .num { font-family: var(--mono); font-size: 13px; color: var(--ember); }
+.show-text h3 { margin-top: 6px; font-size: clamp(20px, 2.1vw, 24px); }
+.show-text p { margin: 10px 0 14px; font-size: 16px; color: var(--muted); }
+.show-lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.show-lead .show-text { padding-top: 0; }
+.show-lead h3 { font-size: clamp(24px, 3vw, 34px); }
+@media (max-width: 900px) {
+    .show-lead { display: block; }
+    .show-lead .show-text { padding-top: 22px; }
+}
+@media (max-width: 640px) { .show-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+
 /* ---------- strip ---------- */
 .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }
 .strip ul { display: grid; grid-template-columns: repeat(6, 1fr); }
@@ -348,7 +368,7 @@ a.card:hover { border-color: var(--line-2); transform: translateY(-2px); box-sha
     .step h3 { margin-top: 6px; }
 }
 
-/* Home Problem / Solution: 같은 번호가 같은 자리에 오는 6칸 카드 (def/BRAND_SITE_GUIDE.md 7.3, 7.4) */
+/* Problem / Solution: 같은 번호가 같은 자리에 오는 6칸 카드 (def/BRAND_SITE_GUIDE.md 7.3, 7.4) */
 .pair-grid .card { display: flex; flex-direction: column; }
 .pair-grid h3 { font-size: 20px; line-height: 1.4; }
 .pair-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -366,6 +386,24 @@ a.card:hover { border-color: var(--line-2); transform: translateY(-2px); box-sha
 .solution .tag { background: transparent; border: 1px solid #45413e; color: var(--dark-text); }
 .solution .tag:hover { border-color: var(--dark-muted); color: #fff; }
 .sol-closing { margin-top: 48px; font-size: 18px; font-weight: 600; color: #fff; }
+
+/* Solution: 직접 개발할 때와 Prometis 비교 */
+.change-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.change-table th, .change-table td { text-align: left; vertical-align: top; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.change-table thead th { padding-top: 0; vertical-align: bottom; font-size: 14px; color: var(--muted); }
+.change-table thead th:last-child, .change-table td:last-child { color: var(--ink); font-weight: 600; background: var(--ember-soft); }
+.change-table thead th:last-child { padding-top: 14px; border-radius: 12px 12px 0 0; }
+.change-table tbody th { width: 150px; padding-left: 0; color: var(--ink); white-space: nowrap; }
+.change-table td { color: var(--muted); }
+@media (max-width: 640px) {
+    .change-table thead { display: none; }
+    .change-table, .change-table tbody, .change-table tr, .change-table th, .change-table td { display: block; width: auto; }
+    .change-table tr { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .change-table th, .change-table td { padding: 0; border: 0; }
+    .change-table td { margin-top: 6px; font-size: 15px; }
+    .change-table td:last-child { margin-top: 10px; padding: 10px 14px; border-radius: 10px; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .deploy-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .deploy-flow .arch-box { position: relative; }
