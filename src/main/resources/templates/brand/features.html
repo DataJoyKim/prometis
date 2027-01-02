@@ -41,6 +41,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#datasource">DataSource</a><a class="tag" href="#auth">Authentication &amp; Authorization</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-ui-builder', '컴포넌트를 끌어다 놓아 휴가 신청 화면을 만드는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>비주얼 화면 구성</b><span>Row · Col · Card · Form 레이아웃, 입력 요소, 데이터 그리드(Sheet), 버튼, HTML 컴포넌트</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>차트 · 지표</b><span>Bar / Line, Pie 차트와 Metric 컴포넌트로 조회 워크플로우의 결과를 대시보드로 시각화</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>JSON으로도 편집</b><span>화면 정의를 JSON으로 확인하고 그대로 고칠 수 있습니다</span></div></div>
@@ -59,6 +60,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#ui-builder">UI Builder</a><a class="tag" href="#rest-api">REST API</a><a class="tag" href="#scheduler">Scheduler</a><a class="tag" href="#datasource">DataSource</a><a class="tag" href="#plugin">Plugin</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-workflow', '노드를 이어 조건분기가 있는 업무 흐름을 만드는 과정', false)}"></div>
                 <table class="node-table">
                     <tr class="grp"><th colspan="2">데이터 · 연동</th></tr>
                     <tr><th>엔티티</th><td>정의한 엔티티로 조회 · 등록 · 수정 · 삭제</td></tr>
@@ -88,6 +90,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#auth">Authentication &amp; Authorization</a><a class="tag" href="#logging">Logging &amp; Monitoring</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-rest-api', '워크플로우를 REST API로 등록하고 요청 형식을 정의하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>요청 스키마</b><span>GET · POST · PUT · DELETE, PATH · QUERY · HEADER · BODY 파라미터, 타입 · 필수 · 기본값, 중첩 객체와 배열</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>응답 매핑</b><span>응답 메시지와 필드 스키마를 지정해 JSON으로, 또는 파일 다운로드로 응답</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>API 문서와 테스트 호출</b><span>스키마와 오류 응답으로 문서를 만들고, 콘솔에서 저장된 정의로 실제 호출해 봅니다</span></div></div>
@@ -104,6 +107,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#logging">Logging &amp; Monitoring</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-scheduler', '실행 주기를 정하고 워크플로우를 등록해 다음 실행 시각을 확인하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>cron 주기 실행</b><span>Quartz 기반 예약 실행</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>워크플로우 재사용</b><span>화면과 API에서 쓰는 워크플로우를 그대로 예약 실행</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>실행 기록</b><span>예약 실행도 실행 로그에 실행 경로와 함께 기록</span></div></div>
@@ -120,6 +124,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-datasource', '데이터베이스 종류를 고르고 연결 정보를 입력하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>데이터베이스</b><span>MySQL · MariaDB · MSSQL · Oracle</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>REST 서버</b><span>외부 API 서버를 등록해 호출</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>파일 저장소 · 메일 서버</b><span>로컬 파일 저장소, SMTP 메일 발송</span></div></div>
@@ -136,6 +141,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-plugin', '플러그인 jar를 올리고 워크플로우 노드로 선택하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>플러그인 API와 템플릿</b><span>제공하는 API를 구현하고 템플릿 프로젝트로 jar를 만들어 업로드 (pf4j 기반)</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>워크플로우 노드로 실행</b><span>하나의 플러그인이 여러 경로를 받아 기능별로 처리</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>개발 문서</b><span>구현할 인터페이스와 빌드 · 업로드 방법 안내 <a class="text-link" href="/brand/docs/plugins">문서 보기</a></span></div></div>
@@ -152,6 +158,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#ui-builder">UI Builder</a><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#rest-api">REST API</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-auth', '워크플로우에 로그인, 권한, 도메인 제한을 설정하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>로그인 · 가입 · 초대</b><span>이메일 인증 가입, 관리자 초대, 애플리케이션별 초대 전용 · 승인 · 공개 가입 정책</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>권한 · 사용자 그룹</b><span>권한 코드, 사용자 그룹, 회사별 권한 적용</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>화면 · 워크플로우별 접근 제어</b><span>로그인 필요 여부와 권한을 화면과 워크플로우마다 지정</span></div></div>
@@ -169,6 +176,7 @@
                 <div class="connects"><span>연결</span><a class="tag" href="#workflow">Workflow Builder</a><a class="tag" href="#rest-api">REST API</a><a class="tag" href="#scheduler">Scheduler</a><a class="tag" href="#auth">Authentication &amp; Authorization</a></div>
             </div>
             <div class="points">
+                <div th:replace="~{brand/layout :: video('prometis-feature-logging', '실행 기록을 조회해 실패 원인을 확인하는 과정', false)}"></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>노드 실행 로그</b><span>노드별 요청 파라미터 · 응답 데이터 · 실패 메시지, Workflow Builder에서 바로 확인</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>실행 · 접근 로그</b><span>누가 · 언제 · 어떤 경로(화면 · API · 스케줄러)로 · 결과 · 소요 시간을 검색</span></div></div>
                 <div class="point"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg><div><b>사용 현황과 활동 추이</b><span>사용자 · 가입 · 구성 요소 현황, 7 · 14 · 30일 실행 · 접근 추이</span></div></div>

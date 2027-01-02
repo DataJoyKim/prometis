@@ -1,4 +1,4 @@
-/* Prometis brand site: 헤더(스크롤/모바일 메뉴), 섹션 등장 효과, 기능 페이지 섹션 내비 */
+/* Prometis brand site: 헤더(스크롤/모바일 메뉴), 섹션 등장 효과, 기능 페이지 섹션 내비, 문서, 영상 */
 (function () {
     var root = document.documentElement;
     root.classList.add('js');
@@ -96,5 +96,83 @@
             }
         });
         pre.appendChild(button);
+    });
+})();
+
+/* 영상: 절반 이상 보일 때만 무음으로 반복 재생한다. MP4 는 처음 재생할 때, 포스터는 화면 가까이 왔을 때 받는다 */
+(function () {
+    var videos = Array.prototype.slice.call(document.querySelectorAll('video[data-brand-video]'));
+    if (!videos.length) return;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function toggleOf(video) { return video.parentElement.querySelector('[data-video-toggle]'); }
+
+    function refresh(video) {
+        var label = video.paused ? '재생' : '일시정지';
+        var button = toggleOf(video);
+        button.textContent = label;
+        button.setAttribute('aria-label', video.getAttribute('aria-label') + ' ' + label);
+    }
+
+    function showPoster(video) {
+        if (video.dataset.poster) video.poster = video.dataset.poster;
+    }
+
+    function play(video) {
+        if (!video.getAttribute('src')) video.src = video.dataset.src;
+        // 자동재생이 막히면 포스터와 재생 버튼이 남는다
+        video.play().catch(function () { refresh(video); });
+    }
+
+    videos.forEach(function (video) {
+        video.muted = true;
+        video.addEventListener('play', function () { refresh(video); });
+        video.addEventListener('pause', function () { refresh(video); });
+        // 받지 못한 영상은 paused 가 false 로 남는다. src 를 비워 포스터로 되돌리고 다시 재생할 수 있게 한다
+        video.addEventListener('error', function () {
+            if (!video.getAttribute('src')) return;
+            video.removeAttribute('src');
+            video.load();
+            refresh(video);
+        });
+        var button = toggleOf(video);
+        button.addEventListener('click', function () {
+            if (video.paused) {
+                video.dataset.user = 'play';
+                play(video);
+            } else {
+                video.dataset.user = 'pause';
+                video.pause();
+            }
+        });
+        refresh(video);
+        button.hidden = false;
+    });
+
+    if (!('IntersectionObserver' in window)) {
+        videos.forEach(showPoster);
+        return;
+    }
+
+    var near = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            showPoster(entry.target);
+            near.unobserve(entry.target);
+        });
+    }, { rootMargin: '300px 0px' });
+
+    var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            var video = entry.target;
+            // 사용자가 멈춘 영상은 다시 보여도 그대로 두고, 동작 줄이기에서는 직접 재생한 영상만 잇는다
+            if (entry.intersectionRatio < 0.5) video.pause();
+            else if (video.dataset.user === 'play' || (!reduced.matches && video.dataset.user !== 'pause')) play(video);
+        });
+    }, { threshold: 0.5 });
+
+    videos.forEach(function (video) {
+        near.observe(video);
+        seen.observe(video);
     });
 })();

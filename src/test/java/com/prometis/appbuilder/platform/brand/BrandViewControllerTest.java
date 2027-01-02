@@ -10,7 +10,10 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -98,5 +101,36 @@ class BrandViewControllerTest {
         assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/features\"[^>]*aria-current=\"page\"").matcher(html).find());
         // 다른 메뉴에는 aria-current 가 붙지 않는다
         assertTrue(java.util.regex.Pattern.compile("<a href=\"/brand/platform\">").matcher(html).find());
+    }
+
+    @Test
+    void 히어로와_기능_섹션마다_맞는_영상이_나오고_파일이_있다() throws Exception {
+        List<String> home = videoNames("/brand");
+        assertEquals(List.of("prometis-hero"), home);
+
+        // 섹션 id 와 영상 이름이 같은 순서로 짝을 이룬다
+        String html = mockMvc().perform(get("/brand/features")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        List<String> sections = find(html, "class=\"feature reveal\" id=\"([^\"]+)\"");
+        assertEquals(8, sections.size());
+        assertEquals(sections.stream().map(id -> "prometis-feature-" + id).toList(), videoNames("/brand/features"));
+        assertEquals(8, find(html, "<video[^>]* aria-label=\"([^\"]+)\"").stream().distinct().count());
+
+        // 첫 화면 포스터만 바로 받고 나머지는 지연 로딩한다
+        assertEquals(List.of(), find(html, "<video[^>]* (poster)="));
+    }
+
+    private List<String> videoNames(String url) throws Exception {
+        String html = mockMvc().perform(get(url)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        List<String> names = find(html, "data-src=\"/brand/video/([^\"]+)\\.mp4\\?v=");
+        for (String name : names) {
+            assertNotNull(getClass().getResource("/static/brand/video/" + name + ".mp4"), name);
+            assertNotNull(getClass().getResource("/static/brand/video/" + name + "-poster.jpg"), name);
+            assertTrue(html.contains("poster=\"/brand/video/" + name + "-poster.jpg?v="), name);
+        }
+        return names;
+    }
+
+    private static List<String> find(String html, String regex) {
+        return java.util.regex.Pattern.compile(regex).matcher(html).results().map(r -> r.group(1)).toList();
     }
 }
