@@ -1,7 +1,9 @@
 package com.prometis.appbuilder.mcp.preview;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.prometis.appbuilder.app.view.code.ObjectType;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslFolder;
 import com.prometis.appbuilder.console.app.deploy.dsl.DslImportPlanner;
@@ -27,6 +29,8 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class ViewPreviewService {
+    private static final String PATH = "/mcp/preview/";
+
     private final DslCheckService checkService;
     private final ViewPreviewStore store;
     private final McpProperties properties;
@@ -34,6 +38,10 @@ public class ViewPreviewService {
 
     public record Created(String url, LocalDateTime expiresAt, ObjectType type, List<String> workflowCodes, List<String> warnings,
                           List<DslIssue> errors) {
+        /** 같은 서버 안에서 여는 주소. 콘솔은 public-base-url 과 다른 주소로 열려 있을 수 있다 */
+        public String path() {
+            return url == null ? null : url.substring(url.indexOf(PATH));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -54,7 +62,47 @@ public class ViewPreviewService {
             return new Created(null, null, null, List.of(), List.of(), errors);
         }
 
-        Map<String, String> dsl = overlay.resultContents();
+        return create(applicationId, objectCode, overlay.resultContents(), workflowResponses, List.of());
+    }
+
+    /**
+     * 화면빌더가 편집 중인(저장하지 않은) 컴포넌트 배치의 미리보기. 액션, 코드, 공통코드는 저장된 것을 쓴다.
+     * 만드는 중인 화면도 볼 수 있어야 하므로 화면 정의에 문제가 있어도 막지 않고 errors 로 알려만 준다.
+     *
+     * @param content 컴포넌트 배열 (ViewObjectContent 에 저장하는 DSL)
+     */
+    @Transactional(readOnly = true)
+    public Created createFromContent(String applicationId, String objectCode, JsonNode content) {
+        if(content == null || !content.isArray()) {
+            throw new McpToolException("화면 내용은 컴포넌트의 배열이어야 합니다.");
+        }
+        DslCheckService.Overlay saved = checkService.overlay(applicationId, objectMapper.createObjectNode(), false);
+        Map<String, String> dsl = new TreeMap<>(saved.resultContents());
+        String path = DslFolder.VIEW_OBJECT.path() + "/" + objectCode + "/metadata.json";
+        if(!dsl.containsKey(path)) {
+            throw new McpToolException("화면 '" + objectCode + "' 가 없습니다.");
+        }
+        ObjectNode metadata;
+        try {
+            metadata = (ObjectNode) DslJson.read(dsl.get(path));
+        }
+        catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+        if("FILE".equals(metadata.path("type").asText())) {
+            throw new McpToolException("화면빌더 화면만 미리볼 수 있습니다.");
+        }
+        metadata.set("content", content);
+        dsl.put(path, DslJson.write(metadata));
+
+        List<DslIssue> errors = checkService.check(applicationId, new DslCheckService.Overlay(saved.localFiles(), dsl)).issues().stream()
+                .filter(DslIssue::isError)
+                .filter(issue -> issue.path() != null && issue.path().endsWith(path))
+                .toList();
+        return create(applicationId, objectCode, dsl, Map.of(), errors);
+    }
+
+    private Created create(String applicationId, String objectCode, Map<String, String> dsl, Map<String, Object> workflowResponses, List<DslIssue> errors) {
         DslImporter.DslDocument document = DslImportPlanner.document(applicationId, DslFolder.VIEW_OBJECT, objectCode, dsl);
         if(document == null) {
             throw new McpToolException("화면 '" + objectCode + "' 가 초안과 이 애플리케이션 정의에 없습니다.");
@@ -121,7 +169,7 @@ public class ViewPreviewService {
         }
 
         ViewPreviewStore.Created created = store.put(new ViewPreview.Draft(applicationId, objectCode, type, definition, source, workflowResponses));
-        return new Created(baseUrl() + "/mcp/preview/" + created.token(), created.expiresAt(), type, new ArrayList<>(workflowCodes), warnings, List.of());
+        return new Created(baseUrl() + PATH + created.token(), created.expiresAt(), type, new ArrayList<>(workflowCodes), warnings, errors);
     }
 
     // 런타임 화면의 codeMap: {target: [{code, name}]}. 공통코드는 DSL 에서 읽고, SQL 코드는 실행하지 않는다

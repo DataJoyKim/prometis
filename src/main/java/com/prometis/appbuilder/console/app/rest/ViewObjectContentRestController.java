@@ -1,7 +1,11 @@
 package com.prometis.appbuilder.console.app.rest;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.prometis.appbuilder.app.view.ViewObjectContentRepository;
 import com.prometis.appbuilder.app.view.domain.ViewObjectContent;
+import com.prometis.appbuilder.console.app.deploy.dsl.DslIssue;
+import com.prometis.appbuilder.mcp.preview.ViewPreviewService;
+import com.prometis.appbuilder.mcp.tool.McpToolException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +21,11 @@ import java.util.Optional;
 public class ViewObjectContentRestController {
     @Autowired
     private ViewObjectContentRepository repository;
+    @Autowired
+    private ViewPreviewService previewService;
+
+    public record PreviewRequest(String objectCode, JsonNode content) {
+    }
 
     @GetMapping("")
     public ResponseEntity<?> getList(@PathVariable("applicationId") String applicationId, @RequestParam("objectCode") String objectCode) {
@@ -63,6 +72,21 @@ public class ViewObjectContentRestController {
         }
 
         return new ResponseEntity<>(repository.save(data), HttpStatus.OK);
+    }
+
+    // 편집 중인(저장하지 않은) 배치를 실제 화면처럼 그려 볼 주소를 만든다. 저장하지 않고 워크플로우도 실행하지 않는다
+    @PostMapping("/preview")
+    public Map<String, Object> preview(@PathVariable("applicationId") String applicationId, @RequestBody PreviewRequest body) {
+        ViewPreviewService.Created created = previewService.createFromContent(applicationId, body.objectCode(), body.content());
+        return Map.of(
+                "url", created.path(),
+                "errors", created.errors().stream().map(DslIssue::message).toList()
+        );
+    }
+
+    @ExceptionHandler(McpToolException.class)
+    public ResponseEntity<?> handle(McpToolException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
     }
 
     @PostMapping("")

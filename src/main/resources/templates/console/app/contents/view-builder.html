@@ -654,6 +654,9 @@
                     <button type="button" class="vb-btn vb-object-only d-none" onclick="openPage()" title="저장된 화면을 새 탭으로 엽니다">
                         <i class="fas fa-external-link-alt"></i><span>View</span>
                     </button>
+                    <button type="button" class="vb-btn vb-builder-only d-none" id="previewBtn" onclick="preview()" title="저장하지 않은 지금 내용을 미리 봅니다">
+                        <i class="fas fa-eye"></i><span>Preview</span>
+                    </button>
                     <!-- 메뉴: 이 화면이 연결된 메뉴를 보여주고, 메뉴 관리 팝업을 연다 -->
                     <div class="dropdown vb-menu-dropdown" id="menuDropdown">
                         <button type="button" class="vb-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="메뉴 연결">
@@ -666,14 +669,6 @@
                             <button type="button" class="dropdown-item" onclick="openPopupMenu()"><i class="fas fa-cog mr-2"></i>메뉴 관리</button>
                         </div>
                     </div>
-                    <!--
-                    <button type="button" class="vb-btn d-none" id="previewBtn" onclick="preview()" title="미리보기">
-                        <i class="fas fa-eye"></i><span>Preview</span>
-                    </button>
-                    <button type="button" class="vb-btn d-none" id="cancelPreviewBtn" onclick="cancelPreview()" title="미리보기 종료">
-                        <i class="fas fa-undo"></i><span>Cancel</span>
-                    </button>
-                    -->
                     <button type="button" class="vb-btn vb-source-only d-none" onclick="$('#sourceUploadInput').click()" title=".html 파일을 올려 소스를 바꿉니다">
                         <i class="fas fa-upload"></i><span>업로드</span>
                     </button>
@@ -856,8 +851,6 @@
     const TYPE_LABELS = {VIEW_BUILDER: '화면빌더', FILE: '소스코드'};
 
     $( document ).ready(function() {
-        togglePreviewBtn(true);
-
         BUILDER_READY.fail(function() {
             App.toast.error('화면빌더를 불러오지 못했습니다. 페이지를 새로고침해주세요.');
         });
@@ -1069,17 +1062,6 @@
         }
         else {
             $badge.addClass('d-none').text('');
-        }
-    }
-
-    function togglePreviewBtn(preview) {
-        if(preview) {
-            $("#previewBtn").removeClass('d-none');
-            $("#cancelPreviewBtn").addClass('d-none');
-        }
-        else {
-            $("#previewBtn").addClass('d-none');
-            $("#cancelPreviewBtn").removeClass('d-none');
         }
     }
 
@@ -1647,20 +1629,46 @@
         VB.builder.loadEditor(data);
     }
 
+    // 지금 편집 중인 배치(JSON 탭이면 편집기 내용)를 저장하지 않고 레이어 팝업에 실제 화면처럼 보여준다.
+    // 액션과 코드는 저장된 것을 쓰고, 워크플로우는 실행되지 않는다
     function preview() {
         const objectCode = $("#objectCode").val();
-        if(!objectCode) {
-            App.toast.warning('오브젝트 코드를 입력해주세요');
+        if(EDITOR_MODE !== 'VIEW_BUILDER') {
+            return;
+        }
+        if(!CONTENT_READY) {
+            App.toast.warning('오브젝트 내용을 불러온 뒤에 사용할 수 있습니다.');
             return;
         }
 
-        togglePreviewBtn(false);
-        VB.builder.preview(objectCode);
-    }
+        const content = BUILDER_TAB === 'JSON' ? parseJsonEditor() : VB.builder.getViewData();
+        if(content === null) {
+            App.toast.error('JSON 에 오류가 있어 미리볼 수 없습니다.\n' + $("#jsonStatus").attr('title'));
+            return;
+        }
 
-    function cancelPreview() {
-        togglePreviewBtn(true);
-        VB.builder.cancelPreview();
+        const done = App.toast.busyButton('#previewBtn');
+        $.ajax({
+            url: `/${APPLICATION_ID}/console/api/object-content/preview`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({objectCode: objectCode, content: content})
+        }).done(function(result) {
+            // 기다리는 사이 다른 오브젝트로 바꿨으면 열지 않는다
+            if($("#objectCode").val() !== objectCode) {
+                return;
+            }
+            App.modalPopup.open(result.url, {
+                title: `미리보기 - ${$("#objectName").val() || objectCode}`,
+                size: 'modal-fullscreen',
+                height: '88vh'
+            });
+            if(result.errors.length) {
+                App.toast.warning(`제대로 그려지지 않을 수 있는 문제가 ${result.errors.length}건 있습니다`, result.errors.join('\n'));
+            }
+        }).fail(function(xhr) {
+            App.toast.fromError(xhr, '미리보기를 만들지 못했습니다');
+        }).always(done);
     }
 
     function reload() {
