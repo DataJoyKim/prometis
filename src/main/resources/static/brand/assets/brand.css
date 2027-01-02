@@ -184,22 +184,22 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg-2); bord
 .video-soon { aspect-ratio: 3 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--bg-2); color: var(--muted); font-size: 14px; }
 .video-soon svg { width: 36px; height: 36px; }
 
-/* Home 할 수 있는 일: 첫 항목은 크게, 나머지는 2칸씩 */
-.show-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 40px; }
+/* Home 할 수 있는 일: 한 줄에 하나씩 크게, 짝수 줄은 영상을 오른쪽에 둔다 */
+.show-list { display: grid; gap: 104px; }
+.show-item { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 56px; align-items: center; }
 .show-item > .brand-video { border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 20px 44px -30px rgba(30, 24, 18, .35); }
 .show-item > .video-soon { box-shadow: none; }
-.show-text { padding-top: 22px; }
 .show-text .num { font-family: var(--mono); font-size: 13px; color: var(--ember); }
-.show-text h3 { margin-top: 6px; font-size: clamp(20px, 2.1vw, 24px); }
-.show-text p { margin: 10px 0 14px; font-size: 16px; color: var(--muted); }
-.show-lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-.show-lead .show-text { padding-top: 0; }
-.show-lead h3 { font-size: clamp(24px, 3vw, 34px); }
-@media (max-width: 900px) {
-    .show-lead { display: block; }
-    .show-lead .show-text { padding-top: 22px; }
+.show-text h3 { margin-top: 8px; font-size: clamp(24px, 3vw, 34px); text-wrap: balance; }
+.show-text p { margin: 14px 0 18px; font-size: 17px; color: var(--muted); }
+@media (min-width: 901px) {
+    .show-item:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+    .show-item:nth-child(even) > .brand-video { order: 1; }
 }
-@media (max-width: 640px) { .show-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+@media (max-width: 900px) {
+    .show-list { gap: 64px; }
+    .show-item { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
 
 /* ---------- strip ---------- */
 .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }

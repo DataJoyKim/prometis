@@ -39,7 +39,7 @@
         </div>
     </section>
 
-    <!-- 할 수 있는 일 7가지: 영상이 주인공이라 글은 제목과 한두 문장만 쓴다 (def/BRAND_SITE_GUIDE.md 7.6).
+    <!-- 할 수 있는 일 6가지: 한 줄에 하나씩, 영상이 주인공이라 글은 제목과 한두 문장만 쓴다 (def/BRAND_SITE_GUIDE.md 7.6).
          전용 영상이 나오기 전까지 기능 영상(prometis-feature-*)을 함께 쓴다. 전용 영상은 static/brand/video 에 {이름}.mp4, {이름}-poster.jpg 로
          넣고 video('{이름}', '대체 텍스트', false) 로 바꾼다. videoSoon 은 영상이 아직 없는 자리 -->
     <section class="section" id="what-you-can-do">
@@ -49,8 +49,8 @@
                 <h2>Prometis로<br>이런 일을 할 수 있습니다</h2>
                 <p>화면 만들기부터 자동화와 연동, 권한 관리까지 영상으로 확인해 보세요.</p>
             </div>
-            <div class="show-grid">
-                <article class="show-item show-lead reveal">
+            <div class="show-list">
+                <article class="show-item reveal">
                     <div th:replace="~{brand/layout :: video('prometis-feature-ui-builder', '컴포넌트를 끌어다 놓아 휴가 신청 화면을 만드는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">01</span>
@@ -96,18 +96,9 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-plugin', '플러그인 jar를 올리고 워크플로우 노드로 선택하는 과정', false)}"></div>
-                    <div class="show-text">
-                        <span class="num">06</span>
-                        <h3>필요한 기능은 플러그인으로 더합니다</h3>
-                        <p>기본 기능에 없는 처리는 플러그인으로 만들어 워크플로우에 끼워 넣습니다.</p>
-                        <a class="text-link" href="/brand/features#plugin">Plugin <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
-                <article class="show-item reveal">
                     <div th:replace="~{brand/layout :: video('prometis-feature-auth', '워크플로우에 로그인, 권한, 도메인 제한을 설정하는 과정', false)}"></div>
                     <div class="show-text">
-                        <span class="num">07</span>
+                        <span class="num">06</span>
                         <h3>복잡한 권한도 체계적으로 관리합니다</h3>
                         <p>사용자 그룹에 권한을 주고, 화면과 워크플로우마다 접근할 수 있는 사람을 정합니다.</p>
                         <a class="text-link" href="/brand/features#auth">Authentication &amp; Authorization <span aria-hidden="true">→</span></a>
