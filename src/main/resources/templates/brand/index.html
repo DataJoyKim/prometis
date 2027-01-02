@@ -9,7 +9,7 @@
     <section class="hero">
         <div class="container hero-grid">
             <div>
-                <span class="eyebrow">Low-code Application Platform</span>
+                <span class="eyebrow">Overview</span>
                 <h1>복잡한 업무<br>애플리케이션 개발,<br>Prometis로 더 쉽고 빠르게.</h1>
                 <p class="desc">화면부터 데이터, 워크플로우, API까지. 업무 애플리케이션 개발에 필요한 기능을 하나의 플랫폼으로 연결하세요. 반복적인 개발 부담은 줄이고, 업무에 필요한 애플리케이션을 더 효율적으로 만들 수 있습니다.</p>
                 <div class="hero-actions">
@@ -40,8 +40,7 @@
     </section>
 
     <!-- 할 수 있는 일 7가지: 한 줄에 하나씩, 영상이 주인공이라 글은 제목과 한두 문장만 쓴다 (def/BRAND_SITE_GUIDE.md 7.6).
-         전용 영상이 나오기 전까지 기능 영상(prometis-feature-*)을 함께 쓴다. 전용 영상은 static/brand/video 에 {이름}.mp4, {이름}-poster.jpg 로
-         넣고 video('{이름}', '대체 텍스트', false) 로 바꾼다. videoSoon 은 영상이 아직 없는 자리 -->
+         영상은 static/brand/video 의 prometis-case-{번호}-{이름}.mp4 와 -poster.jpg(영상의 첫 프레임)를 쓴다 -->
     <section class="section" id="what-you-can-do">
         <div class="container">
             <div class="section-head reveal">
@@ -51,7 +50,7 @@
             </div>
             <div class="show-list">
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: videoSoon}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-01-ai-page', 'AI Chat에 원하는 화면을 말해 사원 관리 화면과 워크플로우 초안을 만들고 적용하는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">01</span>
                         <h3>AI와 대화하듯 페이지를 만듭니다</h3>
@@ -60,7 +59,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-ui-builder', '컴포넌트를 끌어다 놓아 휴가 신청 화면을 만드는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-02-crud', '컴포넌트를 끌어다 놓아 사원 관리 화면을 만들고 조회, 등록, 수정, 삭제하는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">02</span>
                         <h3>CRUD 화면, 5분이면 만듭니다</h3>
@@ -69,7 +68,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: videoSoon}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-03-dashboard', '지표와 차트를 배치해 휴가 현황 대시보드를 만드는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">03</span>
                         <h3>대시보드를 빠르게 만들어, 현황을 한눈에 봅니다</h3>
@@ -78,7 +77,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-workflow', '노드를 이어 조건분기가 있는 업무 흐름을 만드는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-04-workflow', '노드를 이어 휴가 신청 워크플로우를 만들고 화면, REST API, 스케줄러에서 함께 쓰는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">04</span>
                         <h3>복잡한 업무 로직은 워크플로우로 구축합니다</h3>
@@ -87,7 +86,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-scheduler', '실행 주기를 정하고 워크플로우를 등록해 다음 실행 시각을 확인하는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-05-scheduler', '실행 주기를 정하고 워크플로우를 등록해 평일 오전 9시마다 자동으로 실행하는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">05</span>
                         <h3>반복 업무는 스케줄러가 대신합니다</h3>
@@ -96,7 +95,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-rest-api', '워크플로우를 REST API로 등록하고 요청 형식을 정의하는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-06-rest-api', '워크플로우를 REST API로 등록하고 요청 형식을 정해 외부 시스템과 연동하는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">06</span>
                         <h3>REST API를 빠르게 만들어 쉽게 연동합니다</h3>
@@ -105,7 +104,7 @@
                     </div>
                 </article>
                 <article class="show-item reveal">
-                    <div th:replace="~{brand/layout :: video('prometis-feature-auth', '워크플로우에 로그인, 권한, 도메인 제한을 설정하는 과정', false)}"></div>
+                    <div th:replace="~{brand/layout :: video('prometis-case-07-permission', '사용자 그룹을 트리로 만들고 상위 그룹에 준 권한을 하위 그룹까지 전파하는 과정', false)}"></div>
                     <div class="show-text">
                         <span class="num">07</span>
                         <h3>복잡한 권한도 체계적으로 관리합니다</h3>

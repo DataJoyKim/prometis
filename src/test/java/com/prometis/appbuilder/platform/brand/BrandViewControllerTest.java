@@ -108,9 +108,9 @@ class BrandViewControllerTest {
     @Test
     void 히어로와_기능_섹션마다_맞는_영상이_나오고_파일이_있다() throws Exception {
         // 메인은 히어로 다음에 할 수 있는 일 영상이 온다
-        List<String> home = videoNames("/brand");
-        assertEquals("prometis-hero", home.get(0));
-        assertTrue(home.size() > 1);
+        assertEquals(List.of("prometis-hero", "prometis-case-01-ai-page", "prometis-case-02-crud", "prometis-case-03-dashboard",
+                "prometis-case-04-workflow", "prometis-case-05-scheduler", "prometis-case-06-rest-api",
+                "prometis-case-07-permission"), videoNames("/brand"));
 
         // 섹션 id 와 영상 이름이 같은 순서로 짝을 이룬다
         String html = mockMvc().perform(get("/brand/features")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
