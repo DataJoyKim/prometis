@@ -62,6 +62,7 @@ class BrandViewControllerTest {
             // 공통 조각(헤더 / 푸터)이 들어가고 Thymeleaf 속성이 남지 않아야 한다
             assertTrue(html.contains("class=\"site-header\""), page[0]);
             assertTrue(html.contains("class=\"site-footer\""), page[0]);
+            assertTrue(html.contains("mailto:prometisapp@gmail.com"), page[0]);
             assertTrue(!java.util.regex.Pattern.compile("\\sth:[a-z]").matcher(html).find(), page[0]);
             if (dir != null) {
                 Files.writeString(Path.of(dir, page[1] + ".html"), html, StandardCharsets.UTF_8);
