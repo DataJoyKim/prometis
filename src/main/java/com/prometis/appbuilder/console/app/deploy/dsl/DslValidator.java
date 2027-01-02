@@ -104,6 +104,7 @@ public class DslValidator {
                     if(initOrder != null && !initOrder.isNull() && !(initOrder.canConvertToInt() && initOrder.isIntegralNumber() && initOrder.intValue() >= 1)) {
                         context.error(path, "초기 실행 순서(initOrder)는 1 이상의 정수여야 합니다. [" + initOrder.asText() + "]");
                     }
+                    context.issues.addAll(ViewActionRule.check(path, node));
                     context.parts.add(new PartFile(path, location));
                     context.partPaths.add(path);
                 }
@@ -377,6 +378,7 @@ public class DslValidator {
             case REST_CLIENT -> requireReference(document, "dataSourceName", text(node, "dataSourceName"), DslFolder.REST_SERVER, context);
             case NOTIFICATION -> requireReference(document, "dataSourceName", text(node, "dataSourceName"), DslFolder.NOTIFICATION_PROVIDER, context);
             case WORKFLOW -> checkWorkflow(document, context);
+            case VIEW_OBJECT -> context.issues.addAll(ViewContentRule.checkView(document.path, node));
             case REST_API -> requireReference(document, "workflowCode", text(node, "workflowCode"), DslFolder.WORKFLOW, context);
             case SCHEDULER -> checkScheduler(document, context);
             case MENU -> {

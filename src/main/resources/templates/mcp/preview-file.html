@@ -66,9 +66,9 @@
                         + 'background:#242323;color:#fff;font:12px/1.5 sans-serif;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.92';
                     document.body.appendChild(box);
                 }
-                const last = calls.length ? '<br>최근 호출: ' + calls[calls.length - 1] : '';
+                const last = calls.length ? '<br>최근 호출: ' + calls[calls.length - 1].replace(/</g, '&lt;') : '';
                 box.innerHTML = '<b>미리보기</b> · 저장 전 초안입니다. 워크플로우는 실행되지 않습니다.'
-                    + '<br>워크플로우 호출 ' + calls.length + '건' + last.replace(/</g, '&lt;');
+                    + '<br>워크플로우 호출 ' + calls.length + '건' + last;
             }
     
             window.addEventListener('DOMContentLoaded', notice);

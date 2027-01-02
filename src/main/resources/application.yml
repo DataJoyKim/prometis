@@ -171,6 +171,29 @@ platform:
     # 미리보기 주소 앞에 붙일 외부 주소. 비우면 요청이 들어온 주소
     public-base-url: ${MCP_PUBLIC_BASE_URL:}
 
+  # 화면빌더 AI Chat. 업체, 모델, API 키는 애플리케이션마다 화면빌더의 AI 설정에서 등록한다
+  ai:
+    # 질문 하나에 모델을 부를 수 있는 최대 횟수 (도구를 쓸 때마다 한 번)
+    max-steps: 60
+    # 질문 하나의 전체 시간 제한
+    run-timeout: 15m
+    # 이 서버가 동시에 처리하는 질문 수
+    max-concurrent-runs: 20
+    # Claude 를 한 번 부를 때의 최대 출력 토큰과 effort (low / medium / high / xhigh / max)
+    max-output-tokens: 64000
+    claude-effort: medium
+    # 질문 하나의 최대 글자 수
+    max-message-length: 10000
+    # 모델에 함께 보낼 지난 대화 수.
+    history-messages: 20
+    # 사용자가 고르는 대화 보관 방식. 대화 보관 = 이 날수 동안, 임시 대화 = 마지막으로 쓴 뒤 이 시간 동안만 둔다 (초안 포함)
+    conversation-retention-days: 30
+    temporary-retention: 1h
+    # 대화에 첨부하는 문서: 한 개의 최대 크기(spring.servlet.multipart.max-file-size 를 넘을 수 없다), 대화당 개수, 한 개에서 읽는 최대 글자 수
+    max-document-size: 20MB
+    max-documents: 5
+    max-document-length: 500000
+
   # 애플리케이션 콘솔 > Deploy : 메타데이터를 DSL(JSON)로 만들어 GitHub 저장소에 커밋한다
   deploy:
     # GitHub API 주소 (GitHub Enterprise 면 https://{host}/api/v3)

@@ -58,7 +58,9 @@ public class GetViewComponentSpecTool implements McpTool {
             if(entry == null) {
                 throw new McpToolException("'" + componentType + "' 컴포넌트가 없습니다. 있는 컴포넌트: " + String.join(", ", catalog.components().keySet()));
             }
-            return McpToolResult.text(render("컴포넌트 `" + entry.type() + "` (" + entry.className() + ".js)", entry));
+            String note = OVERVIEW.equals(componentType) ? null : content.views().get(componentType);
+            return McpToolResult.text((note == null ? "" : note.stripTrailing() + "\n\n")
+                    + render("컴포넌트 `" + entry.type() + "` (" + entry.className() + ".js)", entry));
         }
         if(!actionType.isEmpty()) {
             ViewComponentCatalog.Entry entry = catalog.actions().get(actionType);
@@ -84,9 +86,9 @@ public class GetViewComponentSpecTool implements McpTool {
         StringBuilder out = new StringBuilder("# ").append(title).append("\n\n");
         out.append("아래는 지금 서버가 내려주는 화면빌더 JS 의 정의를 그대로 옮긴 것이다.\n");
         Map<String, String> labels = Map.of(
-                "componentOptions", "기본 옵션 (DSL 의 컴포넌트 객체에 type 과 함께 들어가는 키와 기본값)",
+                "componentOptions", "옵션과 화면빌더의 처음 값 (DSL 의 컴포넌트 객체에 type 과 함께 적는다. 생략하면 이 값이 들어가지 않는다)",
                 "componentContainerConfig", "자식을 받는 영역 (allowedComponentIds 가 있으면 그 type 만 children 에 둘 수 있다)",
-                "afterAddComponent", "추가될 때 자동으로 만드는 자식",
+                "afterAddComponent", "화면빌더에서 마우스로 끌어다 놓을 때만 만드는 자식 (DSL 에는 만들어지지 않으므로 children 에 직접 적는다)",
                 "optionPanelView", "옵션 패널 (각 옵션 키의 화면 이름과 의미)",
                 "actionOptions", "액션 옵션 (액션 metadata.json 의 contents 에 들어가는 키)");
         entry.sections().forEach((method, body) -> {

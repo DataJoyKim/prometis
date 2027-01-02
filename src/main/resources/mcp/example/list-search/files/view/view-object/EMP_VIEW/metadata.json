@@ -31,15 +31,21 @@
               "id": "card-body1",
               "children": [
                 {
-                  "type": "input",
-                  "id": "keyword",
-                  "size": "col-auto",
-                  "width": "350px",
-                  "label": "이름",
-                  "labelWidth": "80px",
-                  "horizontal": true,
-                  "editable": true,
-                  "hidden": false
+                  "type": "row",
+                  "id": "row2",
+                  "children": [
+                    {
+                      "type": "input",
+                      "id": "keyword",
+                      "size": "col-auto",
+                      "width": "350px",
+                      "label": "이름",
+                      "labelWidth": "80px",
+                      "horizontal": true,
+                      "editable": true,
+                      "hidden": false
+                    }
+                  ]
                 }
               ]
             }

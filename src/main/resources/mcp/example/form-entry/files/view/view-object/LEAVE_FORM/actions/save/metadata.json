@@ -1,0 +1,37 @@
+{
+  "kind": "ViewAction",
+  "version": 1,
+  "actionName": "save",
+  "displayName": "신청",
+  "type": "WORKFLOW",
+  "argsName": null,
+  "contents": {
+    "workflowCode": "LEAVE_SAVE",
+    "confirmMsg": "휴가를 신청할까요?",
+    "requestMessages": [
+      {
+        "messageId": "leave",
+        "columnSet": ""
+      }
+    ],
+    "resultHandler": [
+      {
+        "orderNum": "1",
+        "handlerType": "TOAST",
+        "handlerContent": ""
+      },
+      {
+        "orderNum": "2",
+        "handlerType": "ACTION",
+        "handlerContent": "{\"actionName\": \"reset\"}"
+      }
+    ],
+    "failureHandler": [
+      {
+        "orderNum": "1",
+        "handlerType": "TOAST",
+        "handlerContent": ""
+      }
+    ]
+  }
+}

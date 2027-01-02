@@ -29,6 +29,13 @@ public final class Schemas {
         return schema;
     }
 
+    public static Map<String, Object> integer(String description) {
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", "integer");
+        schema.put("description", description);
+        return schema;
+    }
+
     public static Map<String, Object> stringEnum(String description, List<String> values) {
         Map<String, Object> schema = string(description);
         schema.put("enum", values);

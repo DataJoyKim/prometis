@@ -34,7 +34,7 @@ class Workflow extends Actions {
         }
 
         const workflowCode = options.workflowCode;
-        const requestMessages = options.requestMessages;
+        const requestMessages = options.requestMessages || [];
         const resultHandler = options.resultHandler;
         const failureHandler = options.failureHandler;
 

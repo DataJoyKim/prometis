@@ -20,9 +20,11 @@ class ActionHandlerScriptEngine  {
     createScript(resultHandler, defaultToastType = 'success') {
         let code = '';
 
-        resultHandler.sort((a, b) => Number(a.orderNum) - Number(b.orderNum));
+        // 처리를 적지 않은 액션도 있다 (DSL 로 만든 화면). 하나 때문에 화면 전체가 멈추지 않게 한다
+        const handlers = Array.isArray(resultHandler) ? [...resultHandler] : [];
+        handlers.sort((a, b) => Number(a.orderNum) - Number(b.orderNum));
 
-        for(const handler of resultHandler) {
+        for(const handler of handlers) {
             const content = (handler.handlerContent) ? JSON.parse(handler.handlerContent) : null;
 
             if(handler.handlerType === 'ALERT') {

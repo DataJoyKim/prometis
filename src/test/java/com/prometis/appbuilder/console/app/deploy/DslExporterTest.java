@@ -134,9 +134,9 @@ class DslExporterTest {
         ViewObject viewObject = viewObjectRepository.save(ViewObject.builder()
                 .applicationId(APP).objectCode("V001").objectName("화면").build());
         viewActionRepository.save(ViewAction.builder()
-                .applicationId(APP).objectCode("V001").actionName("save").displayName("저장").type("BUTTON").script("alert(1);").build());
+                .applicationId(APP).objectCode("V001").actionName("save").displayName("저장").type("SCRIPT").script("alert(1);").build());
         viewActionRepository.save(ViewAction.builder()
-                .applicationId(APP).objectCode("V001").actionName("noScript").displayName("스크립트 없음").type("BUTTON").build());
+                .applicationId(APP).objectCode("V001").actionName("noScript").displayName("스크립트 없음").type("SCRIPT").build());
         // 파일 유형 화면: HTML 소스는 디스크에 있고 DSL 에는 page.html 로 그대로 들어간다. 소스가 없으면 page.html 도 없다
         viewObjectRepository.save(ViewObject.builder()
                 .applicationId(APP).objectCode("F001").objectName("파일 화면").type(ObjectType.FILE).build());

@@ -266,7 +266,7 @@ class McpControllerTest {
         String token = issue(List.of("read", "validate"));
         String meta = "{\\\"kind\\\":\\\"ViewObject\\\",\\\"version\\\":1,\\\"objectCode\\\":\\\"PB\\\",\\\"objectName\\\":\\\"b\\\","
                 + "\\\"type\\\":\\\"VIEW_BUILDER\\\",\\\"useAuthValidation\\\":true,\\\"usePermissionValidation\\\":false,\\\"useToolbar\\\":false,"
-                + "\\\"content\\\":[{\\\"type\\\":\\\"layout\\\",\\\"id\\\":\\\"layout\\\",\\\"options\\\":{},\\\"children\\\":[]}],\\\"codes\\\":[]}";
+                + "\\\"content\\\":[{\\\"type\\\":\\\"row\\\",\\\"id\\\":\\\"row1\\\",\\\"children\\\":[]}],\\\"codes\\\":[]}";
         String text = toolText(token, "preview_view", "{\"files\":{\"" + APP + "/view/view-object/PB/metadata.json\":\"" + meta + "\"},\"objectCode\":\"PB\"}");
         String path = previewPath(text);
 
@@ -281,7 +281,7 @@ class McpControllerTest {
         assertEquals(200, definition.getResponse().getStatus());
         JsonNode body = json(definition);
         assertEquals("PB", body.path("viewObject").path("objectCode").asText());
-        assertTrue(body.path("viewObjectContent").path("content").asText().contains("layout"));
+        assertTrue(body.path("viewObjectContent").path("content").asText().contains("row1"));
     }
 
     @Test

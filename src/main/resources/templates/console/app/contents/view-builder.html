@@ -616,9 +616,39 @@
         <input type="hidden" id="objectName">
 
         <div id="left-panel" class="vb-object-only d-none">
-            <!-- 화면빌더(VIEW_BUILDER): 드래그해서 놓을 컴포넌트 -->
-            <h5 class="vb-builder-only d-none"><i class="fas fa-shapes"></i> Component</h5>
+            <!-- 화면빌더(VIEW_BUILDER): 드래그해서 놓을 컴포넌트 | AI Chat (ui/view-builder/ai/AiChat.js) -->
+            <div class="vb-left-tabs vb-builder-only d-none" role="tablist">
+                <button type="button" class="vb-left-tab active" data-tab="COMPONENT" role="tab" aria-selected="true"><i class="fas fa-shapes"></i> Component</button>
+                <button type="button" class="vb-left-tab" data-tab="AI" role="tab" aria-selected="false"><i class="fas fa-magic"></i> AI Chat</button>
+            </div>
             <div id="component-panel" class="vb-builder-only d-none">
+            </div>
+            <div id="ai-chat-panel" class="vb-builder-only d-none">
+                <div class="ai-head">
+                    <span class="ai-model" id="aiModel"></span>
+                    <span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">만들고 싶은 것을 적으면 AI 가 화면과 워크플로우의 <b>초안</b>을 만듭니다. 변경 내용을 확인하고 [적용] 을 눌러야 저장됩니다.<br>테이블이 필요하면 DDL / DML 스크립트를 드리며, 실행은 DB 에서 직접 합니다.<br>기획서를 첨부하면 글자를 읽어 만듭니다. 문서 안의 그림은 읽지 못하며, 새 대화를 시작하거나 대화가 지워지면 함께 지워집니다.</span></span>
+                    <div class="dropdown ai-retention">
+                        <button type="button" class="ai-retention-btn" id="aiRetention" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="대화 보관 방식"><span id="aiRetentionLabel">대화 보관</span> <i class="fas fa-chevron-down"></i></button>
+                        <div class="dropdown-menu dropdown-menu-right ai-retention-menu" id="aiRetentionMenu">
+                            <button type="button" class="ai-retention-item" data-temporary="false"><strong>대화 보관</strong><span id="aiKeepText"></span></button>
+                            <button type="button" class="ai-retention-item" data-temporary="true"><strong>임시 대화</strong><span id="aiTemporaryText"></span></button>
+                        </div>
+                    </div>
+                    <button type="button" class="ai-icon-btn" id="aiClear" title="새 대화" aria-label="새 대화"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="ai-icon-btn" id="aiSetting" title="AI 설정" aria-label="AI 설정"><i class="fas fa-cog"></i></button>
+                </div>
+                <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+                <div id="aiDraft"></div>
+                <div class="ai-composer">
+                    <div class="ai-docs" id="aiDocuments"></div>
+                    <textarea id="aiInput" rows="3" maxlength="10000" title="Enter 전송 · Shift+Enter 줄바꿈" placeholder="예: 사원 목록을 조회하고 등록, 수정하는 화면을 만들어줘" aria-label="AI 에게 요청할 내용"></textarea>
+                    <div class="ai-composer-foot">
+                        <button type="button" class="ai-icon-btn" id="aiAttach" title="기획서 첨부" aria-label="기획서 첨부"><i class="fas fa-paperclip"></i></button>
+                        <input type="file" id="aiFile" class="d-none" multiple>
+                        <span id="aiRetentionNote"></span>
+                        <button type="button" class="ai-send" id="aiSend" title="보내기" aria-label="보내기"><i class="fas fa-arrow-up"></i></button>
+                    </div>
+                </div>
             </div>
 
             <!-- 파일(FILE): 편집기에 끼워 넣을 코드 조각 -->
@@ -812,9 +842,70 @@
         </div>
     </div>
 
+    <!-- AI Chat 초안의 변경 내용 -->
+    <div class="modal fade" id="aiDiffModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">초안 변경 내용</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="닫기"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body ai-diff-body">
+                    <div class="ai-diff-files" id="aiDiffFiles"></div>
+                    <div class="ai-diff-view" id="aiDiffView"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI 설정: 애플리케이션마다 하나. 애플리케이션 관리자만 바꾼다 -->
+    <div class="modal fade" id="aiSettingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">AI 설정</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="닫기"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="aiProvider">AI 업체</label>
+                        <select class="form-control" id="aiProvider"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="aiApiKey">API 키<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">업체 콘솔에서 발급한 키입니다. 암호화해 저장하고 다시 보여주지 않습니다. 사용 요금은 이 키의 계정에 청구됩니다.</span></span></label>
+                        <input type="password" class="form-control" id="aiApiKey" maxlength="1000" autocomplete="new-password" spellcheck="false">
+                    </div>
+                    <div class="form-group">
+                        <label for="aiModelInput">모델<span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content">[목록] 을 누르면 이 키로 쓸 수 있는 모델을 불러옵니다. 도구 호출을 지원하는 상위 모델일수록 결과가 좋습니다.</span></span></label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="aiModelInput" list="aiModelList" maxlength="200" autocomplete="off" spellcheck="false">
+                            <datalist id="aiModelList"></datalist>
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-default" id="aiModelLoad"><i class="fas fa-list"></i> 목록</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="aiTemporaryOnly">
+                        <label class="custom-control-label" for="aiTemporaryOnly">임시 대화만 허용</label><span class="help-icon" tabindex="0" role="button" aria-label="도움말">?<span class="help-content" id="aiTemporaryOnlyHelp"></span></span>
+                    </div>
+                    <p class="ai-setting-note"><i class="fas fa-info-circle"></i> 대화 내용과 화면·워크플로우 정의, 테이블과 컬럼 이름이 이 업체로 전송됩니다. 테이블에 든 데이터와 접속 정보는 보내지 않습니다. 테이블 구조 조회는 [MCP] 화면의 '테이블 스키마 조회 허용' 으로 끌 수 있습니다.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default btn-sm mr-auto" id="aiSettingDelete">설정 삭제</button>
+                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="aiSettingSave">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="/ui/view-builder/builder/app.js"></script>
 </div>
 <script th:fragment="script">
+    // 좌측 패널의 AI Chat. 화면 영역 안에 <script> 로 두면 그 영역이 DOM 에서 옮겨질 때 한 번 더 실행되므로 여기서 부른다
+    document.head.appendChild(Object.assign(document.createElement("script"), {src: "/ui/view-builder/ai/AiChat.js"}));
+
     // 지금 불러온 오브젝트 {objectCode, objectName, type}. 없으면 null
     let CURRENT_OBJECT = null;
     // NONE(오브젝트를 고르기 전: 시작 화면) | VIEW_BUILDER | FILE
@@ -1319,7 +1410,8 @@
 
     /* ================= Save / Load ================= */
 
-    function save() {
+    // onSaved: 화면빌더 내용이 저장된 뒤에 부른다 (AI Chat 이 저장하고 이어서 보낼 때)
+    function save(onSaved) {
         const objectCode = $("#objectCode").val();
 
         if(!objectCode) {
@@ -1376,6 +1468,10 @@
                 }
                 showSaved();
                 App.toast.success("저장에성공하였습니다.");
+                $(document).trigger("vb:content-saved", [objectCode]);
+                if(onSaved) {
+                    onSaved();
+                }
             },
             function(error){
                 App.toast.error("에러가 발생되었습니다.");
@@ -1604,6 +1700,7 @@
                     }
                     setUpdatedAt(objectCode, response[0] && response[0].updatedAt);
                     setContentReady(true);
+                    $(document).trigger("vb:content-loaded", [objectCode]);
                 }).fail(function() {
                     if(seq === LOAD_SEQ) {
                         failLoad();

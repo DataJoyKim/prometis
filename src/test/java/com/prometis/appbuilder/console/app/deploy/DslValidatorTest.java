@@ -354,6 +354,7 @@ class DslValidatorTest {
         Map<String, Object> action = DslJson.document(DslFolder.ACTION_KIND);
         action.put("actionName", actionName);
         action.put("displayName", "액션");
+        action.put("type", "SCRIPT");
         return action;
     }
 

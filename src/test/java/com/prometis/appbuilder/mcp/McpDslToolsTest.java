@@ -102,6 +102,8 @@ class McpDslToolsTest {
         for(String pattern : guideContent.examples().keySet()) {
             List<DslIssue> issues = dslValidator.validate("ex", exampleFiles(pattern, "ex"));
             assertFalse(DslValidator.hasError(issues), pattern + " " + issues);
+            // AI 가 그대로 따라 쓰므로 화면 컴포넌트는 경고도 없어야 한다
+            assertTrue(issues.stream().noneMatch(issue -> issue.message().startsWith("content")), pattern + " " + issues);
         }
     }
 

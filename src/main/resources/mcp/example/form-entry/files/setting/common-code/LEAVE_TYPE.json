@@ -1,0 +1,18 @@
+{
+  "kind": "CommonCodeKind",
+  "version": 1,
+  "code": "LEAVE_TYPE",
+  "name": "휴가 종류",
+  "codes": [
+    {
+      "code": "ANNUAL",
+      "name": "연차",
+      "orderNum": 1
+    },
+    {
+      "code": "SICK",
+      "name": "병가",
+      "orderNum": 2
+    }
+  ]
+}

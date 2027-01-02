@@ -42,6 +42,11 @@ dependencies {
     implementation 'com.googlecode.json-simple:json-simple:1.1.1'
 	implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
 	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	// 화면빌더 AI Chat 의 Claude 연동 (OpenAI, Gemini 는 java.net.http 로 직접 호출한다)
+	implementation 'com.anthropic:anthropic-java:3.27.0'
+	// AI Chat 에 첨부한 문서에서 글자를 뽑는다 (docx, xlsx, pptx / pdf)
+	implementation 'org.apache.poi:poi-ooxml:5.5.1'
+	implementation 'org.apache.pdfbox:pdfbox:3.0.8'
 	implementation 'org.mindrot:jbcrypt:0.4'
 	implementation 'org.codehaus.groovy:groovy-all:3.0.21'
 	implementation "org.graalvm.polyglot:polyglot:${graaljsVersion}"

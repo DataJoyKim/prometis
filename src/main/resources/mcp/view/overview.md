@@ -1,6 +1,8 @@
 # 화면빌더 컴포넌트
 
-VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는 `{ "type": 타입, ...옵션, "children": [ ... ] }` 이고, 옵션의 기본값은 타입별 `componentOptions()` 에 있다.
+VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는 `{ "type": 타입, ...옵션, "children": [ ... ] }` 이다.
+
+**옵션을 생략해도 기본값이 들어가지 않는다.** `componentOptions()` 의 값은 화면빌더에서 새로 끌어다 놓을 때만 쓰인다. 생략한 옵션은 `undefined` 로 처리되어 입력칸이 읽기 전용이 되거나(`editable`) 카드 제목과 버튼이 사라진다(`useCardHeader`). `get_view_component_spec(type)` 의 옵션을 빠짐없이 적고, 바꿀 것만 바꾼다. 목록에 없는 이름은 무시된다.
 
 ## 뼈대
 
@@ -15,11 +17,40 @@ VIEW_BUILDER 화면의 `content` 는 컴포넌트 트리다. 각 컴포넌트는
 ] } ]
 ```
 
+- **어디에 무엇을 두나.** `size` 가 있는 것(`col`, `card`, 입력칸)은 반드시 `row` 바로 아래에 둔다. `size` 는 `row` 안에서만 너비로 쓰인다.
+
+  | 부모 | 바로 아래에 둘 수 있는 것 |
+  |---|---|
+  | `content` (맨 위) | `row` |
+  | `row` | `col`, `card`, 입력칸(`input`, `select`, `date-input`, `textarea`, `radio`, `checkbox`, `toggle`) |
+  | `card` | `card-body`, 헤더의 `button`/`custom-html` |
+  | `card-body`, `col` | `row`, `form`, `sheet`, 차트, `metric`, `custom-html`, `button` |
+  | `form` | `row` (입력칸은 그 `row` 안에) |
+
+  `row`, `card-body` 는 자동으로 생기지 않으므로 직접 적는다. 차트나 `metric` 을 나란히 두려면 `row` → `col` → 차트로 감싼다.
 - `layout` 은 `content` 에 넣지 않는다. 화면빌더가 편집할 때 자동으로 씌우는 바깥 틀이고 저장되지 않는다. 넣으면 실제 화면에서 그 안의 컴포넌트가 그려지지 않는다.
-- `card` 의 children 에는 `button`/`custom-html`(헤더 오른쪽 도구 영역)과 `card-body`(본문)만 둔다.
+- `card` 의 children 에는 `button`/`custom-html`(헤더 오른쪽 도구 영역)과 `card-body`(본문)만 둔다. `form`, `sheet`, 입력칸, 본문에 보일 `custom-html` 은 반드시 `card-body` 안에 넣는다. 카드 바로 아래에 두면 헤더로 가거나 보이지 않는다.
+- 헤더와 버튼이 보이려면 `card` 에 `"useCardHeader": true` 가 있어야 한다.
+- `children` 을 그리는 것은 `row`, `col`, `card`, `card-body`, `form` 뿐이다.
+- `custom-html` 의 내용은 `htmlContent` 에 적는다 (`html` 이 아니다). `className` 도 빈 문자열로 적는다.
 - `size` 는 Bootstrap 그리드 클래스 (`col-12`, `col-6`, `col-auto`).
 - `card`/`col`/입력 필드(`input`, `select` 등)의 `size` 는 PC(768px 이상) 크기다. 모바일 크기는 `mobileSize` 에 같은 형식으로 적는다. 생략하면 `col-12`(한 줄 전체), `size` 가 `col-auto` 면 `col-auto`. 모바일에서도 두 개씩 나란히 두려면 `"mobileSize": "col-6"`. 모바일에서는 `mobileSize` 가 `col-auto` 일 때만 입력 필드의 `width` 가 적용된다.
 - `id` 는 화면 안에서 유일하게. 시트 `id` 는 전역 변수 이름이 되므로 영문·숫자만 (`empSheet`).
+
+## 입력 폼 뼈대
+
+카드 본문 안에 `form`, 그 안에 `row`, 그 안에 입력칸을 둔다. 입력칸을 `form` 바로 아래에 두지 않는다. 반쪽 카드(`col-6`)에서는 입력칸을 한 줄에 하나씩 `"size": "col-12", "width": ""` 로 둔다. 전체 모양은 예시 `form-entry`.
+
+```json
+{ "type": "card-body", "id": "card-body1", "children": [
+  { "type": "form", "id": "form1", "dataProvider": "leave", "children": [
+    { "type": "row", "id": "row2", "children": [
+      { "type": "input", "id": "leaveDays", "field": "leave_days", "label": "일수", "size": "col-12", "mobileSize": "col-12", "width": "", "labelWidth": "120px", "horizontal": true,
+        "editable": true, "hidden": false, "placeholder": "", "required": true, "validType": "number", "pattern": "", "invalidMessage": "" }
+    ] }
+  ] }
+] }
+```
 
 ## 데이터 연결
 

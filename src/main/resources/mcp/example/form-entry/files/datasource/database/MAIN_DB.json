@@ -1,0 +1,14 @@
+{
+  "kind": "Database",
+  "version": 1,
+  "dataSourceName": "MAIN_DB",
+  "displayName": "업무 DB (예시 자리표시자)",
+  "note": null,
+  "databaseKind": "MARIADB",
+  "url": "jdbc:mariadb://localhost:3306/example",
+  "username": "example",
+  "maximumPoolSize": null,
+  "minimumIdle": null,
+  "connectionTimeout": null,
+  "validationTimeout": null
+}

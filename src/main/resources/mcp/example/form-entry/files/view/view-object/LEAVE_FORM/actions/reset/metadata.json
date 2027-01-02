@@ -1,0 +1,12 @@
+{
+  "kind": "ViewAction",
+  "version": 1,
+  "actionName": "reset",
+  "displayName": "새로 입력",
+  "type": "NEW_DATA",
+  "argsName": null,
+  "contents": {
+    "messageId": "leave",
+    "messageColumns": []
+  }
+}

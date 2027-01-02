@@ -1,0 +1,195 @@
+{
+  "kind": "ViewObject",
+  "version": 1,
+  "objectCode": "LEAVE_FORM",
+  "objectName": "휴가 신청",
+  "type": "VIEW_BUILDER",
+  "useAuthValidation": true,
+  "usePermissionValidation": false,
+  "useToolbar": false,
+  "content": [
+    {
+      "type": "row",
+      "id": "row1",
+      "children": [
+        {
+          "type": "card",
+          "id": "card1",
+          "size": "col-6",
+          "mobileSize": "col-12",
+          "title": "휴가 신청",
+          "icon": "",
+          "description": "",
+          "useCardHeader": true,
+          "useHeaderDivider": true,
+          "children": [
+            {
+              "type": "button",
+              "id": "button1",
+              "label": "새로 입력",
+              "icon": "fas fa-undo",
+              "variant": "secondary",
+              "action": "reset"
+            },
+            {
+              "type": "button",
+              "id": "button2",
+              "label": "신청",
+              "icon": "fas fa-check",
+              "variant": "primary",
+              "action": "save"
+            },
+            {
+              "type": "card-body",
+              "id": "card-body1",
+              "children": [
+                {
+                  "type": "form",
+                  "id": "form1",
+                  "dataProvider": "leave",
+                  "children": [
+                    {
+                      "type": "row",
+                      "id": "row2",
+                      "children": [
+                        {
+                          "type": "select",
+                          "id": "leaveType",
+                          "field": "leave_type",
+                          "label": "휴가 종류",
+                          "size": "col-12",
+                          "mobileSize": "col-12",
+                          "width": "",
+                          "labelWidth": "120px",
+                          "horizontal": true,
+                          "editable": true,
+                          "hidden": false,
+                          "required": true,
+                          "codeName": "LEAVE_TYPE",
+                          "useFirstItem": true,
+                          "firstItemLabel": "선택",
+                          "firstItemValue": ""
+                        },
+                        {
+                          "type": "date-input",
+                          "id": "startDate",
+                          "field": "start_date",
+                          "label": "시작일",
+                          "size": "col-12",
+                          "mobileSize": "col-12",
+                          "width": "",
+                          "labelWidth": "120px",
+                          "horizontal": true,
+                          "editable": true,
+                          "hidden": false,
+                          "required": true,
+                          "validateFormat": true,
+                          "format": "YYYY-MM-DD",
+                          "placeholder": "",
+                          "useIcon": true,
+                          "directInput": false,
+                          "minField": "",
+                          "useToday": true
+                        },
+                        {
+                          "type": "date-input",
+                          "id": "endDate",
+                          "field": "end_date",
+                          "label": "종료일",
+                          "size": "col-12",
+                          "mobileSize": "col-12",
+                          "width": "",
+                          "labelWidth": "120px",
+                          "horizontal": true,
+                          "editable": true,
+                          "hidden": false,
+                          "required": true,
+                          "validateFormat": true,
+                          "format": "YYYY-MM-DD",
+                          "placeholder": "",
+                          "useIcon": true,
+                          "directInput": false,
+                          "minField": "start_date",
+                          "useToday": false
+                        },
+                        {
+                          "type": "input",
+                          "id": "leaveDays",
+                          "field": "leave_days",
+                          "label": "일수",
+                          "size": "col-12",
+                          "mobileSize": "col-12",
+                          "width": "",
+                          "labelWidth": "120px",
+                          "horizontal": true,
+                          "editable": true,
+                          "hidden": false,
+                          "required": true,
+                          "placeholder": "",
+                          "validType": "number",
+                          "pattern": "",
+                          "invalidMessage": ""
+                        },
+                        {
+                          "type": "textarea",
+                          "id": "reason",
+                          "field": "reason",
+                          "label": "사유",
+                          "size": "col-12",
+                          "mobileSize": "col-12",
+                          "width": "",
+                          "labelWidth": "120px",
+                          "horizontal": true,
+                          "editable": true,
+                          "hidden": false,
+                          "required": false,
+                          "rows": 4,
+                          "height": "",
+                          "placeholder": "",
+                          "maxLength": "",
+                          "resize": "vertical"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "card",
+          "id": "card2",
+          "size": "col-6",
+          "mobileSize": "col-12",
+          "title": "신청 안내",
+          "icon": "",
+          "description": "",
+          "useCardHeader": true,
+          "useHeaderDivider": true,
+          "children": [
+            {
+              "type": "card-body",
+              "id": "card-body2",
+              "children": [
+                {
+                  "type": "custom-html",
+                  "id": "guide1",
+                  "className": "",
+                  "htmlContent": "<p>반차는 일수에 0.5 를 입력하세요.</p>"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codes": [
+    {
+      "name": "LEAVE_TYPE",
+      "target": "LEAVE_TYPE",
+      "type": "COMMON_CODE"
+    }
+  ]
+}
